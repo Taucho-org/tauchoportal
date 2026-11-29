@@ -70,7 +70,7 @@
 {{end}}
 
 {{define "catalog-storefront"}}
-<div class="catalog-{{.BrandID}} brand-catalog storefront-catalog"
+<div class="catalog-{{.BrandID}} brand-catalog storefront-catalog{{if .Layout}} storefront-catalog--{{.Layout}}{{end}}"
      data-storefront-catalog
      data-brand="{{.BrandID}}"
      data-brand-name="{{.BrandName}}"
