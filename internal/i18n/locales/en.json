@@ -2098,5 +2098,12 @@
   "validation.invalidValue": "Enter a valid value.",
   "validation.tooShort": "Please enter a longer value.",
   "validation.outOfRange": "Please enter a value in the allowed range.",
-  "validation.patternMismatch": "Please match the requested format."
+  "validation.patternMismatch": "Please match the requested format.",
+  "loading.default": "Please wait…",
+  "loading.brand": "Waiting for {brand}…",
+  "loading.discover": "Getting your devices from {brand}…",
+  "loading.import": "Adding your device…",
+  "loading.test": "Sending a test command…",
+  "loading.connect": "Checking your {brand} account…",
+  "loading.slow": "The brand's service is taking a while. Please keep this page open."
 }

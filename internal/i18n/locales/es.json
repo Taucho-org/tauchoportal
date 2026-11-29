@@ -2098,5 +2098,12 @@
   "validation.invalidValue": "Introduce un valor válido.",
   "validation.tooShort": "Introduce un valor más largo.",
   "validation.outOfRange": "Introduce un valor dentro del rango permitido.",
-  "validation.patternMismatch": "Introduce el valor con el formato solicitado."
+  "validation.patternMismatch": "Introduce el valor con el formato solicitado.",
+  "loading.default": "Espera un momento…",
+  "loading.brand": "Esperando a {brand}…",
+  "loading.discover": "Obteniendo tus dispositivos de {brand}…",
+  "loading.import": "Añadiendo tu dispositivo…",
+  "loading.test": "Enviando un comando de prueba…",
+  "loading.connect": "Comprobando tu cuenta de {brand}…",
+  "loading.slow": "El servicio de la marca está tardando en responder. Mantén esta página abierta."
 }
