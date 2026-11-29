@@ -117,7 +117,7 @@ async function loadSwitchbotProducts() {
   try {
     const params = new URLSearchParams({
       brand_id: 'switchbot',
-      active_only: 'true',
+      active_only: 'true', with_templates_only: 'true',
       limit: switchbotCatalogState.limit,
       offset: switchbotCatalogState.currentPage * switchbotCatalogState.limit,
       category: switchbotCatalogState.category,

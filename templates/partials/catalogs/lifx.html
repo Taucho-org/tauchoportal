@@ -118,7 +118,7 @@ async function loadLifxProducts() {
   try {
     const params = new URLSearchParams({
       brand_id: 'lifx',
-      active_only: 'true',
+      active_only: 'true', with_templates_only: 'true',
       limit: lifxCatalogState.limit,
       offset: lifxCatalogState.currentPage * lifxCatalogState.limit,
       category: lifxCatalogState.category,

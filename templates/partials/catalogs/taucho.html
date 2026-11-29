@@ -79,7 +79,7 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common"}});
     showState('loading');
     error.hidden = true;
     try {
-      const params = new URLSearchParams({ brand_id: 'taucho', active_only: 'true', limit: '20', offset: '0', sort_by: 'name' });
+      const params = new URLSearchParams({ brand_id: 'taucho', active_only: 'true', with_templates_only: 'true', limit: '20', offset: '0', sort_by: 'name' });
       const response = await fetch(`/api/catalog/products?${params}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       const data = await response.json();

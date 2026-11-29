@@ -93,7 +93,7 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
     count.textContent = '';
     try {
       const params = new URLSearchParams({
-        brand_id: 'unicorn', active_only: 'true', limit: '20', offset: '0',
+        brand_id: 'unicorn', active_only: 'true', with_templates_only: 'true', limit: '20', offset: '0',
         search: search.value.trim(), sort_by: 'name'
       });
       const response = await fetch(`/api/catalog/products?${params}`);
