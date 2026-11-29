@@ -1283,6 +1283,7 @@ async function saveDevice(e) {
         }
 
         closeModal();
+        notifyUnlinkedConditions();
         // Reload page to get fresh device list from server
         window.location.reload();
     } catch (e) {
@@ -1305,6 +1306,7 @@ async function deleteDevice(devId) {
         } catch (groupErr) {
             console.warn('Failed to clean up device group', groupErr);
         }
+        notifyUnlinkedConditions();
         // Reload page to get fresh device list from server
         window.location.reload();
     } catch (e) {
@@ -1408,13 +1410,31 @@ async function giveDeviceOwnGroup(deviceId, deviceName) {
     return groupId;
 }
 
+// Names of conditions that lost their device because a group was deleted
+// during this action; shown to the user before the page reloads.
+const unlinkedConditionNames = [];
+
+async function deleteDeviceGroup(groupId) {
+    const result = await apiRequest('DELETE', `/device-groups?id=${encodeURIComponent(groupId)}`);
+    const unlinked = (result && Array.isArray(result.unlinked_conditions)) ? result.unlinked_conditions : [];
+    unlinked.forEach(c => unlinkedConditionNames.push(c.name || c.id));
+}
+
+// Tells the user which conditions lost their device, if any.
+function notifyUnlinkedConditions() {
+    if (!unlinkedConditionNames.length) return;
+    const list = unlinkedConditionNames.map(name => `• ${name}`).join('\n');
+    alert((devicesI18n['conditionsUnlinked'] || 'These conditions lost their device and will do nothing until you pick a new one:\n{0}').replace('{0}', list));
+    unlinkedConditionNames.length = 0;
+}
+
 // After devices leave a group: delete it when empty, or rename it after its last device when it
 // collapses back to an implicit single-device group.
 async function tidyGroupAfterLeave(groupId) {
     if (!groupId) return;
     const members = groupMembers(groupId);
     if (members.length === 0) {
-        await apiRequest('DELETE', `/device-groups?id=${encodeURIComponent(groupId)}`);
+        await deleteDeviceGroup(groupId);
     } else if (members.length === 1) {
         const last = getDeviceById(members[0]);
         if (last) await apiRequest('PATCH', `/device-groups/update?id=${encodeURIComponent(groupId)}`, { name: last.name });
@@ -1466,6 +1486,7 @@ async function removeFromGroup(deviceId) {
     try {
         await giveDeviceOwnGroup(deviceId, dev.name);
         await tidyGroupAfterLeave(groupId);
+        notifyUnlinkedConditions();
         window.location.reload();
     } catch (e) {
         alert(devicesI18n['failedAssignGroup'] + e.message);
@@ -1481,7 +1502,8 @@ async function ungroupGroup(groupId) {
             const dev = getDeviceById(deviceId);
             await giveDeviceOwnGroup(deviceId, dev ? dev.name : deviceId);
         }
-        await apiRequest('DELETE', `/device-groups?id=${encodeURIComponent(groupId)}`);
+        await deleteDeviceGroup(groupId);
+        notifyUnlinkedConditions();
         window.location.reload();
     } catch (e) {
         alert(devicesI18n['failedUngroup'] + e.message);
@@ -1670,6 +1692,7 @@ async function saveGroup(e) {
         }
 
         closeGroupModal();
+        notifyUnlinkedConditions();
         window.location.reload();
     } catch (err) {
         alert(devicesI18n['failedSaveGroup'] + err.message);
