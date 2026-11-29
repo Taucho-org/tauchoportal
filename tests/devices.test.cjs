@@ -274,3 +274,33 @@ test('every device type key used by discovery exists in all locales', () => {
         for (const key of keys) assert.ok(strings[`devices.types.${key}`], `${locale}: devices.types.${key}`);
     }
 });
+
+test('Test button opens the template test modal, not the legacy supported_actions test', () => {
+    assert.match(template, /class="action-btn test" onclick="openDeviceTestModal\('\{\{\$device\.ID\}\}'\)"/);
+    assert.doesNotMatch(template, /onclick="testDevice\(/);
+});
+
+test('device test templates use the device model, falling back to the brand when the model is unknown', async () => {
+    const { context } = loadPage([device('d1')]);
+    context.API_BASE = '/api'; // defined by auth.js on the real page
+    const calls = [];
+    const respond = {};
+    context.fetch = async url => {
+        calls.push(url);
+        const status = respond[url] ?? 200;
+        return { ok: status === 200, status, json: async () => [{ id: url }], text: async () => 'x' };
+    };
+    const linked = await context.fetchDeviceActionTemplates({ brand: 'govee', product_id: 'p1' });
+    assert.deepEqual(calls, ['/api/device-templates?product_id=p1']);
+    assert.equal(linked[0].id, calls[0]);
+
+    calls.length = 0;
+    respond['/api/device-templates?product_id=gone'] = 404;
+    await context.fetchDeviceActionTemplates({ brand: 'govee', product_id: 'gone' });
+    assert.deepEqual(calls, ['/api/device-templates?product_id=gone', '/api/device-templates?brand=govee']);
+
+    calls.length = 0;
+    respond['/api/device-templates?product_id=err'] = 500;
+    await assert.rejects(context.fetchDeviceActionTemplates({ brand: 'govee', product_id: 'err' }));
+    assert.deepEqual(calls, ['/api/device-templates?product_id=err']);
+});
