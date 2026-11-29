@@ -117,6 +117,17 @@
       {{end}}
     </div>
   </div>
+
+  <div class="detail-section live-feed-section" id="liveFeed" data-watch-id="{{.ChannelDetail.ID}}" data-platform="{{.ChannelDetail.Platform}}">
+    <div class="detail-section-header live-feed-header">
+      <div>
+        <h2>{{.I18n.T "liveFeed.title"}} <span class="live-feed-dot" id="liveFeedDot" hidden></span></h2>
+        <p>{{.I18n.T "liveFeed.subtitle"}}</p>
+      </div>
+    </div>
+    <p class="live-feed-status" id="liveFeedStatus"></p>
+    <ul class="live-feed-list" id="liveFeedList" aria-live="polite"></ul>
+  </div>
 </div>
 {{end}}
 
@@ -129,5 +140,6 @@
 window.channelDetailTranslations = JSON.parse(document.getElementById('channelDetailTranslations').textContent);
 </script>
 <script src="/js/channel-detail.js"></script>
+<script src="/js/live-feed.js"></script>
 {{end}}
 
