@@ -3,7 +3,9 @@
 // Polls GET /api/live-feed?watch_id=<id> and shows the latest events of the
 // channel's current stream, with the conditions each one matched and whether
 // the device call worked. Polls every 5 s while live, every 30 s otherwise,
-// and pauses while the tab is hidden.
+// and pauses while the tab is hidden. The first request loads the latest
+// events; later ones pass the server's cursor as ?since= so only new events
+// and results come back.
 (function () {
     'use strict';
 
@@ -49,6 +51,28 @@
         return map;
     }
 
+    // Add newly fetched results to the ones already known, keyed by event id
+    // and de-duplicated by result id. Returns the ids of events that changed.
+    function mergeResults(known, results) {
+        const changed = new Set();
+        for (const [eventId, list] of resultsByEvent(results)) {
+            const prev = known.get(eventId) || [];
+            const ids = new Set(prev.map(r => r.id));
+            const added = list.filter(r => !r.id || !ids.has(r.id));
+            if (!added.length) continue;
+            known.set(eventId, prev.concat(added));
+            changed.add(eventId);
+        }
+        return changed;
+    }
+
+    // URL of the next poll: the latest events first, then only what is new.
+    function feedUrl(watchId, cursor) {
+        let url = '/api/live-feed?watch_id=' + encodeURIComponent(watchId);
+        if (cursor) url += '&since=' + encodeURIComponent(cursor);
+        return url;
+    }
+
     // Lines describing what happened for one event. Each line is
     // { kind: 'triggered'|'failed'|'checking'|'nomatch', text, detail? }.
     function outcomeLines(ev, results, now) {
@@ -67,11 +91,13 @@
     }
 
     // Status line above the list.
-    function statusText(feed, platform) {
+    // hasEvents says whether the panel shows any rows; it defaults to whether
+    // this response had events.
+    function statusText(feed, platform, hasEvents) {
         if (UNSUPPORTED_PLATFORMS.has(platform)) return { kind: 'warn', text: msg('unsupported') };
         const stream = feed && feed.stream;
         if (!stream) return { kind: 'idle', text: msg('noStream') };
-        const hasEvents = feed.events && feed.events.length > 0;
+        if (hasEvents === undefined) hasEvents = !!(feed.events && feed.events.length > 0);
         if (stream.status === 'live') {
             return hasEvents ? { kind: 'live', text: '' } : { kind: 'live', text: msg('waiting') };
         }
@@ -125,7 +151,9 @@
         const status = root.querySelector('#liveFeedStatus');
         const dot = root.querySelector('#liveFeedDot');
         const rows = new Map(); // event id -> { li, ev }
+        const results = new Map(); // event id -> results seen so far
         let streamId = null;
+        let cursor = null; // from the last response; sent back as ?since=
         let timer = null;
         let delay = LIVE_INTERVAL_MS;
         let failures = 0;
@@ -140,9 +168,16 @@
         function apply(feed) {
             const sid = feed.stream ? feed.stream.id : null;
             if (sid !== streamId) { // a new stream started: clear the old one's rows
+                // An incremental response only has the new stream's newest
+                // rows, so load it in full on the next poll.
+                const partial = streamId !== null && cursor !== null;
                 streamId = sid;
                 rows.clear();
+                results.clear();
                 list.replaceChildren();
+                cursor = partial ? null : (feed.cursor || null);
+            } else {
+                cursor = feed.cursor || null;
             }
             // Events come newest first; insert oldest first so the newest ends on top.
             const fresh = (feed.events || []).filter(ev => ev && ev.id && !rows.has(ev.id)).reverse();
@@ -153,14 +188,15 @@
             }
             while (rows.size > MAX_ROWS && list.lastChild) {
                 rows.delete(list.lastChild.dataset.eventId);
+                results.delete(list.lastChild.dataset.eventId);
                 list.removeChild(list.lastChild);
             }
-            const byEvent = resultsByEvent(feed.results);
+            mergeResults(results, feed.results);
             const now = Date.now();
             for (const { li, ev } of rows.values()) {
-                renderOutcomes(li, outcomeLines(ev, byEvent.get(ev.id), now));
+                renderOutcomes(li, outcomeLines(ev, results.get(ev.id), now));
             }
-            setStatus(statusText(feed, platform));
+            setStatus(statusText(feed, platform, rows.size > 0));
             return feed.stream && feed.stream.status === 'live';
         }
 
@@ -168,7 +204,7 @@
             timer = null;
             if (document.hidden) return; // resumed by visibilitychange
             try {
-                const res = await fetch('/api/live-feed?watch_id=' + encodeURIComponent(watchId), { credentials: 'include' });
+                const res = await fetch(feedUrl(watchId, cursor), { credentials: 'include' });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const live = apply(await res.json());
                 failures = 0;
@@ -197,7 +233,7 @@
         poll();
     }
 
-    const api = { eventText, resultsByEvent, outcomeLines, statusText, UNSUPPORTED_PLATFORMS };
+    const api = { eventText, resultsByEvent, mergeResults, feedUrl, outcomeLines, statusText, UNSUPPORTED_PLATFORMS };
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
         return;
