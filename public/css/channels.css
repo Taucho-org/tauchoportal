@@ -1922,8 +1922,13 @@ input[type="range"] {
 /* =============================================
    Live activity feed (channel page)
    ============================================= */
-.live-feed-section { margin-top: 1rem; }
-.live-feed-header { cursor: default; }
+.live-feed-section { margin-top: 1rem; width: 100%; }
+.live-feed-header { cursor: default; padding: 0.5rem !important; }
+.live-feed-header h2 {
+    border-bottom: none;
+    margin-bottom: 0px;
+    padding-bottom: 0px;
+}
 .live-feed-dot {
     display: inline-block;
     width: 0.6rem;
@@ -1947,7 +1952,7 @@ input[type="range"] {
     list-style: none;
     margin: 0;
     padding: 0;
-    max-height: 420px;
+    max-height: 7rem;
     overflow-y: auto;
 }
 .live-feed-item {
@@ -1955,6 +1960,7 @@ input[type="range"] {
     border-top: 1px solid #f0f0f0;
     font-size: 0.875rem;
     overflow-wrap: anywhere;
+    display: flex;
 }
 .live-feed-item-head {
     display: flex;
