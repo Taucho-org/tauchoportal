@@ -1971,6 +1971,7 @@
   "devices.discoverLoading": "Loading discovered devices...",
   "devices.discoverDeviceOnline": "Online",
   "devices.discoverDeviceOffline": "Offline",
+  "devices.discoverDeviceChecking": "Checking…",
   "devices.discoverDeviceAlreadyRegistered": "Already registered",
   "devices.discoverNoDevicesSelected": "Please select at least one device",
   "devices.discoverImporting": "Importing...",

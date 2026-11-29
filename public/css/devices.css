@@ -840,6 +840,11 @@ body {
     color: #757575;
 }
 
+.status-checking {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
 .discovered-devices-heading {
     padding: 0.75rem 1rem 0;
 }
