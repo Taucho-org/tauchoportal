@@ -4006,6 +4006,11 @@ async function runConditionTest() {
     resultsContent.innerHTML = '<div style="text-align: center;"><p>' + (window._i18nMsg?.['condition.testing'] || 'Testing...') + '</p></div>';
     resultsContainer.style.display = 'block';
     
+    // Triggering a real device waits on the brand's service, which can be
+    // slow, so show the page-level waiting overlay for it.
+    const busyOverlay = testRequest.trigger_real_device ? window.TauchoBusy : null;
+    busyOverlay?.show({ key: 'loading.test' });
+
     // Call the test endpoint
     fetch('/api/conditions/test-draft', {
         method: 'POST',
@@ -4045,7 +4050,8 @@ async function runConditionTest() {
     .catch(error => {
         console.error('Test error:', error);
         resultsContent.innerHTML = '<div style="color:red; padding: 1rem; background: #f8d7da; border-radius: 3px;"><strong>' + (window._i18nMsg?.['condition.error'] || 'Error') + ':</strong> ' + error.message + '</div>';
-    });
+    })
+    .finally(() => busyOverlay?.hide());
 }
 
 /**

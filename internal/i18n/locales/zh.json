@@ -2098,5 +2098,12 @@
   "validation.invalidValue": "請輸入有效的值。",
   "validation.tooShort": "請輸入較長的值。",
   "validation.outOfRange": "請輸入允許範圍內的值。",
-  "validation.patternMismatch": "請依指定格式輸入。"
+  "validation.patternMismatch": "請依指定格式輸入。",
+  "loading.default": "請稍候…",
+  "loading.brand": "正在等待 {brand} 回應…",
+  "loading.discover": "正在從 {brand} 取得您的裝置…",
+  "loading.import": "正在新增您的裝置…",
+  "loading.test": "正在傳送測試指令…",
+  "loading.connect": "正在確認您的 {brand} 帳戶…",
+  "loading.slow": "品牌服務回應較慢，請保持此頁面開啟。"
 }

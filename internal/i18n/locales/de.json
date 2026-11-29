@@ -1053,7 +1053,7 @@
   "devices.failedLoadActions": "Für dieses Gerät sind keine Aktionen verfügbar",
   "devices.ownedBadge": "✓ Besessen",
   "devices.availableToAdd": "Zum Hinzufügen verfügbar",
-    "devices.testDialogSubtitle": "Wählen Sie eine Vorlage aus, um dieses Gerät zu testen.",
+  "devices.testDialogSubtitle": "Wählen Sie eine Vorlage aus, um dieses Gerät zu testen.",
   "devices.testTemplateLabel": "Vorlage",
   "devices.testTemplatePlaceholder": "Vorlage auswählen",
   "devices.testTemplateHelp": "Wählen Sie die Anfragevorlage aus, die für dieses Gerät ausgeführt werden soll.",
@@ -1946,7 +1946,7 @@
   "condition.deviceAction.customTemplateJson": "Vorlagen-JSON",
   "condition.deviceAction.parameters": "Parameter",
   "condition.sendingParams.jsonEditor": "JSON (Erweitert)",
- "condition.deviceAction.topLevelHint": "Beispiel: {\"command\": \"on\", \"brightness\": 50}. Verwenden Sie ein Parameterobjekt ohne method, url, headers oder eine body-Hülle. Nur Felder auf oberster Ebene können dynamisch sein.",
+  "condition.deviceAction.topLevelHint": "Beispiel: {\"command\": \"on\", \"brightness\": 50}. Verwenden Sie ein Parameterobjekt ohne method, url, headers oder eine body-Hülle. Nur Felder auf oberster Ebene können dynamisch sein.",
   "condition.testEventParamsHint": "Ereignisparameter werden hier angezeigt",
   "condition.success": "Erfolg",
   "condition.error": "Fehler",
@@ -2097,5 +2097,12 @@
   "validation.invalidValue": "Geben Sie einen gültigen Wert ein.",
   "validation.tooShort": "Bitte geben Sie einen längeren Wert ein.",
   "validation.outOfRange": "Bitte geben Sie einen Wert innerhalb des zulässigen Bereichs ein.",
-  "validation.patternMismatch": "Bitte entsprechen Sie dem geforderten Format."
+  "validation.patternMismatch": "Bitte entsprechen Sie dem geforderten Format.",
+  "loading.default": "Bitte warten…",
+  "loading.brand": "Warte auf {brand}…",
+  "loading.discover": "Deine Geräte werden von {brand} abgerufen…",
+  "loading.import": "Dein Gerät wird hinzugefügt…",
+  "loading.test": "Testbefehl wird gesendet…",
+  "loading.connect": "Dein {brand}-Konto wird geprüft…",
+  "loading.slow": "Der Dienst der Marke antwortet langsam. Bitte lass diese Seite geöffnet."
 }
