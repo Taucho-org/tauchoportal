@@ -133,7 +133,7 @@ class DeviceActionHandler {
         const groupSelect = this.mainContainer.querySelector('#deviceActionGroup');
         if (!groupSelect) return;
         
-        groupSelect.innerHTML = `<option value="">${conditionUiMessage('condition.ui.selectDeviceGroup', 'Select a device group...')}</option>`;
+        groupSelect.innerHTML = `<option value="">${conditionUiMessage('condition.ui.selectDeviceGroup', 'No device (select a device group to trigger)')}</option>`;
         this.deviceGroups.forEach(group => {
             const option = document.createElement('option');
             option.value = group.id || group.ID;
@@ -1040,8 +1040,9 @@ class DeviceActionHandler {
         const hasBody = body != null && !(typeof body === 'object' && Object.keys(body).length === 0);
         if (!hasGroup && !hasBody) {
             // No device action configured: the condition is saved without a device
-            // and can be linked to one later. Send no device fields at all.
-            return {};
+            // and can be linked to one later. On update this also unlinks any
+            // device the condition had; create ignores the flag.
+            return { clear_device_action: true };
         }
         if (!hasGroup) {
             throw new Error(conditionUiMessage('condition.ui.selectDeviceGroupRequired', 'Please select a device group'));
