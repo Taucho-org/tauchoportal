@@ -100,6 +100,24 @@ let activeTestDevice = null;
 let activeTestTemplates = [];
 let activeTestRequestId = 0;
 
+// Action templates for one device. Same rule as the condition editor
+// (public/js/condition.js fetchTemplatesForDevice): the templates linked to the
+// device's model, or the brand's templates when the model is not in the catalog.
+async function fetchDeviceActionTemplates(device) {
+    if (device.product_id) {
+        try {
+            return await apiRequest(
+                'GET',
+                `/device-templates?product_id=${encodeURIComponent(device.product_id)}`
+            );
+        } catch (error) {
+            if (error.status !== 404) throw error;
+        }
+    }
+    if (!device.brand) return [];
+    return apiRequest('GET', `/device-templates?brand=${encodeURIComponent(device.brand)}`);
+}
+
 async function openDeviceTestModal(deviceId) {
     const device = window.MY_DEVICES.find(item => item.id === deviceId);
     if (!device) return;
@@ -151,10 +169,7 @@ async function openDeviceTestModal(deviceId) {
     }
 
     try {
-        const templates = await apiRequest(
-            'GET',
-            `/device-templates?product_id=${encodeURIComponent(device.product_id)}`
-        );
+        const templates = await fetchDeviceActionTemplates(device);
         if (activeTestRequestId !== requestId) return;
 
         if (!Array.isArray(templates) || templates.length === 0) {
@@ -1394,36 +1409,6 @@ async function deleteDevice(devId) {
     }
 }
 
-async function testDevice(devId) {
-    const dev = window.MY_DEVICES.find(d => d.id === devId);
-    if (!dev) return;
-    if (!dev.is_configured) { 
-        alert(devicesI18n['completeSetupBeforeTest']); 
-        return; 
-    }
-    try {
-        const actions = dev.supported_actions || [];
-        
-        if (!actions.length) {
-            alert(devicesI18n['failedLoadActions']);
-            return;
-        }
-        
-        // Test with the first available action
-        const testAction = actions[0];
-        const testRequest = {
-            template_id: '0',
-            action: testAction,
-            params: { brightness: 50 }
-        };
-        
-        await apiRequest('POST', `/devices/test?id=${devId}`, testRequest);
-        const msg = devicesI18n['testCommandSent'];
-        alert(msg.replace('{0}', dev.name));
-    } catch (e) {
-        alert(devicesI18n['testFailed'] + e.message);
-    }
-}
 // =============================================
 // Device Groups
 // =============================================
