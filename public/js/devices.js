@@ -552,7 +552,59 @@ async function fetchUnregisteredBrandDevices(brandId) {
         throw new Error('Invalid device discovery response');
     }
 
-    return response.discovered_devices.filter(device => !isDeviceAlreadyRegistered(brandId, device));
+    const devices = response.discovered_devices.filter(device => !isDeviceAlreadyRegistered(brandId, device));
+    // "lazy" brands (Govee, SwitchBot) need a separate, slower status call.
+    if (response.online_status === 'lazy') {
+        devices.forEach(device => { device.status_pending = true; });
+    }
+    return devices;
+}
+
+// Loads online status for devices marked status_pending and updates them in
+// place. Devices whose status cannot be determined end up with no online value,
+// which hides the indicator and keeps them importable.
+async function loadDiscoveredDeviceStatuses(brandId, devices) {
+    const pending = devices.filter(device => device.status_pending && device.brand_device_id);
+    if (pending.length === 0) return false;
+
+    try {
+        const response = await apiRequest('POST', `/devices/discover/status?brand=${encodeURIComponent(brandId)}`, {
+            devices: pending.map(device => ({
+                brand_device_id: device.brand_device_id,
+                brand_device_model: device.brand_device_model || ''
+            }))
+        });
+        const statusById = new Map((response?.statuses || []).map(item => [String(item.brand_device_id), item.online]));
+        pending.forEach(device => {
+            const online = statusById.get(String(device.brand_device_id));
+            if (typeof online === 'boolean') device.online = online;
+            else delete device.online;
+        });
+    } catch (error) {
+        console.warn(`Failed to load online status for brand ${brandId}:`, error);
+        pending.forEach(device => { delete device.online; });
+    }
+    pending.forEach(device => { delete device.status_pending; });
+    return true;
+}
+
+// online | offline | checking | unknown. Only a confirmed "offline" blocks
+// importing; "unknown" hides the badge entirely.
+function discoveredDeviceStatus(device) {
+    if (device.status_pending) return 'checking';
+    if (device.online === true) return 'online';
+    if (device.online === false) return 'offline';
+    return 'unknown';
+}
+
+function discoveredDeviceStatusBadge(status) {
+    if (status === 'unknown') return '';
+    const labels = {
+        online: devicesI18n['discoverDeviceOnline'] || 'Online',
+        offline: devicesI18n['discoverDeviceOffline'] || 'Offline',
+        checking: devicesI18n['discoverDeviceChecking'] || 'Checking…'
+    };
+    return `<span class="product-status-badge status-${status}">${escapeHtml(labels[status])}</span>`;
 }
 
 function openQuickConnectModal(brandId) {
@@ -593,6 +645,10 @@ async function loadQuickConnectDevices(brandId, requestId) {
         quickConnectDevices = devices;
         showQuickConnectLoading(false);
         renderQuickConnectDevices(document.getElementById('qcSearchBox').value);
+
+        if (await loadDiscoveredDeviceStatuses(brandId, devices) && requestId === quickConnectRequestId) {
+            renderQuickConnectDevices(document.getElementById('qcSearchBox').value);
+        }
     } catch (error) {
         if (requestId !== quickConnectRequestId) return;
         console.error(`Failed to discover Quick Connect devices for brand ${brandId}:`, error);
@@ -621,10 +677,10 @@ function renderQuickConnectDevices(searchTerm = '') {
 
     document.getElementById('qcEmpty').style.display = 'none';
     list.innerHTML = devices.map(device => {
-        const online = device.online === true;
+        const status = discoveredDeviceStatus(device);
         const deviceId = String(device.brand_device_id || '');
         const deviceName = device.brand_device_name || deviceId;
-        const disabled = !online || !deviceId;
+        const disabled = status === 'offline' || !deviceId;
 
         return `
         <div class="qc-device-card">
@@ -633,7 +689,7 @@ function renderQuickConnectDevices(searchTerm = '') {
                 <div class="qc-device-type">${escapeHtml(localizedDeviceType(device.brand_device_type))}</div>
             </div>
             <div class="qc-device-actions">
-                <span class="product-status-badge ${online ? 'status-online' : 'status-offline'}">${escapeHtml(online ? devicesI18n['discoverDeviceOnline'] : devicesI18n['discoverDeviceOffline'])}</span>
+                ${discoveredDeviceStatusBadge(status)}
                 <button type="button" class="qc-add-btn" data-device-id="${escapeHtml(deviceId)}" data-device-name="${escapeHtml(deviceName)}" ${disabled ? 'disabled' : ''}>${escapeHtml(devicesI18n['addDeviceButton'])}</button>
             </div>
         </div>
@@ -687,6 +743,9 @@ async function loadDiscoveredDevicesForBrand(brandId) {
         const importableDevices = await fetchUnregisteredBrandDevices(brandId);
         renderDiscoveredDevices(brandId, importableDevices);
         section.dataset.discoveryState = 'loaded';
+        if (await loadDiscoveredDeviceStatuses(brandId, importableDevices)) {
+            renderDiscoveredDevices(brandId, importableDevices);
+        }
     } catch (error) {
         console.error(`Failed to load discovered devices for brand ${brandId}:`, error);
         section.replaceChildren();
@@ -739,19 +798,17 @@ function renderDiscoveredDevices(brandId, devices) {
     const subtitle = escapeHtml(devicesI18n['discoverDevicesSubtitle'] || 'Import devices you own on this brand that are not registered with Taucho.');
     
     const html = devices.map(device => {
-        const online = device.online === true;
-        const statusClass = online ? 'status-online' : 'status-offline';
-        const statusLabel = online ? devicesI18n['discoverDeviceOnline'] : devicesI18n['discoverDeviceOffline'];
-        const isDisabled = !online || !device.brand_device_id;
+        const status = discoveredDeviceStatus(device);
+        const isDisabled = status === 'offline' || !device.brand_device_id;
         
         return `
-        <div class="product-item discovered-device-item" data-device-id="${escapeHtml(device.brand_device_id || '')}" data-device-type="${escapeHtml(device.brand_device_type || '')}" data-online="${online}" ${isDisabled ? 'style="pointer-events: none; opacity: 0.6;"' : ''}>
+        <div class="product-item discovered-device-item" data-device-id="${escapeHtml(device.brand_device_id || '')}" data-device-type="${escapeHtml(device.brand_device_type || '')}" data-status="${status}" ${isDisabled ? 'style="pointer-events: none; opacity: 0.6;"' : ''}>
             <div class="product-info">
                 <h5 class="product-name">${escapeHtml(device.brand_device_name || device.brand_device_id || '')}</h5>
                 <span class="product-actions">${escapeHtml(localizedDeviceType(device.brand_device_type))}</span>
             </div>
             <div style="display: flex; align-items: center; gap: 0.5rem;">
-                <span class="product-status-badge ${statusClass}">${statusLabel}</span>
+                ${discoveredDeviceStatusBadge(status)}
             </div>
         </div>
         `;
@@ -761,7 +818,7 @@ function renderDiscoveredDevices(brandId, devices) {
     section.style.display = 'block';
     section.onclick = event => {
         const item = event.target instanceof Element ? event.target.closest('.discovered-device-item') : null;
-        if (!item || !section.contains(item) || item.dataset.online !== 'true') return;
+        if (!item || !section.contains(item) || item.dataset.status === 'offline' || !item.dataset.deviceId) return;
         const deviceName = item.querySelector('.product-name')?.textContent || '';
         selectDiscoveredDevice(brandId, item.dataset.deviceId, deviceName, item.dataset.deviceType, true);
     };

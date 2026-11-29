@@ -1966,6 +1966,7 @@
   "catalog.selectBrandPrompt": "サイドバーからブランドを選択して商品を表示します",
   "devices.discoverDeviceOnline": "オンライン",
   "devices.discoverDeviceOffline": "オフライン",
+  "devices.discoverDeviceChecking": "確認中…",
   "devices.discoverDeviceAlreadyRegistered": "登録済み",
   "devices.discoverDeviceOfflineCannotImport": "このデバイスはオフラインのため、現在インポートできません。",
   "devices.failedImportDevice": "デバイスのインポートに失敗しました：",
