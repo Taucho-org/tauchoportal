@@ -70,6 +70,14 @@
         <button class="action-btn delete" onclick="deleteChannel('{{.ChannelDetail.ID}}')">🗑{{.I18n.T "channel.removeButton"}}</button>
       </div>
     </div>
+    
+    <div class="detail-section live-feed-section" id="liveFeed" data-watch-id="{{.ChannelDetail.ID}}" data-platform="{{.ChannelDetail.Platform}}">
+      <div class="detail-section-header live-feed-header">
+        <h2>{{.I18n.T "liveFeed.title"}} <span class="live-feed-dot" id="liveFeedDot" hidden></span></h2>
+      </div>
+      <p class="live-feed-status" id="liveFeedStatus"></p>
+      <ul class="live-feed-list" id="liveFeedList" aria-live="polite"></ul>
+    </div>
   </div>
 
   <div style="display:flex; gap:0.5rem;">
@@ -116,17 +124,6 @@
         {{end}}
       {{end}}
     </div>
-  </div>
-
-  <div class="detail-section live-feed-section" id="liveFeed" data-watch-id="{{.ChannelDetail.ID}}" data-platform="{{.ChannelDetail.Platform}}">
-    <div class="detail-section-header live-feed-header">
-      <div>
-        <h2>{{.I18n.T "liveFeed.title"}} <span class="live-feed-dot" id="liveFeedDot" hidden></span></h2>
-        <p>{{.I18n.T "liveFeed.subtitle"}}</p>
-      </div>
-    </div>
-    <p class="live-feed-status" id="liveFeedStatus"></p>
-    <ul class="live-feed-list" id="liveFeedList" aria-live="polite"></ul>
   </div>
 </div>
 {{end}}
