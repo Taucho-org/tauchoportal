@@ -393,10 +393,9 @@ test('page Save and Test send the same current top-level action configuration', 
         }
     });
 
-    test('both device test flows send string template IDs with numeric or string catalog IDs', async () => {
+    test('device test flow sends string template IDs with numeric or string catalog IDs', async () => {
         const devicesSource = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'devices.js'), 'utf8');
         const runSource = devicesSource.slice(devicesSource.indexOf('async function runDeviceTest'), devicesSource.indexOf('async function loadProductsForBrand'));
-        const legacySource = devicesSource.slice(devicesSource.indexOf('async function testDevice(devId)'), devicesSource.indexOf('// =============================================\n// Device Groups'));
         for (const id of [188, '188']) {
             const sent = [];
             const device = { id: 'device-1', name: 'Device', is_configured: true, supported_actions: ['on'] };
@@ -416,11 +415,10 @@ test('page Save and Test send the same current top-level action configuration', 
                 closeDeviceTestModal() {},
                 apiRequest: async (method, url, body) => { sent.push(body); return { message: 'Sent' }; }
             });
-            vm.runInContext(runSource + '\n' + legacySource, deviceContext);
+            vm.runInContext(runSource, deviceContext);
             await vm.runInContext('runDeviceTest()', deviceContext);
-            await vm.runInContext("testDevice('device-1')", deviceContext);
             assert.equal(sent[0].template_id, '188');
-            assert.equal(sent[1].template_id, '0');
+            assert.equal(sent.length, 1);
         }
     });
     vm.runInContext(inline, page);
@@ -478,4 +476,31 @@ test('condition save errors preserve the HTTP status and API message', async () 
 
     assert.deepEqual(alerts, ['Error saving condition: HTTP 422 Unprocessable Entity: device_action_body is required']);
     assert.equal(elements.submitConditionButton.disabled, false);
+});
+
+test('condition action templates use the same model-then-brand lookup as the device Test button', async () => {
+    const calls = [];
+    const respond = {};
+    context.fetch = async url => {
+        calls.push(url);
+        const status = respond[url] ?? 200;
+        return { ok: status === 200, status, json: async () => [{ id: url }] };
+    };
+    const instance = Object.create(context.Handler.prototype);
+    instance.templates = {};
+    const linked = await instance.fetchTemplatesForDevice({ brand: 'govee', product_id: 'p1' });
+    assert.deepEqual(calls, ['/api/device-templates?product_id=p1']);
+    assert.equal(linked[0].id, calls[0]);
+
+    calls.length = 0;
+    respond['/api/device-templates?product_id=gone'] = 404;
+    const fallback = await instance.fetchTemplatesForDevice({ brand: 'govee', product_id: 'gone' });
+    assert.deepEqual(calls, ['/api/device-templates?product_id=gone', '/api/device-templates?brand=govee']);
+    assert.equal(fallback[0].id, '/api/device-templates?brand=govee');
+
+    calls.length = 0;
+    respond['/api/device-templates?product_id=empty'] = 200;
+    context.fetch = async url => { calls.push(url); return { ok: true, status: 200, json: async () => [] }; };
+    assert.deepEqual(plain(await instance.fetchTemplatesForDevice({ brand: 'govee', product_id: 'empty' })), []);
+    assert.deepEqual(calls, ['/api/device-templates?product_id=empty']);
 });
