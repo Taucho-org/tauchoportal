@@ -52,3 +52,26 @@ test('statusText covers each stream state', () => {
     assert.equal(feed.statusText({ stream: { status: 'ended' }, events: [] }, 'twitch').text, 'offline');
     assert.equal(feed.statusText(null, 'tiktok').text, 'unsupported');
 });
+
+test('feedUrl adds since only when there is a cursor', () => {
+    assert.equal(feed.feedUrl('w 1', null), '/api/live-feed?watch_id=w%201');
+    assert.equal(feed.feedUrl('w1', '2026-11-29T06:00:00.5Z'), '/api/live-feed?watch_id=w1&since=2026-11-29T06%3A00%3A00.5Z');
+});
+
+test('mergeResults keeps earlier results and skips duplicates', () => {
+    const known = new Map();
+    let changed = feed.mergeResults(known, [{ id: 'r1', live_event_id: 'e1' }]);
+    assert.deepEqual([...changed], ['e1']);
+    // A later poll returns only the new result, plus an overlapping old one.
+    changed = feed.mergeResults(known, [{ id: 'r1', live_event_id: 'e1' }, { id: 'r2', live_event_id: 'e1' }, { id: 'r3', live_event_id: 'e2' }]);
+    assert.deepEqual([...changed].sort(), ['e1', 'e2']);
+    assert.deepEqual(known.get('e1').map(r => r.id), ['r1', 'r2']);
+    assert.equal(feed.mergeResults(known, []).size, 0);
+});
+
+test('statusText uses the rows on screen when an incremental poll has no events', () => {
+    const feedLive = { stream: { status: 'live' }, events: [] };
+    assert.equal(feed.statusText(feedLive, 'niconico').text, 'waiting');
+    assert.equal(feed.statusText(feedLive, 'niconico', true).text, '');
+    assert.equal(feed.statusText({ stream: { status: 'ended' }, events: [] }, 'niconico', true).text, 'ended');
+});
