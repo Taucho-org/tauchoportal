@@ -1035,7 +1035,15 @@ class DeviceActionHandler {
         } catch {
             throw new Error(conditionUiMessage('condition.ui.invalidDeviceActionJSON', 'Invalid device action JSON'));
         }
-        if (!params || typeof params.device_group_id !== 'string' || !params.device_group_id.trim()) {
+        const hasGroup = typeof params?.device_group_id === 'string' && params.device_group_id.trim() !== '';
+        const body = params?.device_action_body;
+        const hasBody = body != null && !(typeof body === 'object' && Object.keys(body).length === 0);
+        if (!hasGroup && !hasBody) {
+            // No device action configured: the condition is saved without a device
+            // and can be linked to one later. Send no device fields at all.
+            return {};
+        }
+        if (!hasGroup) {
             throw new Error(conditionUiMessage('condition.ui.selectDeviceGroupRequired', 'Please select a device group'));
         }
         if (!this.deviceGroups.some(group => (group.id || group.ID) === params.device_group_id)) {
