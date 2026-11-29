@@ -1966,6 +1966,7 @@
   "catalog.selectBrandPrompt": "사이드바에서 브랜드를 선택하여 사용 가능한 제품을 확인하세요",
   "devices.discoverDeviceOnline": "온라인",
   "devices.discoverDeviceOffline": "오프라인",
+  "devices.discoverDeviceChecking": "확인 중…",
   "devices.discoverDeviceAlreadyRegistered": "이미 등록됨",
   "devices.discoverDeviceOfflineCannotImport": "이 기기는 오프라인이므로 지금 가져올 수 없습니다.",
   "devices.failedImportDevice": "기기를 가져오지 못했습니다:",

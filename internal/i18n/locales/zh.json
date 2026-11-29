@@ -1966,6 +1966,7 @@
   "catalog.selectBrandPrompt": "從側邊欄選擇品牌以檢視可用產品",
   "devices.discoverDeviceOnline": "在线",
   "devices.discoverDeviceOffline": "离线",
+  "devices.discoverDeviceChecking": "检查中…",
   "devices.discoverDeviceAlreadyRegistered": "已注册",
   "devices.discoverDeviceOfflineCannotImport": "此设备处于离线状态，目前无法导入。",
   "devices.failedImportDevice": "导入设备失败：",

@@ -1966,6 +1966,7 @@
   "catalog.selectBrandPrompt": "Sélectionnez une marque dans la barre latérale pour voir les produits disponibles",
   "devices.discoverDeviceOnline": "En ligne",
   "devices.discoverDeviceOffline": "Hors ligne",
+  "devices.discoverDeviceChecking": "Vérification…",
   "devices.discoverDeviceAlreadyRegistered": "Déjà enregistré",
   "devices.discoverDeviceOfflineCannotImport": "Cet appareil est hors ligne et ne peut pas être importé pour le moment.",
   "devices.failedImportDevice": "Échec de l’importation de l’appareil :",
