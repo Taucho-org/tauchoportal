@@ -1965,6 +1965,7 @@
   "catalog.selectBrandPrompt": "Wählen Sie eine Marke in der Seitenleiste, um verfügbare Produkte anzuzeigen",
   "devices.discoverDeviceOnline": "Online",
   "devices.discoverDeviceOffline": "Offline",
+  "devices.discoverDeviceChecking": "Wird geprüft…",
   "devices.discoverDeviceAlreadyRegistered": "Bereits registriert",
   "devices.discoverDeviceOfflineCannotImport": "Dieses Gerät ist offline und kann derzeit nicht importiert werden.",
   "devices.failedImportDevice": "Gerät konnte nicht importiert werden:",

@@ -1966,6 +1966,7 @@
   "catalog.selectBrandPrompt": "Selecciona una marca en la barra lateral para ver los productos disponibles",
   "devices.discoverDeviceOnline": "En línea",
   "devices.discoverDeviceOffline": "Sin conexión",
+  "devices.discoverDeviceChecking": "Comprobando…",
   "devices.discoverDeviceAlreadyRegistered": "Ya registrado",
   "devices.discoverDeviceOfflineCannotImport": "Este dispositivo está sin conexión y no se puede importar ahora.",
   "devices.failedImportDevice": "No se pudo importar el dispositivo:",
