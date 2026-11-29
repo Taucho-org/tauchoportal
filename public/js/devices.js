@@ -1414,8 +1414,14 @@ async function giveDeviceOwnGroup(deviceId, deviceName) {
 // during this action; shown to the user before the page reloads.
 const unlinkedConditionNames = [];
 
-async function deleteDeviceGroup(groupId) {
-    const result = await apiRequest('DELETE', `/device-groups?id=${encodeURIComponent(groupId)}`);
+// moveConditionsTo: when set, the group's conditions move to that group instead of being unlinked
+// (used when a device's group is merged into another group).
+async function deleteDeviceGroup(groupId, moveConditionsTo) {
+    let path = `/device-groups?id=${encodeURIComponent(groupId)}`;
+    if (moveConditionsTo && moveConditionsTo !== groupId) {
+        path += `&move_conditions_to=${encodeURIComponent(moveConditionsTo)}`;
+    }
+    const result = await apiRequest('DELETE', path);
     const unlinked = (result && Array.isArray(result.unlinked_conditions)) ? result.unlinked_conditions : [];
     unlinked.forEach(c => unlinkedConditionNames.push(c.name || c.id));
 }
@@ -1430,11 +1436,12 @@ function notifyUnlinkedConditions() {
 
 // After devices leave a group: delete it when empty, or rename it after its last device when it
 // collapses back to an implicit single-device group.
-async function tidyGroupAfterLeave(groupId) {
+// mergedIntoGroupId: the group the devices moved to; an emptied group's conditions follow them there.
+async function tidyGroupAfterLeave(groupId, mergedIntoGroupId) {
     if (!groupId) return;
     const members = groupMembers(groupId);
     if (members.length === 0) {
-        await deleteDeviceGroup(groupId);
+        await deleteDeviceGroup(groupId, mergedIntoGroupId);
     } else if (members.length === 1) {
         const last = getDeviceById(members[0]);
         if (last) await apiRequest('PATCH', `/device-groups/update?id=${encodeURIComponent(groupId)}`, { name: last.name });
@@ -1459,7 +1466,7 @@ async function syncDeviceGroupAfterSave(savedDevice, deviceName, targetGroupId) 
     if (targetGroupId) {
         if (targetGroupId !== previousGroupId) {
             await assignDeviceToGroup(deviceId, targetGroupId);
-            await tidyGroupAfterLeave(previousGroupId);
+            await tidyGroupAfterLeave(previousGroupId, targetGroupId);
         }
         return;
     }
@@ -1682,7 +1689,7 @@ async function saveGroup(e) {
         }
         for (const groupId of leftGroups) {
             try {
-                await tidyGroupAfterLeave(groupId);
+                await tidyGroupAfterLeave(groupId, anchorGroupId);
             } catch (err) {
                 console.warn('Failed to clean up device group', groupId, err);
             }
