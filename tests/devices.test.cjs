@@ -244,3 +244,33 @@ test('new group reports when there is no compatible peer', () => {
     assert.match(elements.groupDeviceList.innerHTML, /groupNoCompatibleDevices/);
     assert.doesNotMatch(elements.groupDeviceList.innerHTML, /type="checkbox"/);
 });
+
+test('brand device types from discovery are translated, with readable fallbacks', () => {
+    const { context } = loadPage([]);
+    const en = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'internal', 'i18n', 'locales', 'en.json'), 'utf8'));
+    context.devicesI18n = Object.fromEntries(Object.entries(en)
+        .filter(([key]) => key.startsWith('devices.'))
+        .map(([key, value]) => [key.slice('devices.'.length), value]));
+    const t = type => vm.runInContext(`localizedDeviceType(${JSON.stringify(type)})`, context);
+
+    assert.equal(t('devices.types.light'), 'Light');
+    assert.equal(t('devices.types.socket'), 'Plug');
+    assert.equal(t('devices.types.air_purifier'), 'Air purifier');
+    assert.equal(t('devices.types.box'), 'Other');
+    assert.equal(t('Air Conditioner'), 'Air conditioner');
+    assert.equal(t('DIY TV'), 'TV');
+    assert.equal(t('penlightwaver'), 'Penlight waver');
+    assert.equal(t('devices.types.foo_bar'), 'Foo bar');
+    assert.equal(t('Plug Mini (US)'), 'Plug Mini (US)');
+    assert.equal(t('LIFX A19'), 'LIFX A19');
+    assert.equal(t(''), '');
+    assert.equal(t(undefined), '');
+});
+
+test('every device type key used by discovery exists in all locales', () => {
+    const keys = [...new Set(Object.values(vm.runInContext('DEVICE_TYPE_KEYS', loadPage([]).context)))];
+    for (const locale of ['en', 'ja', 'zh', 'ko', 'de', 'fr', 'es']) {
+        const strings = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'internal', 'i18n', 'locales', `${locale}.json`), 'utf8'));
+        for (const key of keys) assert.ok(strings[`devices.types.${key}`], `${locale}: devices.types.${key}`);
+    }
+});
