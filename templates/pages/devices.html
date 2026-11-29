@@ -264,7 +264,7 @@
             {{end}}
         </div>
         <div class="device-ctrl">
-            <button class="action-btn test" onclick="testDevice('{{$device.ID}}')">{{.I18n.T "devices.testButton"}}</button>
+            <button class="action-btn test" onclick="openDeviceTestModal('{{$device.ID}}')">{{.I18n.T "devices.testButton"}}</button>
             <button class="action-btn edit" onclick="openEditModal('{{$device.ID}}')">{{.I18n.T "devices.editButton"}}</button>
             {{if .CanGroup}}
             <button class="action-btn group" onclick="openGroupModal('', '{{$device.ID}}')" title="{{.I18n.T "devices.groupButtonTitle"}}">{{.I18n.T "devices.groupButton"}}</button>
