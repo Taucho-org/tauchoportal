@@ -114,7 +114,7 @@ async function loadGoveeProducts() {
   try {
     const params = new URLSearchParams({
       brand_id: 'govee',
-      active_only: 'true',
+      active_only: 'true', with_templates_only: 'true',
       limit: goveeCatalogState.limit,
       offset: goveeCatalogState.currentPage * goveeCatalogState.limit,
       category: goveeCatalogState.category,

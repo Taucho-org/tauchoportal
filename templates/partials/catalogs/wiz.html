@@ -45,7 +45,7 @@ async function loadWizProducts() {
   showWizLoading(true);
   hideWizError();
   try {
-    const params = new URLSearchParams({ brand_id: 'wiz', active_only: 'true', limit: wizCatalogState.limit, offset: wizCatalogState.currentPage * wizCatalogState.limit, category: wizCatalogState.category, search: wizCatalogState.search, sort_by: 'name' });
+    const params = new URLSearchParams({ brand_id: 'wiz', active_only: 'true', with_templates_only: 'true', limit: wizCatalogState.limit, offset: wizCatalogState.currentPage * wizCatalogState.limit, category: wizCatalogState.category, search: wizCatalogState.search, sort_by: 'name' });
     const response = await fetch(`/api/catalog/products?${params}`);
     if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     const data = await response.json();

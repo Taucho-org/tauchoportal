@@ -64,7 +64,7 @@ async function loadHueProducts() {
   showHueLoading(true);
   hideHueError();
   try {
-    const params = new URLSearchParams({ brand_id: 'hue', active_only: 'true', limit: hueCatalogState.limit, offset: hueCatalogState.currentPage * hueCatalogState.limit, category: hueCatalogState.category, search: hueCatalogState.search, sort_by: 'name' });
+    const params = new URLSearchParams({ brand_id: 'hue', active_only: 'true', with_templates_only: 'true', limit: hueCatalogState.limit, offset: hueCatalogState.currentPage * hueCatalogState.limit, category: hueCatalogState.category, search: hueCatalogState.search, sort_by: 'name' });
     const response = await fetch(`/api/catalog/products?${params}`);
     if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     const data = await response.json();
