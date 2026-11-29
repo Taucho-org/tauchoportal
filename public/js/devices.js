@@ -18,16 +18,39 @@ function escapeHtml(str) {
     return String(str ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
 
+// Device types as brands report them during discovery, mapped to devices.types.* keys.
+// Govee sends "devices.types.<kind>", SwitchBot IR remotes send words like "Air Conditioner"
+// (optionally "DIY ..."), Unicorn sends "penlightwaver". Keys are compared without
+// spaces, dots, underscores or hyphens.
+const DEVICE_TYPE_KEYS = {
+    light: 'light', lights: 'light', bulb: 'light', lamp: 'light',
+    plug: 'plug', outlet: 'plug', socket: 'plug',
+    switch: 'switch', sensor: 'sensor', camera: 'camera',
+    appliance: 'appliance', fan: 'fan', thermostat: 'thermostat', speaker: 'speaker',
+    airpurifier: 'air_purifier', heater: 'heater', humidifier: 'humidifier',
+    dehumidifier: 'dehumidifier', thermometer: 'thermometer', icemaker: 'ice_maker',
+    aromadiffuser: 'aroma_diffuser', kettle: 'kettle',
+    airconditioner: 'air_conditioner', tv: 'tv', projector: 'projector',
+    settopbox: 'set_top_box', box: 'other', streamer: 'streamer', dvd: 'dvd_player',
+    waterheater: 'water_heater', robotvacuumcleaner: 'robot_vacuum', robotvacuum: 'robot_vacuum',
+    penlightwaver: 'penlight_waver', crackerpopper: 'cracker_popper',
+    other: 'other', others: 'other'
+};
+
 function localizedDeviceType(type) {
-    const normalized = String(type || '').trim().toLowerCase().replace(/[ _-]+/g, '');
-    const keyByType = {
-        light: 'light', bulb: 'light', lamp: 'light',
-        plug: 'plug', outlet: 'plug', socket: 'plug',
-        switch: 'switch', sensor: 'sensor', camera: 'camera',
-        appliance: 'appliance', fan: 'fan', thermostat: 'thermostat', speaker: 'speaker'
-    };
-    const key = keyByType[normalized];
-    return key ? (devicesI18n[`types.${key}`] || type) : type;
+    const raw = String(type ?? '').trim();
+    if (!raw) return '';
+    const base = raw.replace(/^devices\.types\./i, '').replace(/^diy\s+/i, '');
+    const key = DEVICE_TYPE_KEYS[base.toLowerCase().replace(/[\s._-]+/g, '')];
+    const translated = key && devicesI18n[`types.${key}`];
+    if (translated) return translated;
+    // Unknown machine keys such as "devices.types.foo_bar" become "Foo bar".
+    // Readable names (SwitchBot "Plug Mini (US)", LIFX "LIFX A19") stay as the brand wrote them.
+    if (/^[a-z0-9]+([._-][a-z0-9]+)*$/.test(raw) && /[._]/.test(raw)) {
+        const words = raw.split('.').pop().replace(/[_-]+/g, ' ');
+        return words.charAt(0).toUpperCase() + words.slice(1);
+    }
+    return raw;
 }
 
 async function apiRequest(method, path, body) {
