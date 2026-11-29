@@ -78,7 +78,7 @@
     async function loadProducts() {
         const currentRequestId = ++requestId;
         const params = new URLSearchParams({
-            active_only: 'true',
+            active_only: 'true', with_templates_only: 'true',
             limit: String(pageSize),
             offset: String(offset),
             sort_by: 'name'
