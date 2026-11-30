@@ -413,6 +413,8 @@ test('page Save and Test send the same current top-level action configuration', 
                 document: { getElementById: name => elements[name] },
                 alert() {},
                 closeDeviceTestModal() {},
+                withBusyOverlay: task => task(),
+                brandDisplayName: brandId => brandId,
                 apiRequest: async (method, url, body) => { sent.push(body); return { message: 'Sent' }; }
             });
             vm.runInContext(runSource, deviceContext);

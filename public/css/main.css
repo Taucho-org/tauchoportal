@@ -516,3 +516,129 @@ h3 {
         font-size: 0.9em;
     }    
 }
+/* =============================================
+   Page-level waiting overlay (public/js/busy-overlay.js)
+   ============================================= */
+.busy-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  animation: busy-overlay-fade 0.2s ease-out;
+}
+
+.busy-overlay[hidden] {
+  display: none;
+}
+
+body.busy-overlay-open {
+  cursor: progress;
+}
+
+.busy-overlay-card {
+  width: min(320px, 100%);
+  padding: 1.5rem 1.25rem 1.25rem;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  text-align: center;
+  color: #1f2937;
+}
+
+.busy-overlay-stage {
+  position: relative;
+  height: 118px;
+  overflow: hidden;
+}
+
+.busy-overlay-crab {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  width: 104px;
+  height: auto;
+  margin-left: -52px;
+  transform-origin: 50% 90%;
+  animation: busy-overlay-scuttle 1.6s ease-in-out infinite;
+}
+
+.busy-overlay-sand {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: 4px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 120, 200, 0.25), rgba(0, 120, 200, 0) 70%);
+  animation: busy-overlay-shadow 1.6s ease-in-out infinite;
+}
+
+.busy-overlay-message {
+  margin: 0.75rem 0 0.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.busy-overlay-slow {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+.busy-overlay-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.busy-overlay-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1a9be0;
+  animation: busy-overlay-dot 1.2s ease-in-out infinite;
+}
+
+.busy-overlay-dots span:nth-child(2) { animation-delay: 0.2s; }
+.busy-overlay-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes busy-overlay-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Sideways crab walk with a little bob. */
+@keyframes busy-overlay-scuttle {
+  0%   { transform: translateX(-38px) rotate(-4deg); }
+  12%  { transform: translateX(-26px) translateY(-4px) rotate(3deg); }
+  25%  { transform: translateX(-13px) rotate(-3deg); }
+  37%  { transform: translateX(0) translateY(-4px) rotate(3deg); }
+  50%  { transform: translateX(38px) rotate(4deg); }
+  62%  { transform: translateX(26px) translateY(-4px) rotate(-3deg); }
+  75%  { transform: translateX(13px) rotate(3deg); }
+  87%  { transform: translateX(0) translateY(-4px) rotate(-3deg); }
+  100% { transform: translateX(-38px) rotate(-4deg); }
+}
+
+@keyframes busy-overlay-shadow {
+  0%, 100% { transform: translateX(-38px); }
+  50%      { transform: translateX(38px); }
+}
+
+@keyframes busy-overlay-dot {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40%           { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busy-overlay-crab,
+  .busy-overlay-sand,
+  .busy-overlay-dots span {
+    animation: none;
+  }
+}

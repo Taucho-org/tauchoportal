@@ -2098,5 +2098,12 @@
   "validation.invalidValue": "올바른 값을 입력하세요.",
   "validation.tooShort": "더 긴 값을 입력하세요.",
   "validation.outOfRange": "허용된 범위의 값을 입력하세요.",
-  "validation.patternMismatch": "요청된 형식에 맞게 입력하세요."
+  "validation.patternMismatch": "요청된 형식에 맞게 입력하세요.",
+  "loading.default": "잠시 기다려 주세요…",
+  "loading.brand": "{brand} 응답을 기다리는 중…",
+  "loading.discover": "{brand}에서 기기를 가져오는 중…",
+  "loading.import": "기기를 추가하는 중…",
+  "loading.test": "테스트 명령을 보내는 중…",
+  "loading.connect": "{brand} 계정을 확인하는 중…",
+  "loading.slow": "브랜드 서비스의 응답이 늦어지고 있습니다. 이 페이지를 열어 둔 채 기다려 주세요."
 }

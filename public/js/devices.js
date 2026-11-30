@@ -53,6 +53,16 @@ function localizedDeviceType(type) {
     return raw;
 }
 
+// Runs a slow call to a brand service under the page-level waiting overlay
+// (public/js/busy-overlay.js).
+function withBusyOverlay(task, options) {
+    return window.TauchoBusy ? window.TauchoBusy.run(task, options) : task();
+}
+
+function brandDisplayName(brandId) {
+    return (window.BRANDS || []).find(brand => brand.id === brandId)?.name || brandId;
+}
+
 async function apiRequest(method, path, body) {
     const opts = { method, credentials: 'include', headers: {} };
     if (body) {
@@ -411,11 +421,14 @@ async function runDeviceTest() {
 
     button.disabled = true;
     try {
-        const response = await apiRequest('POST', `/devices/test?id=${encodeURIComponent(device.id)}`, {
-            template_id: String(template.id),
-            action: template.template_name || '',
-            params
-        });
+        const response = await withBusyOverlay(
+            () => apiRequest('POST', `/devices/test?id=${encodeURIComponent(device.id)}`, {
+                template_id: String(template.id),
+                action: template.template_name || '',
+                params
+            }),
+            { key: 'loading.test', brand: brandDisplayName(device.brand) }
+        );
         alert(response?.message || devicesI18n['testCommandSent'].replace('{0}', device.name));
         closeDeviceTestModal();
     } catch (error) {
@@ -585,7 +598,10 @@ let quickConnectRequestId = 0;
 let quickConnectDevices = [];
 
 async function fetchUnregisteredBrandDevices(brandId) {
-    const response = await apiRequest('POST', `/devices/discover?brand=${encodeURIComponent(brandId)}`, {});
+    const response = await withBusyOverlay(
+        () => apiRequest('POST', `/devices/discover?brand=${encodeURIComponent(brandId)}`, {}),
+        { key: 'loading.discover', brand: brandDisplayName(brandId) }
+    );
     if (!Array.isArray(response?.discovered_devices)) {
         throw new Error('Invalid device discovery response');
     }
@@ -874,10 +890,13 @@ function selectDiscoveredDevice(brandId, deviceId, deviceName, deviceType, onlin
 
 async function importAndSelectDiscoveredDevice(brandId, deviceId, deviceName) {
     try {
-        const response = await apiRequest('POST', '/devices/import-from-brand', {
-            brand: brandId,
-            device_ids: [deviceId]
-        });
+        const response = await withBusyOverlay(
+            () => apiRequest('POST', '/devices/import-from-brand', {
+                brand: brandId,
+                device_ids: [deviceId]
+            }),
+            { key: 'loading.import', brand: brandDisplayName(brandId) }
+        );
 
         if (!response) throw new Error('No response from server');
         

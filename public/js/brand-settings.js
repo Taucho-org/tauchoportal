@@ -133,7 +133,28 @@
     }
   }
 
-  async function apiRequest(method, path, body) {
+  // Calls that change or test a brand connection reach the brand's own
+  // service, which can be slow, so they run under the page-level waiting
+  // overlay (public/js/busy-overlay.js). GETs (setup guides) do not.
+  function withBusyOverlay(task, options) {
+    return window.TauchoBusy ? window.TauchoBusy.run(task, options) : task();
+  }
+
+  function brandFromPath(path) {
+    const match = /^\/auth\/brand\/([^/]+)\//.exec(path);
+    return match ? getBrandName(decodeURIComponent(match[1])) : '';
+  }
+
+  function apiRequest(method, path, body) {
+    if (method === 'GET') return sendApiRequest(method, path, body);
+    const brand = brandFromPath(path);
+    return withBusyOverlay(() => sendApiRequest(method, path, body), {
+      key: /\/connect$/.test(path) ? 'loading.connect' : 'loading.brand',
+      brand
+    });
+  }
+
+  async function sendApiRequest(method, path, body) {
     const options = {
       method,
       credentials: 'include',
@@ -1000,6 +1021,9 @@
     const meta = getBrandMeta(brand);
     if (!meta) return;
 
+    const busyOptions = { key: 'loading.connect', brand: getBrandName(meta.id) };
+    let busy = Boolean(window.TauchoBusy);
+    window.TauchoBusy?.show(busyOptions);
     try {
       // Step 1: Check if user exists in the brand's system
       // This endpoint is handled by main.go which adds X-User-ID from session
@@ -1032,12 +1056,21 @@
 
       // Case 2: User doesn't exist in brand - ask to create account
       if (!checkResponse.exists_in_brand) {
+        // Do not keep the overlay up behind the browser's confirm dialog.
+        if (busy) {
+          window.TauchoBusy.hide();
+          busy = false;
+        }
         const shouldRegister = confirm(
           (window._i18nMsg?.['brandSettings.sso.createAccount'] || 'Create a new {brand} account with your email?').replace('{brand}', getBrandName(meta.id))
         );
 
         if (!shouldRegister) {
           return;
+        }
+        if (window.TauchoBusy) {
+          window.TauchoBusy.show(busyOptions);
+          busy = true;
         }
       }
 
@@ -1075,6 +1108,8 @@
 
     } catch (error) {
       showToast(`❌ ${window._i18nMsg?.['brandSettings.sso.error'] || 'SSO authentication failed'}: ${error.message}`);
+    } finally {
+      if (busy) window.TauchoBusy.hide();
     }
   }
 

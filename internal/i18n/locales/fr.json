@@ -2098,5 +2098,12 @@
   "validation.invalidValue": "Veuillez saisir une valeur valide.",
   "validation.tooShort": "Veuillez saisir une valeur plus longue.",
   "validation.outOfRange": "Veuillez saisir une valeur dans la plage autorisée.",
-  "validation.patternMismatch": "Veuillez respecter le format demandé."
+  "validation.patternMismatch": "Veuillez respecter le format demandé.",
+  "loading.default": "Veuillez patienter…",
+  "loading.brand": "En attente de {brand}…",
+  "loading.discover": "Récupération de vos appareils depuis {brand}…",
+  "loading.import": "Ajout de votre appareil…",
+  "loading.test": "Envoi d'une commande de test…",
+  "loading.connect": "Vérification de votre compte {brand}…",
+  "loading.slow": "Le service de la marque met du temps à répondre. Veuillez garder cette page ouverte."
 }

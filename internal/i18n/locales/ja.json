@@ -2098,6 +2098,12 @@
   "validation.invalidValue": "有効な値を入力してください。",
   "validation.tooShort": "もっと長い値を入力してください。",
   "validation.outOfRange": "許可された範囲内の値を入力してください。",
-  "validation.patternMismatch": "指定された形式で入力してください。"
-
+  "validation.patternMismatch": "指定された形式で入力してください。",
+  "loading.default": "お待ちください…",
+  "loading.brand": "{brand} の応答を待っています…",
+  "loading.discover": "{brand} からデバイスを取得しています…",
+  "loading.import": "デバイスを追加しています…",
+  "loading.test": "テストコマンドを送信しています…",
+  "loading.connect": "{brand} アカウントを確認しています…",
+  "loading.slow": "ブランドのサービスの応答に時間がかかっています。このページを開いたままお待ちください。"
 }
