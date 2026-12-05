@@ -8,6 +8,7 @@ global.window = { _i18nMsg: {
     'liveFeed.noMatch': 'No condition matched',
     'liveFeed.checking': 'Checking conditions…',
     'liveFeed.waiting': 'waiting',
+    'liveFeed.noLiveEvents': 'nolive',
     'liveFeed.offline': 'offline',
     'liveFeed.ended': 'ended',
     'liveFeed.noStream': 'nostream',
@@ -51,6 +52,8 @@ test('statusText covers each stream state', () => {
     assert.equal(feed.statusText({ stream: { status: 'ended' }, events: [{}] }, 'twitch').text, 'ended');
     assert.equal(feed.statusText({ stream: { status: 'ended' }, events: [] }, 'twitch').text, 'offline');
     assert.equal(feed.statusText(null, 'tiktok').text, 'unsupported');
+    assert.equal(feed.statusText({ stream: { status: 'live', no_live_events: true }, events: [] }, 'youtube').text, 'nolive');
+    assert.equal(feed.statusText({ stream: { status: 'live', no_live_events: true }, events: [{}] }, 'youtube').kind, 'live');
 });
 
 test('feedUrl adds since only when there is a cursor', () => {

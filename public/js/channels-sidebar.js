@@ -114,8 +114,22 @@
             const items = await apiGet(endpoint);
             renderMiniChannelResults(results, normalizePagedData(items).items, platformId, t.noOwnChannels || 'No own channels found.');
         } catch (error) { 
-            results.innerHTML = `<div class="result-error">${t.failedLoadChannels || 'Failed to load channels: '}${esc(error.message)}</div>`; 
+            results.innerHTML = friendlyError(error, platformId, t.loadError || "Couldn't load channels right now. Please try again later.");
         }
+    }
+
+    // friendlyError turns an API failure into a short message for the user.
+    // The raw platform error stays in the console for debugging.
+    function friendlyError(error, platformId, fallbackText) {
+        console.warn(`[channels] ${platformId} request failed`, error && error.status, error && error.message);
+        let code = '';
+        try { code = (JSON.parse(error.message) || {}).code || ''; } catch (_) { /* not JSON */ }
+        if (code === 'reauth_required') {
+            const label = esc(PLATFORM_META[platformId]?.label || platformId);
+            const text = esc(t.reconnectNeeded || 'Your {0} connection has expired. Please reconnect it.').replace('{0}', label);
+            return `<div class="result-error">${text} <a class="acc-connect-link" href="/account-settings">${esc(t.goToSettings || 'Go to settings')}</a></div>`;
+        }
+        return `<div class="result-error">${esc(fallbackText)}</div>`;
     }
 
     function submitAccManual(event, platformId) {
@@ -132,7 +146,7 @@
     async function doAccSearch(platformId, query) {
         const results = document.getElementById(`acc-results-${platformId}`); if (!results) return; results.innerHTML = `<div class="result-loading">${t.searching || 'Searching…'}</div>`;
         try { renderMiniChannelResults(results, normalizePagedData(await apiGet(`/platform/${platformId}/search?q=${encodeURIComponent(query)}`)).items, platformId, t.noChannelsFound || 'No channels found.'); }
-        catch (error) { results.innerHTML = error.status === 501 ? `<div class="stub-notice">🚧 ${t.searchComingSoon ? t.searchComingSoon.replace('{0}', esc(PLATFORM_META[platformId]?.label || platformId)) : 'Search for ' + esc(PLATFORM_META[platformId]?.label || platformId) + ' is coming soon.'}</div>` : `<div class="result-error">${t.searchFailed || 'Search failed: '}${esc(error.message)}</div>`; }
+        catch (error) { results.innerHTML = error.status === 501 ? `<div class="stub-notice">🚧 ${t.searchComingSoon ? t.searchComingSoon.replace('{0}', esc(PLATFORM_META[platformId]?.label || platformId)) : 'Search for ' + esc(PLATFORM_META[platformId]?.label || platformId) + ' is coming soon.'}</div>` : friendlyError(error, platformId, t.searchError || "Search isn't available right now. Please try again later."); }
     }
 
 
@@ -143,7 +157,7 @@
             const normalized = normalizePagedData(await apiGet(`/platform/${platformId}/${endpoint}${suffix}`)); const token = normalized.next_page_token || normalized.cursor || null;
             if (!cursor) renderMiniChannelResults(results, normalized.items || normalized, platformId, t.notFollowingChannels || 'Not following any channels.', token);
             else { const fragment = document.createElement('div'); renderMiniChannelResults(fragment, normalized.items || normalized, platformId, '', token); results.querySelector('.load-more-sm')?.remove(); results.append(...fragment.childNodes); }
-        } catch (error) { results.innerHTML = error.status === 501 ? '<div class="stub-notice">🚧 Not yet available.</div>' : `<div class="result-error">${t.failedLoad || 'Failed to load: '}${esc(error.message)}</div>`; }
+        } catch (error) { results.innerHTML = error.status === 501 ? '<div class="stub-notice">🚧 Not yet available.</div>' : friendlyError(error, platformId, t.loadError || "Couldn't load channels right now. Please try again later."); }
     }
 
     function renderMiniChannelResults(container, items, platformId, emptyMessage, nextToken) {
