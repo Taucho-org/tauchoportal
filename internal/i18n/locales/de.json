@@ -944,6 +944,7 @@
   "liveFeed.noStream": "Noch kein Stream erkannt. Ereignisse erscheinen hier, sobald ein Stream startet.",
   "liveFeed.unsupported": "Live-Ereignisse dieser Plattform werden noch nicht unterstützt, daher können für diesen Kanal keine Bedingungen ausgeführt werden.",
   "liveFeed.noLiveEvents": "Live, aber dieser Stream hat keinen Live-Chat, daher kommen keine Ereignisse (Kommentare, Super Chats, Mitgliedschaften) an.",
+  "liveFeed.accessDenied": "Live, aber diese Plattform erlaubt Taucho nicht, die Ereignisse dieses Streams zu lesen (z. B. ein Stream nur für Mitglieder). Wir haben dir dazu eine E-Mail geschickt.",
   "liveFeed.triggered": "⚡ {name}: Gerät ausgelöst",
   "liveFeed.failed": "⚠️ {name}: Geräteaufruf fehlgeschlagen",
   "liveFeed.noMatch": "Keine Bedingung erfüllt",

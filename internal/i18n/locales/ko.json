@@ -944,6 +944,7 @@
   "liveFeed.noStream": "아직 감지된 방송이 없습니다. 방송이 시작되면 여기에 이벤트가 표시됩니다.",
   "liveFeed.unsupported": "이 플랫폼의 실시간 이벤트는 아직 지원되지 않아 이 채널에서는 조건을 실행할 수 없습니다.",
   "liveFeed.noLiveEvents": "라이브 중이지만 이 방송은 실시간 채팅이 꺼져 있어 이벤트(댓글, 슈퍼챗, 멤버십)가 들어오지 않습니다.",
+  "liveFeed.accessDenied": "라이브 중이지만 이 플랫폼에서 Taucho가 이 방송의 이벤트를 읽을 수 없습니다(예: 멤버십 전용 방송). 이메일로 안내해 드렸습니다.",
   "liveFeed.triggered": "⚡ {name}: 기기 실행됨",
   "liveFeed.failed": "⚠️ {name}: 기기 호출 실패",
   "liveFeed.noMatch": "일치하는 조건 없음",

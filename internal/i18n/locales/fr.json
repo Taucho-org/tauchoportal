@@ -944,6 +944,7 @@
   "liveFeed.noStream": "Aucun stream détecté pour l'instant. Les événements s'afficheront ici au début d'un stream.",
   "liveFeed.unsupported": "Les événements en direct de cette plateforme ne sont pas encore pris en charge, les conditions ne peuvent donc pas s'exécuter pour cette chaîne.",
   "liveFeed.noLiveEvents": "En direct, mais ce stream n'a pas de chat en direct : aucun événement (commentaires, Super Chats, abonnements) n'arrivera.",
+  "liveFeed.accessDenied": "En direct, mais cette plateforme ne permet pas à Taucho de lire les événements de ce stream (par exemple un stream réservé aux membres). Nous vous avons envoyé un e-mail à ce sujet.",
   "liveFeed.triggered": "⚡ {name} : appareil déclenché",
   "liveFeed.failed": "⚠️ {name} : échec de l'appel à l'appareil",
   "liveFeed.noMatch": "Aucune condition remplie",
