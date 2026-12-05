@@ -101,7 +101,9 @@
         if (stream.status === 'live') {
             if (hasEvents) return { kind: 'live', text: '' };
             // The stream is live but has nothing to listen to (e.g. YouTube chat off).
-            if (stream.no_live_events) return { kind: 'warn', text: msg('noLiveEvents') };
+            if (stream.no_live_events) {
+                return { kind: 'warn', text: msg(stream.no_live_events_reason === 'access_denied' ? 'accessDenied' : 'noLiveEvents') };
+            }
             return { kind: 'live', text: msg('waiting') };
         }
         return hasEvents ? { kind: 'idle', text: msg('ended') } : { kind: 'idle', text: msg('offline') };

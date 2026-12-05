@@ -944,6 +944,7 @@
   "liveFeed.noStream": "Aún no se ha detectado ninguna transmisión. Los eventos aparecerán aquí cuando empiece una.",
   "liveFeed.unsupported": "Los eventos en directo de esta plataforma aún no son compatibles, así que las condiciones no pueden ejecutarse en este canal.",
   "liveFeed.noLiveEvents": "En directo, pero esta emisión no tiene chat en vivo, así que no llegarán eventos (comentarios, Super Chats, membresías).",
+  "liveFeed.accessDenied": "En directo, pero esta plataforma no permite a Taucho leer los eventos de esta emisión (por ejemplo, una emisión solo para miembros). Te hemos enviado un correo al respecto.",
   "liveFeed.triggered": "⚡ {name}: dispositivo activado",
   "liveFeed.failed": "⚠️ {name}: falló la llamada al dispositivo",
   "liveFeed.noMatch": "Ninguna condición se cumplió",

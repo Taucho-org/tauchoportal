@@ -963,6 +963,7 @@
   "liveFeed.noStream": "No stream detected yet. Events will appear here when a stream starts.",
   "liveFeed.unsupported": "Live events from this platform aren't supported yet, so conditions can't run for this channel.",
   "liveFeed.noLiveEvents": "Live now, but this stream has no live chat, so no events (comments, Super Chats, memberships) will arrive.",
+  "liveFeed.accessDenied": "Live now, but this platform doesn't let Taucho read this stream's events (for example, a members-only stream). We've emailed you about it.",
   "liveFeed.triggered": "⚡ {name}: device triggered",
   "liveFeed.failed": "⚠️ {name}: device call failed",
   "liveFeed.noMatch": "No condition matched",

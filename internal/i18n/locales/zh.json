@@ -944,6 +944,7 @@
   "liveFeed.noStream": "尚未检测到直播。直播开始后，事件会显示在这里。",
   "liveFeed.unsupported": "暂不支持该平台的实时事件，因此该频道无法运行条件。",
   "liveFeed.noLiveEvents": "正在直播，但此直播未開啟聊天室，因此不會收到任何事件（留言、超級留言、會員）。",
+  "liveFeed.accessDenied": "正在直播，但此平台不允許 Taucho 讀取此直播的事件（例如會員限定直播）。我們已寄送電子郵件通知您。",
   "liveFeed.triggered": "⚡ {name}：已触发设备",
   "liveFeed.failed": "⚠️ {name}：设备调用失败",
   "liveFeed.noMatch": "没有匹配的条件",
