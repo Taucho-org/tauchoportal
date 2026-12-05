@@ -30,3 +30,8 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Local debug builds and database dumps (never commit)
+__debug_bin*
+/bin/
+/cmd/tauchoportal
