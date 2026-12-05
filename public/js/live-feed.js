@@ -99,7 +99,10 @@
         if (!stream) return { kind: 'idle', text: msg('noStream') };
         if (hasEvents === undefined) hasEvents = !!(feed.events && feed.events.length > 0);
         if (stream.status === 'live') {
-            return hasEvents ? { kind: 'live', text: '' } : { kind: 'live', text: msg('waiting') };
+            if (hasEvents) return { kind: 'live', text: '' };
+            // The stream is live but has nothing to listen to (e.g. YouTube chat off).
+            if (stream.no_live_events) return { kind: 'warn', text: msg('noLiveEvents') };
+            return { kind: 'live', text: msg('waiting') };
         }
         return hasEvents ? { kind: 'idle', text: msg('ended') } : { kind: 'idle', text: msg('offline') };
     }
