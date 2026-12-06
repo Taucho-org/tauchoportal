@@ -386,6 +386,12 @@
     })();
 
     // Bilibili QR Code Login
+    // /login?qr=bilibili (linked from the register page) opens the QR window.
+    document.addEventListener('DOMContentLoaded', function () {
+        if (new URLSearchParams(location.search).get('qr') === 'bilibili' && window.showBilibiliQRCode) {
+            window.showBilibiliQRCode();
+        }
+    });
     (function () {
         let pollInterval = null;
         let timerInterval = null;
