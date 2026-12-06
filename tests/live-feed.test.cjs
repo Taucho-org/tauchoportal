@@ -52,7 +52,7 @@ test('statusText covers each stream state', () => {
     assert.equal(feed.statusText({ stream: { status: 'live' }, events: [{}] }, 'twitch').kind, 'live');
     assert.equal(feed.statusText({ stream: { status: 'ended' }, events: [{}] }, 'twitch').text, 'ended');
     assert.equal(feed.statusText({ stream: { status: 'ended' }, events: [] }, 'twitch').text, 'offline');
-    assert.equal(feed.statusText(null, 'tiktok').text, 'unsupported');
+    assert.equal(feed.statusText(null, 'facebook').text, 'unsupported');
     assert.equal(feed.statusText({ stream: { status: 'live', no_live_events: true }, events: [] }, 'youtube').text, 'nolive');
     assert.equal(feed.statusText({ stream: { status: 'live', no_live_events: true, no_live_events_reason: 'access_denied' }, events: [] }, 'youtube').text, 'denied');
     assert.equal(feed.statusText({ stream: { status: 'live', no_live_events: true }, events: [{}] }, 'youtube').kind, 'live');
