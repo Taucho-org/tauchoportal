@@ -265,7 +265,7 @@ func (ctl PlatformDiscovery) SearchNicoNicoChannels(query string) []NicoNicoSear
 
 func (ctl PlatformDiscovery) GetMyBilibiliSpace() BilibiliErrorResponse {
 	var result BilibiliErrorResponse
-	ctl.s.apiRequest(&result, http.MethodGet, "/platform/bilibili/user/mine")
+	ctl.s.apiRequest(&result, http.MethodGet, "/platform/bilibili/channels/mine")
 	return result
 }
 

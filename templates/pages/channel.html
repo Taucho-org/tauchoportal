@@ -41,6 +41,10 @@
       </div>
     </div>
 
+    {{if eq .ChannelDetail.Platform "bilibili"}}
+    <div class="bili-login-notice" hidden>⚠️ {{$.I18n.T "channelLayout.bilibiliMaskedNotice"}} <a href="/account-settings">{{$.I18n.T "channelLayout.bilibiliLinkAccount"}}</a></div>
+    {{end}}
+
     <div class="channel-status-group">
       {{if eq .ChannelDetail.Status "live"}}
         <span class="live-badge">{{.I18n.T "channel.live"}}</span>

@@ -581,6 +581,8 @@
   "channelLayout.selectChannelTitle": "Seleccionar canal para comprobar",
   "channelLayout.connectFirst": "Conecta primero tu cuenta.",
   "channelLayout.goToSettings": "Ir a Configuración de la cuenta →",
+  "channelLayout.bilibiliMaskedNotice": "No hay ninguna cuenta de Bilibili vinculada, así que los nombres de los espectadores llegan ocultos (p. ej. 明***). Los comentarios, regalos, Super Chats y guardias siguen funcionando, pero las condiciones basadas en el nombre del espectador no coincidirán.",
+  "channelLayout.bilibiliLinkAccount": "Vincula Bilibili para ver los nombres reales →",
   "channelLayout.notSupported": "El registro de canales aún no es compatible.",
   "channelLayout.searchPlaceholder": "Buscar canales…",
   "channelLayout.yourChannels": "Tus canales",

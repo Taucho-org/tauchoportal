@@ -584,6 +584,8 @@
   "channelLayout.selectChannelTitle": "分銷頻道",
   "channelLayout.connectFirst": "請連線您的帳戶。",
   "channelLayout.goToSettings": "帳戶設定 →",
+  "channelLayout.bilibiliMaskedNotice": "尚未連結 Bilibili 帳號，觀眾名稱會以遮罩顯示（例如 明***）。彈幕、禮物、醒目留言和大航海仍可使用，但依觀眾名稱設定的條件不會符合。",
+  "channelLayout.bilibiliLinkAccount": "連結 Bilibili 以顯示真實名稱 →",
   "channelLayout.notSupported": "尚不支援頻道訂閱。",
   "channelLayout.searchPlaceholder": "正在搜尋頻道...",
   "channelLayout.yourChannels": "自有頻道",

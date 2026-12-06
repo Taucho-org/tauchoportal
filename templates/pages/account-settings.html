@@ -612,9 +612,9 @@
         document.getElementById('bili-btn-retry').style.display = 'none';
 
         try {
+            // The API route is GET (a POST here got 405 Method Not Allowed).
             const response = await fetch('/api/bilibili/login/qrcode/generate', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                method: 'GET',
                 credentials: 'include'
             });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -671,12 +671,13 @@
                     method: 'GET',
                     credentials: 'include'
                 });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const data = await response.json();
+                // Expired/invalid come back as HTTP 400 with a JSON status.
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok && !data.status) throw new Error(`HTTP ${response.status}`);
 
-                if (data.status === 'pending') {
+                if (data.status === 'pending' || data.status === 'waiting') {
                     setBilibiliStatus(t.bilibiliWaiting || 'Waiting for scan...', 'info');
-                } else if (data.status === 'scanned') {
+                } else if (data.status === 'scanned' || data.status === 'confirming') {
                     setBilibiliStatus(t.bilibiliConfirming || 'Please confirm on your phone...', 'info');
                 } else if (data.status === 'confirmed') {
                     stopBilibiliPolling();
@@ -687,11 +688,14 @@
                 } else if (data.status === 'invalid') {
                     stopBilibiliPolling();
                     showBilibiliError(t.bilibiliQRInvalid || 'Invalid QR code');
+                } else if (data.status === 'failed') {
+                    stopBilibiliPolling();
+                    showBilibiliError((t.bilibiliLoginFailed || 'Login failed: ') + (data.error || ''));
                 }
             } catch (error) {
                 console.error('Bilibili polling error:', error);
             }
-        }, 1000);
+        }, 2000);
     }
 
     function setBilibiliStatus(message, type) {
@@ -711,9 +715,9 @@
                 credentials: 'include',
                 body: JSON.stringify({ qrcode_key: pollData.qrcode_key })
             });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const data = await response.json();
-            
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok && !data.error) throw new Error(`HTTP ${response.status}`);
+
             if (data.error) {
                 showBilibiliError(t.bilibiliLoginFailed + (data.error || 'Unknown error'));
             } else {

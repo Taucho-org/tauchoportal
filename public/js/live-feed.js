@@ -17,7 +17,7 @@
     // recent events a moment before saying nothing matched.
     const CHECKING_WINDOW_MS = 15000;
     // Platforms whose live events are not ingested yet.
-    const UNSUPPORTED_PLATFORMS = new Set(['facebook', 'instagram', 'tiktok', 'x', 'twitter', 'bilibili']);
+    const UNSUPPORTED_PLATFORMS = new Set(['facebook', 'instagram', 'tiktok', 'x', 'twitter']);
 
     function msg(key, fallback) {
         const all = (typeof window !== 'undefined' && window._i18nMsg) || {};

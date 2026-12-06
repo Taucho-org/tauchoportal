@@ -212,6 +212,9 @@
         document.getElementById('confirmOverlay').style.display = 'block';
         document.getElementById('confirmDrawer').classList.add('open');
         
+        // Bilibili without a linked login: warn that viewer names are masked.
+        if (window.biliLoginNotice) window.biliLoginNotice.showForConfirm(channel.platform);
+
         // Validate channel access
         try {
             const validation = await apiRequest('POST', '/watches/validate-channel-access', {

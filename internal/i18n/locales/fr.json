@@ -581,6 +581,8 @@
   "channelLayout.selectChannelTitle": "Sélectionnez le canal à vérifier",
   "channelLayout.connectFirst": "Connectez d'abord votre compte.",
   "channelLayout.goToSettings": "Aller aux paramètres du compte →",
+  "channelLayout.bilibiliMaskedNotice": "Aucun compte Bilibili n'est lié : les noms des spectateurs arrivent masqués (ex. 明***). Les commentaires, cadeaux, Super Chats et guards fonctionnent toujours, mais les conditions sur le nom d'un spectateur ne correspondront pas.",
+  "channelLayout.bilibiliLinkAccount": "Lier Bilibili pour voir les vrais noms →",
   "channelLayout.notSupported": "L'enregistrement de canal n'est pas encore pris en charge.",
   "channelLayout.searchPlaceholder": "Rechercher des canaux…",
   "channelLayout.yourChannels": "Vos canaux",
