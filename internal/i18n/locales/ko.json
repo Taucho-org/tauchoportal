@@ -584,6 +584,8 @@
   "channelLayout.selectChannelTitle": "배달 채널",
   "channelLayout.connectFirst": "계정을 연결합니다.",
   "channelLayout.goToSettings": "계정 설정 →",
+  "channelLayout.bilibiliMaskedNotice": "Bilibili 계정이 연결되지 않아 시청자 이름이 가려져서 표시됩니다(예: 明***). 댓글, 선물, 슈퍼챗, 대항해는 계속 작동하지만 시청자 이름을 사용하는 조건은 일치하지 않습니다.",
+  "channelLayout.bilibiliLinkAccount": "Bilibili를 연결해 실제 이름 보기 →",
   "channelLayout.notSupported": "구독은 아직 지원되지 않습니다.",
   "channelLayout.searchPlaceholder": "채널 검색 중…",
   "channelLayout.yourChannels": "소유 채널",

@@ -474,9 +474,9 @@
                         credentials: 'include'
                     });
 
-                    if (!response.ok) return;
-
-                    const data = await response.json();
+                    // Expired/invalid come back as HTTP 400 with a JSON status.
+                    const data = await response.json().catch(() => ({}));
+                    if (!response.ok && !data.status) return;
 
                     switch (data.status) {
                         case 'waiting':
@@ -500,6 +500,11 @@
                         case 'invalid':
                             stopBilibiliPolling();
                             showBilibiliError(window._i18nMsg?.['login.bilibiliQRInvalid'] || 'Invalid QR code');
+                            break;
+
+                        case 'failed':
+                            stopBilibiliPolling();
+                            showBilibiliError((window._i18nMsg?.['login.bilibiliLoginFailed'] || 'Login failed: ') + (data.error || ''));
                             break;
 
                         default:
@@ -527,11 +532,8 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
-                    body: JSON.stringify({
-                        sessdata: pollData.sessdata,
-                        bili_jct: pollData.bili_jct,
-                        refresh_token: pollData.refresh_token
-                    })
+                    // The login cookies stay on the server; send the QR key.
+                    body: JSON.stringify({ qrcode_key: pollData.qrcode_key || currentQRCodeKey })
                 });
 
                 if (!response.ok) {
@@ -542,7 +544,7 @@
 
                 const result = await response.json();
 
-                if (result.status === 'authenticated') {
+                if (result.status === 'authenticated' || result.status === 'linked') {
                     setBilibiliStatus(window._i18nMsg?.['login.bilibiliLoginSuccess'] || 'Login successful! Redirecting...', 'success');
                     showBilibiliToast(window._i18nMsg?.['login.bilibiliLoginSuccess'] || 'Logged in via Bilibili! ✅');
                     

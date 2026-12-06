@@ -1989,3 +1989,18 @@ input[type="range"] {
 @media (max-width: 600px) {
     .live-feed-item, .live-feed-status { padding-left: 1rem; padding-right: 1rem; }
 }
+
+/* Bilibili: no linked login, viewer names arrive masked */
+.bili-login-notice {
+    background: #fff7e6;
+    border: 1px solid #ffd591;
+    color: #5c3d00;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 8px 0;
+    font-size: 13px;
+    line-height: 1.45;
+}
+.bili-login-notice[hidden] { display: none; }
+.bili-login-notice a { color: #d46b08; font-weight: 600; white-space: nowrap; }
+.channel-detail-card > .bili-login-notice { flex-basis: 100%; }
