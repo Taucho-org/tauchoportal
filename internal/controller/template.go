@@ -398,18 +398,31 @@ type DeviceForTemplate struct {
 	BrandColor       string            `json:"brand_color"`
 	BrandLogo        string            `json:"brand_logo"`
 	SupportedActions []string          `json:"supported_actions"`
+	Capabilities     []string          `json:"capabilities"`
 	DeviceIdentifier map[string]string `json:"device_identifier"`
 	DeviceGroupID    string            `json:"device_group_id"`
-	// GroupKey identifies which devices can be grouped together (same brand + same set of
-	// supported actions). Empty means the device cannot be grouped (custom or unknown actions).
+	// GroupKey identifies which devices can be grouped together (same brand + same product
+	// capabilities). Empty means the device cannot be grouped (custom or unknown actions).
 	GroupKey string `json:"group_key"`
 	// Groupable is true when at least one other device shares this device's GroupKey
 	Groupable bool `json:"groupable"`
 }
 
 // DeviceGroupKey returns the grouping compatibility key for a device: devices are groupable only
-// when they share the same brand and exactly the same set of supported actions, so that one action
-// can be sent to every device in the group. Must stay in sync with deviceGroupKey() in devices.js.
+// when they share the same brand and exactly the same set of actions, so that one action can be
+// sent to every device in the group. Pass DeviceGroupActions(...) as supportedActions.
+// Must stay in sync with deviceGroupKey() in devices.js.
+// DeviceGroupActions is what decides a device's actions: its product's capabilities (the template
+// categories it can run). supported_actions is the legacy fallback; the catalog batch writes the
+// same default list for every product, so it cannot tell a plug from a color light.
+// Must stay in sync with deviceGroupActions() in devices.js.
+func DeviceGroupActions(capabilities, supportedActions []string) []string {
+	if len(capabilities) > 0 {
+		return capabilities
+	}
+	return supportedActions
+}
+
 func DeviceGroupKey(brand string, supportedActions []string) string {
 	if brand == "" || brand == "custom" || len(supportedActions) == 0 {
 		return ""
@@ -630,9 +643,10 @@ func PrepareDevicesPageData(api *API, brandList []CatalogBrand, connectedBrands 
 			BrandColor:       brandColor,
 			BrandLogo:        brandLogo,
 			SupportedActions: dev.SupportedActions,
+			Capabilities:     dev.Capabilities,
 			DeviceIdentifier: deviceIdentifier,
 			DeviceGroupID:    dev.DeviceGroupId,
-			GroupKey:         DeviceGroupKey(dev.Brand, dev.SupportedActions),
+			GroupKey:         DeviceGroupKey(dev.Brand, DeviceGroupActions(dev.Capabilities, dev.SupportedActions)),
 		})
 	}
 
