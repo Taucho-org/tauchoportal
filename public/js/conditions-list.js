@@ -317,6 +317,9 @@
         if (nameInput && (!nameInput.value.trim() || nameInput.value === presetState.autoName)) {
             nameInput.value = name;
             presetState.autoName = name;
+            // A programmatic value fires no "input" event, so clear the
+            // "This field is required" message base.html set on an earlier submit.
+            nameInput.setCustomValidity('');
         }
     }
 

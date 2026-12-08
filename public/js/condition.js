@@ -2341,7 +2341,17 @@ class ConditionEditor {
     }
 
     _getEventName(eventname) {
-        return translations[this._generateLocalizedKey(eventname)];
+        const translated = translations[this._generateLocalizedKey(eventname)];
+        if (translated !== undefined) return translated;
+        // Exchange conditions name the amount by its API parameter
+        // ("event_amount", "event_amount_currency"); show the schema field's label.
+        const aliases = { event_amount: "amount_value" };
+        const fieldName = aliases[eventname] || (String(eventname).startsWith("event_") ? String(eventname).slice(6) : null);
+        if (fieldName) {
+            const aliased = translations[this._generateLocalizedKey(fieldName)];
+            if (aliased !== undefined) return aliased;
+        }
+        return eventname;
     }
 
     _generateLocalizedKey(eventname) {
