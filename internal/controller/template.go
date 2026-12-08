@@ -407,6 +407,9 @@ type DeviceForTemplate struct {
 	// RequiresBridge: the device only works on the local network and runs
 	// through a Taucho Bridge (none can be paired yet, so it cannot run).
 	RequiresBridge bool `json:"requires_bridge"`
+	// BridgeID / BridgeName: the Taucho Bridge a LAN device runs through.
+	BridgeID   string `json:"bridge_id"`
+	BridgeName string `json:"bridge_name"`
 	// Groupable is true when at least one other device shares this device's GroupKey
 	Groupable bool `json:"groupable"`
 }
@@ -651,6 +654,8 @@ func PrepareDevicesPageData(api *API, brandList []CatalogBrand, connectedBrands 
 			DeviceGroupID:    dev.DeviceGroupId,
 			GroupKey:         DeviceGroupKey(dev.Brand, DeviceGroupActions(dev.Capabilities, dev.SupportedActions)),
 			RequiresBridge:   dev.RequiresBridge,
+			BridgeID:         dev.BridgeId,
+			BridgeName:       dev.BridgeName,
 		})
 	}
 

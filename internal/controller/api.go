@@ -47,6 +47,7 @@ type API struct {
 	MyBrandSettings   MyBrandSettings
 	OAuth             OAuth
 	PlatformConfig    PlatformConfig
+	Bridges           Bridges
 }
 
 type Request interface {
@@ -86,6 +87,7 @@ func newAPI(s *session) *API {
 		MyBrandSettings:   MyBrandSettings{s: s},
 		OAuth:             OAuth{s: s},
 		PlatformConfig:    PlatformConfig{s: s},
+		Bridges:           Bridges{s: s},
 	}
 }
 

@@ -54,6 +54,9 @@ type PageData struct {
 	EventFieldOptions       []controller.EventFieldOption
 	ConditionTemplates      []controller.ConditionTemplate
 	ConditionProperties     []controller.EventSchemaField
+	Bridges                 []controller.Bridge
+	// LanDevices are the devices that run through a Taucho Bridge.
+	LanDevices []controller.DeviceForTemplate
 }
 
 type UserProfile struct {
@@ -79,6 +82,7 @@ var pageRoutes = map[string]pageConfig{
 	"/conditions":       {Name: "conditions", TitleKey: "conditions.title", RequireAuth: true},
 	"/condition":        {Name: "condition", TitleKey: "condition.title", RequireAuth: true},
 	"/devices":          {Name: "devices", TitleKey: "devices.title", RequireAuth: true},
+	"/devices/bridges":  {Name: "bridges", TitleKey: "bridges.title", RequireAuth: true},
 	"/shopping":         {Name: "shopping", TitleKey: "shopping.title", RequireAuth: true},
 	"/brand-settings":   {Name: "brand-settings", TitleKey: "brand-settings.title", RequireAuth: true},
 	"/about":            {Name: "about", TitleKey: "about.title", RequireAuth: false},
@@ -434,6 +438,7 @@ func loadTemplates() map[string]*template.Template {
 	headerPath := filepath.Join("templates", "partials", "header.html")
 	nologinheaderPath := filepath.Join("templates", "partials", "nologinheader.html")
 	loginPath := filepath.Join("templates", "partials", "login.html")
+	bridgePickerPath := filepath.Join("templates", "partials", "bridge-picker.html")
 	catalogDir := filepath.Join("templates", "partials", "catalogs")
 
 	// Load all catalog files dynamically
@@ -526,13 +531,13 @@ func loadTemplates() map[string]*template.Template {
 		name := strings.TrimSuffix(filepath.Base(pagePath), filepath.Ext(pagePath))
 		// Combine all file paths for parsing
 		// Only include the appropriate layout based on the page type to avoid template conflicts
-		filePaths := []string{baseLayoutPath, headerPath, nologinheaderPath, loginPath, pagePath}
+		filePaths := []string{baseLayoutPath, headerPath, nologinheaderPath, loginPath, bridgePickerPath, pagePath}
 
 		// Add the appropriate layout file based on page name
 		switch name {
 		case "channel", "channels", "conditions", "condition":
 			filePaths = append([]string{channelLayoutPath}, filePaths...)
-		case "devices", "brand-settings":
+		case "devices", "brand-settings", "bridges":
 			filePaths = append([]string{deviceLayoutPath}, filePaths...)
 		}
 
@@ -689,7 +694,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Fetch shared brand data for brand-settings and devices pages.
-	if cfg.Name == "brand-settings" || cfg.Name == "devices" {
+	if cfg.Name == "brand-settings" || cfg.Name == "devices" || cfg.Name == "bridges" {
 		myBrandSettings := api.MyBrandSettings
 		data.MyBrands = myBrandSettings.ListMyBrands()
 
@@ -701,6 +706,16 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if cfg.Name == "devices" {
 			data.DeviceGroups, data.UngroupedDevices = controller.PrepareDeviceGroupsPageData(api, data.Devices.Devices)
 			data.MultiDeviceGroups, data.StandaloneDevices = controller.SplitDevicesForDisplay(data.Devices.Devices, data.DeviceGroups)
+		}
+		if cfg.Name == "devices" || cfg.Name == "bridges" {
+			data.Bridges = api.Bridges.ListBridges()
+		}
+		if cfg.Name == "bridges" {
+			for _, d := range data.Devices.Devices {
+				if d.RequiresBridge {
+					data.LanDevices = append(data.LanDevices, d)
+				}
+			}
 		}
 	}
 
