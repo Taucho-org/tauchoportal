@@ -42,6 +42,50 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common"}});
     turn_on: translate('catalog.actionPower'), turn_off: translate('catalog.actionPower')
   };
 
+  // Store data (localized name/description, images, offers).
+  const catalogLanguage = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+  const catalogCurrency = ({ ja: 'JPY', de: 'EUR', fr: 'EUR', es: 'EUR', ko: 'KRW', zh: 'TWD' })[catalogLanguage] || 'USD';
+  const money = (amount, currency) => {
+    try { return new Intl.NumberFormat(catalogLanguage, { style: 'currency', currency }).format(amount); } catch (e) { return `${amount} ${currency}`; }
+  };
+  function imageHtml(product) {
+    const urls = (product.images || []).map(image => image.image_url).filter(Boolean);
+    if (!urls.length && product.thumbnail_url) urls.push(product.thumbnail_url);
+    const nav = urls.length > 1
+      ? `<button type="button" class="product-image-nav prev" data-image-step="-1" aria-label="${escapeHtml(translate('catalog.previousImage'))}">‹</button><button type="button" class="product-image-nav next" data-image-step="1" aria-label="${escapeHtml(translate('catalog.nextImage'))}">›</button><span class="product-image-count">1/${urls.length}</span>`
+      : '';
+    return `<div class="product-image" data-images="${escapeHtml(JSON.stringify(urls))}" data-index="0"><img src="${escapeHtml(urls[0] || '/image/catalog/product-placeholder.png')}" alt="${escapeHtml(product.display_name || product.name)}" loading="lazy" onerror="this.onerror=null;this.src='/image/catalog/product-placeholder.png'">${nav}</div>`;
+  }
+  function showImage(button) {
+    const box = button.closest('.product-image');
+    const urls = JSON.parse(box.dataset.images || '[]');
+    if (urls.length < 2) return;
+    const index = ((Number(box.dataset.index) || 0) + Number(button.dataset.imageStep) + urls.length) % urls.length;
+    box.dataset.index = index;
+    const img = box.querySelector('img');
+    img.onerror = function () { this.onerror = null; this.src = '/image/catalog/product-placeholder.png'; };
+    img.src = urls[index];
+    box.querySelector('.product-image-count').textContent = `${index + 1}/${urls.length}`;
+  }
+  function priceHtml(product) {
+    if (product.price == null || !product.currency) {
+      const text = product.priceRange || product.price_range;
+      return text ? `<p class="special-product-price">${escapeHtml(text)}</p>` : '';
+    }
+    const compareAt = product.compare_at_price > product.price ? product.compare_at_price : null;
+    const discount = compareAt ? Math.round((1 - product.price / compareAt) * 100) : 0;
+    let html = `<div class="product-price special-product-price"><strong>${escapeHtml(money(product.price, product.currency))}</strong>${compareAt ? `<s>${escapeHtml(money(compareAt, product.currency))}</s>` : ''}${discount > 0 ? `<span class="product-discount">-${discount}%</span>` : ''}</div>`;
+    const offers = (product.offers || []).filter(offer => offer.currency === product.currency && offer.price != null);
+    if (offers.length > 1) {
+      html += `<details class="product-offers"><summary>${escapeHtml(translate('catalog.offerCount', { count: offers.length }))}</summary><ul>${offers.map(offer => {
+        const label = escapeHtml(offer.offer_name || product.display_name || product.name);
+        const link = /^https?:\/\//i.test(offer.source_url || '') ? `<a href="${escapeHtml(offer.source_url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : label;
+        return `<li>${link}<span>${escapeHtml(money(offer.price, offer.currency))}</span></li>`;
+      }).join('')}</ul></details>`;
+    }
+    return html;
+  }
+
   function showState(state) {
     loading.hidden = state !== 'loading';
     error.hidden = state !== 'error';
@@ -52,19 +96,20 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common"}});
   function renderProducts(products) {
     grid.innerHTML = products.map(product => {
       const name = escapeHtml(product.name);
+      const displayName = escapeHtml(product.display_name || product.name);
+      const model = displayName !== name ? `<p class="product-model">${name}</p>` : '';
       const category = product.category
         ? `<p class="special-product-category">${escapeHtml(translate('catalog.productCategory', { category: product.category }))}</p>`
         : '';
       const description = product.description ? `<p class="special-product-description">${escapeHtml(product.description)}</p>` : '';
-      const price = product.priceRange || product.price_range || product.price;
-      const priceLine = price ? `<p class="special-product-price">${escapeHtml(price)}</p>` : '';
+      const priceLine = priceHtml(product);
       const actions = (product.supported_actions || []).map(action =>
         `<span class="action-tag-pill">${escapeHtml(actionLabels[action] || action)}</span>`
       ).join('');
       return `<article class="catalog-card-v2" data-product-id="${escapeHtml(product.id)}">
-        <div class="product-image"><img src="${escapeHtml(product.thumbnail_url || '/image/catalog/product-placeholder.png')}" alt="${name}" loading="lazy" onerror="this.onerror=null;this.src='/image/catalog/product-placeholder.png'"></div>
+        ${imageHtml(product)}
         <div class="product-details">
-          <div><h3>${name}</h3>${category}${description}${priceLine}${actions ? `<div class="product-actions">${actions}</div>` : ''}</div>
+          <div><h3>${displayName}</h3>${model}${category}${description}${priceLine}${actions ? `<div class="product-actions">${actions}</div>` : ''}</div>
           <button type="button" class="btn-quick-add" data-catalog-add data-product-id="${escapeHtml(product.id)}" data-product-name="${name}">${escapeHtml(translate('catalog.addDevice'))}</button>
         </div>
       </article>`;
@@ -79,7 +124,7 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common"}});
     showState('loading');
     error.hidden = true;
     try {
-      const params = new URLSearchParams({ brand_id: 'taucho', active_only: 'true', with_templates_only: 'true', limit: '20', offset: '0', sort_by: 'name' });
+      const params = new URLSearchParams({ brand_id: 'taucho', language: catalogLanguage, currency: catalogCurrency, active_only: 'true', with_templates_only: 'true', limit: '20', offset: '0', sort_by: 'name' });
       const response = await fetch(`/api/catalog/products?${params}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       const data = await response.json();
@@ -93,6 +138,8 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common"}});
   }
 
   root.addEventListener('click', event => {
+    const imageButton = event.target.closest('[data-image-step]');
+    if (imageButton) { showImage(imageButton); return; }
     if (event.target.closest('[data-catalog-retry]')) loadProducts();
     const button = event.target.closest('[data-catalog-add]');
     if (button && window.selectProduct) {

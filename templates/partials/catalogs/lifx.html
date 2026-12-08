@@ -117,7 +117,7 @@ async function loadLifxProducts() {
   
   try {
     const params = new URLSearchParams({
-      brand_id: 'lifx',
+      brand_id: 'lifx', language: lifxCatalogLanguage(), currency: lifxCatalogCurrency(),
       active_only: 'true', with_templates_only: 'true',
       limit: lifxCatalogState.limit,
       offset: lifxCatalogState.currentPage * lifxCatalogState.limit,
@@ -163,13 +163,11 @@ function renderProducts(products) {
   
   grid.innerHTML = products.map(product => `
     <div class="catalog-card-v2" data-product-id="${product.id}" data-category="${product.category}">
-      <div class="product-image">
-        <img src="${product.thumbnail_url || '/image/catalog/product-placeholder.png'}" alt="${product.name}" loading="lazy" onerror="this.src='/image/catalog/product-placeholder.png'">
-      </div>
+      ${lifxImageHtml(product)}
       <div class="product-details">
         <div>
-          <h4>${product.name}</h4>
-          <p>${t('catalog.productCategory', { category: product.category })}</p>
+          ${lifxNameHtml(product)}
+          <p>${t('catalog.productCategory', { category: product.category })}</p>${lifxStoreHtml(product)}
           <div class="product-actions">
             ${(product.supported_actions || []).map(action => {
               const actionLabel = {
@@ -307,6 +305,51 @@ function addLifxProduct(productId, productName, brand) {
   } else {
     console.warn('No device selection handler found');
   }
+}
+// Store data (localized name/description, images, offers) for Lifx cards.
+function lifxCatalogLanguage() { return (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(); }
+function lifxCatalogCurrency() { return ({ ja: 'JPY', de: 'EUR', fr: 'EUR', es: 'EUR', ko: 'KRW', zh: 'TWD' })[lifxCatalogLanguage()] || 'USD'; }
+function lifxEsc(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]); }
+function lifxMoney(amount, currency) { try { return new Intl.NumberFormat(lifxCatalogLanguage(), { style: 'currency', currency }).format(amount); } catch (e) { return `${amount} ${currency}`; } }
+function lifxImageHtml(product) {
+  const urls = (product.images || []).map(image => image.image_url).filter(Boolean);
+  if (!urls.length && product.thumbnail_url) urls.push(product.thumbnail_url);
+  const nav = urls.length > 1
+    ? `<button type="button" class="product-image-nav prev" onclick="lifxShowImage(this, -1)" aria-label="${lifxEsc(t('catalog.previousImage'))}">‹</button><button type="button" class="product-image-nav next" onclick="lifxShowImage(this, 1)" aria-label="${lifxEsc(t('catalog.nextImage'))}">›</button><span class="product-image-count">1/${urls.length}</span>`
+    : '';
+  return `<div class="product-image" data-images="${lifxEsc(JSON.stringify(urls))}" data-index="0"><img src="${lifxEsc(urls[0] || '/image/catalog/product-placeholder.png')}" alt="${lifxEsc(product.display_name || product.name)}" loading="lazy" onerror="this.onerror=null;this.src='/image/catalog/product-placeholder.png'">${nav}</div>`;
+}
+function lifxShowImage(button, step) {
+  const box = button.closest('.product-image');
+  const urls = JSON.parse(box.dataset.images || '[]');
+  if (urls.length < 2) return;
+  const index = ((Number(box.dataset.index) || 0) + step + urls.length) % urls.length;
+  box.dataset.index = index;
+  const img = box.querySelector('img');
+  img.onerror = function () { this.onerror = null; this.src = '/image/catalog/product-placeholder.png'; };
+  img.src = urls[index];
+  box.querySelector('.product-image-count').textContent = `${index + 1}/${urls.length}`;
+}
+function lifxNameHtml(product) {
+  const display = product.display_name || product.name;
+  const model = display !== product.name ? `<p class="product-model">${lifxEsc(product.name)}</p>` : '';
+  return `<h4 title="${lifxEsc(display)}">${lifxEsc(display)}</h4>${model}`;
+}
+function lifxStoreHtml(product) {
+  let html = product.description ? `<p class="product-description" title="${lifxEsc(product.description)}">${lifxEsc(product.description)}</p>` : '';
+  if (product.price == null || !product.currency) return html;
+  const compareAt = product.compare_at_price > product.price ? product.compare_at_price : null;
+  const discount = compareAt ? Math.round((1 - product.price / compareAt) * 100) : 0;
+  html += `<div class="product-price"><strong>${lifxEsc(lifxMoney(product.price, product.currency))}</strong>${compareAt ? `<s>${lifxEsc(lifxMoney(compareAt, product.currency))}</s>` : ''}${discount > 0 ? `<span class="product-discount">-${discount}%</span>` : ''}</div>`;
+  const offers = (product.offers || []).filter(offer => offer.currency === product.currency && offer.price != null);
+  if (offers.length > 1) {
+    html += `<details class="product-offers"><summary>${lifxEsc(t('catalog.offerCount', { count: offers.length }))}</summary><ul>${offers.map(offer => {
+      const label = lifxEsc(offer.offer_name || product.display_name || product.name);
+      const link = /^https?:\/\//i.test(offer.source_url || '') ? `<a href="${lifxEsc(offer.source_url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : label;
+      return `<li>${link}<span>${lifxEsc(lifxMoney(offer.price, offer.currency))}</span></li>`;
+    }).join('')}</ul></details>`;
+  }
+  return html;
 }
 </script>
 {{end}}
