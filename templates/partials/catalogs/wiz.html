@@ -12,8 +12,9 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
   <div class="catalog-header-section"><h2>{{.I18n.T "catalog.wiz.title"}}</h2><div class="search-box"><input type="text" class="wiz-search-input" id="wizSearch" placeholder="{{.I18n.T "catalog.searchPlaceholder"}}"><button type="button" class="btn-icon" onclick="clearWizSearch()">✕</button></div></div>
   <div class="catalog-tabs">
     <button class="tab-btn active" data-tab="all" onclick="switchWizTab(event, '')">{{.I18n.T "catalog.allProducts"}}</button>
-    <button class="tab-btn" data-tab="color" onclick="switchWizTab(event, 'color')">{{.I18n.T "catalog.color"}}</button>
-    <button class="tab-btn" data-tab="white" onclick="switchWizTab(event, 'white')">{{.I18n.T "catalog.white"}}</button>
+    <button class="tab-btn" data-tab="bulbs" onclick="switchWizTab(event, 'Bulbs')">{{.I18n.T "catalog.bulbs"}}</button>
+    <button class="tab-btn" data-tab="strips" onclick="switchWizTab(event, 'Strip Lights')">{{.I18n.T "catalog.strips"}}</button>
+    <button class="tab-btn" data-tab="plugs" onclick="switchWizTab(event, 'Smart Plugs')">{{.I18n.T "catalog.plugs"}}</button>
   </div>
   <div class="catalog-products-wrapper">
     <div id="wizLoading" class="loading-state" style="display: none;"><div>⏳</div><div>{{.I18n.T "catalog.loading"}}</div></div>
