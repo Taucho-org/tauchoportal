@@ -36,8 +36,8 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
 function tAmazon(key, replacements = {}) { let value = window._i18nCatalog[key] || key; Object.keys(replacements).forEach(k => { value = value.replace(`{${k}}`, replacements[k]); }); return value; }
 const amazonCatalogState = { currentPage: 0, limit: 20, search: '', category: '', currentData: null, isLoading: false };
 document.addEventListener('DOMContentLoaded', () => { loadAmazonProducts(); setupAmazonSearchHandler(); });
-async function loadAmazonProducts() { if (amazonCatalogState.isLoading) return; amazonCatalogState.isLoading = true; showAmazonLoading(true); hideAmazonError(); try { const params = new URLSearchParams({ brand_id: 'amazon', active_only: 'true', with_templates_only: 'true', limit: amazonCatalogState.limit, offset: amazonCatalogState.currentPage * amazonCatalogState.limit, category: amazonCatalogState.category, search: amazonCatalogState.search, sort_by: 'name' }); const response = await fetch(`/api/catalog/products?${params}`); if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`); const data = await response.json(); amazonCatalogState.currentData = data; renderAmazonProducts(data.products); updateAmazonPagination(data.pagination); updateAmazonResultCount(data.pagination); showAmazonLoading(false); } catch (error) { console.error('Error loading Amazon products:', error); showAmazonError(tAmazon('catalog.noResults')); showAmazonLoading(false); } finally { amazonCatalogState.isLoading = false; } }
-function renderAmazonProducts(products) { const grid = document.getElementById('amazonProductsGrid'); if (!products || products.length === 0) { grid.innerHTML = ''; document.getElementById('amazonEmpty').style.display = 'block'; return; } document.getElementById('amazonEmpty').style.display = 'none'; grid.innerHTML = products.map(product => `<div class="catalog-card-v2" data-product-id="${product.id}" data-category="${product.category}"><div class="product-image"><img src="${product.thumbnail_url || '/image/catalog/product-placeholder.png'}" alt="${product.name}" loading="lazy" onerror="this.src='/image/catalog/product-placeholder.png'"></div><div class="product-details"><div><h4>${product.name}</h4><p>${tAmazon('catalog.productCategory', { category: product.category })}</p><div class="product-actions">${(product.supported_actions || []).map(action => { const actionLabel = { 'set_color': tAmazon('catalog.actionColor'), 'set_brightness': tAmazon('catalog.actionBrightness'), 'turn_on': tAmazon('catalog.actionPower'), 'turn_off': tAmazon('catalog.actionPower') }[action] || action; return `<span class="action-tag-pill">${actionLabel}</span>`; }).join('')}</div></div><div style="display: flex; gap: 6px;"><button type="button" class="btn-quick-add" onclick="addAmazonProduct('${product.id}', '${product.name.replace(/'/g, "\\'")}', 'amazon')">${tAmazon('catalog.addDevice')}</button>${product.purchase_url ? `<a href="${product.purchase_url}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="flex: 1; text-align: center; text-decoration: none;">${tAmazon('catalog.buyNow')}</a>` : ''}</div></div></div>`).join(''); }
+async function loadAmazonProducts() { if (amazonCatalogState.isLoading) return; amazonCatalogState.isLoading = true; showAmazonLoading(true); hideAmazonError(); try { const params = new URLSearchParams({ brand_id: 'amazon', language: amazonCatalogLanguage(), currency: amazonCatalogCurrency(), active_only: 'true', with_templates_only: 'true', limit: amazonCatalogState.limit, offset: amazonCatalogState.currentPage * amazonCatalogState.limit, category: amazonCatalogState.category, search: amazonCatalogState.search, sort_by: 'name' }); const response = await fetch(`/api/catalog/products?${params}`); if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`); const data = await response.json(); amazonCatalogState.currentData = data; renderAmazonProducts(data.products); updateAmazonPagination(data.pagination); updateAmazonResultCount(data.pagination); showAmazonLoading(false); } catch (error) { console.error('Error loading Amazon products:', error); showAmazonError(tAmazon('catalog.noResults')); showAmazonLoading(false); } finally { amazonCatalogState.isLoading = false; } }
+function renderAmazonProducts(products) { const grid = document.getElementById('amazonProductsGrid'); if (!products || products.length === 0) { grid.innerHTML = ''; document.getElementById('amazonEmpty').style.display = 'block'; return; } document.getElementById('amazonEmpty').style.display = 'none'; grid.innerHTML = products.map(product => `<div class="catalog-card-v2" data-product-id="${product.id}" data-category="${product.category}">${amazonImageHtml(product)}<div class="product-details"><div>${amazonNameHtml(product)}<p>${tAmazon('catalog.productCategory', { category: product.category })}</p>${amazonStoreHtml(product)}<div class="product-actions">${(product.supported_actions || []).map(action => { const actionLabel = { 'set_color': tAmazon('catalog.actionColor'), 'set_brightness': tAmazon('catalog.actionBrightness'), 'turn_on': tAmazon('catalog.actionPower'), 'turn_off': tAmazon('catalog.actionPower') }[action] || action; return `<span class="action-tag-pill">${actionLabel}</span>`; }).join('')}</div></div><div style="display: flex; gap: 6px;"><button type="button" class="btn-quick-add" onclick="addAmazonProduct('${product.id}', '${product.name.replace(/'/g, "\\'")}', 'amazon')">${tAmazon('catalog.addDevice')}</button>${product.purchase_url ? `<a href="${product.purchase_url}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="flex: 1; text-align: center; text-decoration: none;">${tAmazon('catalog.buyNow')}</a>` : ''}</div></div></div>`).join(''); }
 function updateAmazonPagination(pagination) { const paginationDiv = document.getElementById('amazonPagination'); const buttons = paginationDiv.querySelectorAll('button'); const pageInfo = paginationDiv.querySelector('.pageInfo'); const currentPage = Math.floor(pagination.offset / pagination.limit) + 1; const totalPages = pagination.total_pages; pageInfo.textContent = tAmazon('catalog.pageInfo', { page: currentPage, total: totalPages }); buttons[0].disabled = !pagination.has_previous; buttons[1].disabled = !pagination.has_next; if (totalPages > 1) paginationDiv.style.display = 'flex'; else paginationDiv.style.display = 'none'; }
 function updateAmazonResultCount(pagination) { const resultCount = document.getElementById('resultCount'); const start = pagination.offset + 1; const end = Math.min(pagination.offset + pagination.limit, pagination.total); resultCount.textContent = tAmazon('catalog.showingResults', { start, end, total: pagination.total }); }
 function setupAmazonSearchHandler() { const searchInput = document.getElementById('amazonSearch'); let timeout; searchInput.addEventListener('input', (e) => { clearTimeout(timeout); timeout = setTimeout(() => { amazonCatalogState.search = e.target.value; amazonCatalogState.currentPage = 0; loadAmazonProducts(); }, 300); }); }
@@ -49,6 +49,51 @@ function showAmazonLoading(show) { document.getElementById('amazonLoading').styl
 function showAmazonError(message) { document.getElementById('errorMessage').textContent = message; document.getElementById('amazonError').style.display = 'block'; document.getElementById('amazonProductsGrid').style.display = 'none'; }
 function hideAmazonError() { document.getElementById('amazonError').style.display = 'none'; }
 function addAmazonProduct(productId, productName, brand) { if (window.selectProduct) { window.selectProduct(brand, productId, productName); } else if (window.addProductToDevices) { window.addProductToDevices({ currentTarget: event.target }, brand, productId, productName); } else { console.warn('No device selection handler found'); } }
+// Store data (localized name/description, images, offers) for Amazon cards.
+function amazonCatalogLanguage() { return (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(); }
+function amazonCatalogCurrency() { return ({ ja: 'JPY', de: 'EUR', fr: 'EUR', es: 'EUR', ko: 'KRW', zh: 'TWD' })[amazonCatalogLanguage()] || 'USD'; }
+function amazonEsc(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]); }
+function amazonMoney(amount, currency) { try { return new Intl.NumberFormat(amazonCatalogLanguage(), { style: 'currency', currency }).format(amount); } catch (e) { return `${amount} ${currency}`; } }
+function amazonImageHtml(product) {
+  const urls = (product.images || []).map(image => image.image_url).filter(Boolean);
+  if (!urls.length && product.thumbnail_url) urls.push(product.thumbnail_url);
+  const nav = urls.length > 1
+    ? `<button type="button" class="product-image-nav prev" onclick="amazonShowImage(this, -1)" aria-label="${amazonEsc(tAmazon('catalog.previousImage'))}">‹</button><button type="button" class="product-image-nav next" onclick="amazonShowImage(this, 1)" aria-label="${amazonEsc(tAmazon('catalog.nextImage'))}">›</button><span class="product-image-count">1/${urls.length}</span>`
+    : '';
+  return `<div class="product-image" data-images="${amazonEsc(JSON.stringify(urls))}" data-index="0"><img src="${amazonEsc(urls[0] || '/image/catalog/product-placeholder.png')}" alt="${amazonEsc(product.display_name || product.name)}" loading="lazy" onerror="this.onerror=null;this.src='/image/catalog/product-placeholder.png'">${nav}</div>`;
+}
+function amazonShowImage(button, step) {
+  const box = button.closest('.product-image');
+  const urls = JSON.parse(box.dataset.images || '[]');
+  if (urls.length < 2) return;
+  const index = ((Number(box.dataset.index) || 0) + step + urls.length) % urls.length;
+  box.dataset.index = index;
+  const img = box.querySelector('img');
+  img.onerror = function () { this.onerror = null; this.src = '/image/catalog/product-placeholder.png'; };
+  img.src = urls[index];
+  box.querySelector('.product-image-count').textContent = `${index + 1}/${urls.length}`;
+}
+function amazonNameHtml(product) {
+  const display = product.display_name || product.name;
+  const model = display !== product.name ? `<p class="product-model">${amazonEsc(product.name)}</p>` : '';
+  return `<h4 title="${amazonEsc(display)}">${amazonEsc(display)}</h4>${model}`;
+}
+function amazonStoreHtml(product) {
+  let html = product.description ? `<p class="product-description" title="${amazonEsc(product.description)}">${amazonEsc(product.description)}</p>` : '';
+  if (product.price == null || !product.currency) return html;
+  const compareAt = product.compare_at_price > product.price ? product.compare_at_price : null;
+  const discount = compareAt ? Math.round((1 - product.price / compareAt) * 100) : 0;
+  html += `<div class="product-price"><strong>${amazonEsc(amazonMoney(product.price, product.currency))}</strong>${compareAt ? `<s>${amazonEsc(amazonMoney(compareAt, product.currency))}</s>` : ''}${discount > 0 ? `<span class="product-discount">-${discount}%</span>` : ''}</div>`;
+  const offers = (product.offers || []).filter(offer => offer.currency === product.currency && offer.price != null);
+  if (offers.length > 1) {
+    html += `<details class="product-offers"><summary>${amazonEsc(tAmazon('catalog.offerCount', { count: offers.length }))}</summary><ul>${offers.map(offer => {
+      const label = amazonEsc(offer.offer_name || product.display_name || product.name);
+      const link = /^https?:\/\//i.test(offer.source_url || '') ? `<a href="${amazonEsc(offer.source_url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : label;
+      return `<li>${link}<span>${amazonEsc(amazonMoney(offer.price, offer.currency))}</span></li>`;
+    }).join('')}</ul></details>`;
+  }
+  return html;
+}
 </script>
 {{end}}
 

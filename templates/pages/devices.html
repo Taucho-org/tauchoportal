@@ -397,7 +397,7 @@
                         {{range $brand.DeviceIdentificationRequireds}}
                         {{if ne .Type "model"}}
                         <div class="form-group">
-                            <label for="required_{{$brand.ID}}_{{.Type}}">{{.Label}}</label>
+                            <label for="required_{{$brand.ID}}_{{.Type}}">{{.Label}}{{if .Required}} <span class="required-mark" aria-hidden="true">*</span>{{else}}<span class="optional-label">{{$.I18n.T "devices.optional"}}</span>{{end}}</label>
                             <input type="text"
                                     id="required_{{$brand.ID}}_{{.Type}}"
                                     data-brand="{{$brand.ID}}"

@@ -116,7 +116,7 @@ async function loadSwitchbotProducts() {
   
   try {
     const params = new URLSearchParams({
-      brand_id: 'switchbot',
+      brand_id: 'switchbot', language: switchbotCatalogLanguage(), currency: switchbotCatalogCurrency(),
       active_only: 'true', with_templates_only: 'true',
       limit: switchbotCatalogState.limit,
       offset: switchbotCatalogState.currentPage * switchbotCatalogState.limit,
@@ -161,13 +161,11 @@ function renderSwitchbotProducts(products) {
   
   grid.innerHTML = products.map(product => `
     <div class="catalog-card-v2" data-product-id="${product.id}" data-category="${product.category}">
-      <div class="product-image">
-        <img src="${product.thumbnail_url || '/image/catalog/product-placeholder.png'}" alt="${product.name}" loading="lazy" onerror="this.src='/image/catalog/product-placeholder.png'">
-      </div>
+      ${switchbotImageHtml(product)}
       <div class="product-details">
         <div>
-          <h4>${product.name}</h4>
-          <p>${tSwitchbot('catalog.productCategory', { category: product.category })}</p>
+          ${switchbotNameHtml(product)}
+          <p>${tSwitchbot('catalog.productCategory', { category: product.category })}</p>${switchbotStoreHtml(product)}
           <div class="product-actions">
             ${(product.supported_actions || []).map(action => {
               const actionLabel = {
@@ -297,6 +295,51 @@ function addSwitchbotProduct(productId, productName, brand) {
   } else {
     console.warn('No device selection handler found');
   }
+}
+// Store data (localized name/description, images, offers) for Switchbot cards.
+function switchbotCatalogLanguage() { return (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(); }
+function switchbotCatalogCurrency() { return ({ ja: 'JPY', de: 'EUR', fr: 'EUR', es: 'EUR', ko: 'KRW', zh: 'TWD' })[switchbotCatalogLanguage()] || 'USD'; }
+function switchbotEsc(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]); }
+function switchbotMoney(amount, currency) { try { return new Intl.NumberFormat(switchbotCatalogLanguage(), { style: 'currency', currency }).format(amount); } catch (e) { return `${amount} ${currency}`; } }
+function switchbotImageHtml(product) {
+  const urls = (product.images || []).map(image => image.image_url).filter(Boolean);
+  if (!urls.length && product.thumbnail_url) urls.push(product.thumbnail_url);
+  const nav = urls.length > 1
+    ? `<button type="button" class="product-image-nav prev" onclick="switchbotShowImage(this, -1)" aria-label="${switchbotEsc(tSwitchbot('catalog.previousImage'))}">‹</button><button type="button" class="product-image-nav next" onclick="switchbotShowImage(this, 1)" aria-label="${switchbotEsc(tSwitchbot('catalog.nextImage'))}">›</button><span class="product-image-count">1/${urls.length}</span>`
+    : '';
+  return `<div class="product-image" data-images="${switchbotEsc(JSON.stringify(urls))}" data-index="0"><img src="${switchbotEsc(urls[0] || '/image/catalog/product-placeholder.png')}" alt="${switchbotEsc(product.display_name || product.name)}" loading="lazy" onerror="this.onerror=null;this.src='/image/catalog/product-placeholder.png'">${nav}</div>`;
+}
+function switchbotShowImage(button, step) {
+  const box = button.closest('.product-image');
+  const urls = JSON.parse(box.dataset.images || '[]');
+  if (urls.length < 2) return;
+  const index = ((Number(box.dataset.index) || 0) + step + urls.length) % urls.length;
+  box.dataset.index = index;
+  const img = box.querySelector('img');
+  img.onerror = function () { this.onerror = null; this.src = '/image/catalog/product-placeholder.png'; };
+  img.src = urls[index];
+  box.querySelector('.product-image-count').textContent = `${index + 1}/${urls.length}`;
+}
+function switchbotNameHtml(product) {
+  const display = product.display_name || product.name;
+  const model = display !== product.name ? `<p class="product-model">${switchbotEsc(product.name)}</p>` : '';
+  return `<h4 title="${switchbotEsc(display)}">${switchbotEsc(display)}</h4>${model}`;
+}
+function switchbotStoreHtml(product) {
+  let html = product.description ? `<p class="product-description" title="${switchbotEsc(product.description)}">${switchbotEsc(product.description)}</p>` : '';
+  if (product.price == null || !product.currency) return html;
+  const compareAt = product.compare_at_price > product.price ? product.compare_at_price : null;
+  const discount = compareAt ? Math.round((1 - product.price / compareAt) * 100) : 0;
+  html += `<div class="product-price"><strong>${switchbotEsc(switchbotMoney(product.price, product.currency))}</strong>${compareAt ? `<s>${switchbotEsc(switchbotMoney(compareAt, product.currency))}</s>` : ''}${discount > 0 ? `<span class="product-discount">-${discount}%</span>` : ''}</div>`;
+  const offers = (product.offers || []).filter(offer => offer.currency === product.currency && offer.price != null);
+  if (offers.length > 1) {
+    html += `<details class="product-offers"><summary>${switchbotEsc(tSwitchbot('catalog.offerCount', { count: offers.length }))}</summary><ul>${offers.map(offer => {
+      const label = switchbotEsc(offer.offer_name || product.display_name || product.name);
+      const link = /^https?:\/\//i.test(offer.source_url || '') ? `<a href="${switchbotEsc(offer.source_url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : label;
+      return `<li>${link}<span>${switchbotEsc(switchbotMoney(offer.price, offer.currency))}</span></li>`;
+    }).join('')}</ul></details>`;
+  }
+  return html;
 }
 </script>
 {{end}}

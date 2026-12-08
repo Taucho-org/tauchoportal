@@ -967,6 +967,8 @@ body {
 }
 
 .optional-label { font-weight: normal; color: #aaa; font-size: 0.8rem; }
+.required-mark { color: #d93025; font-weight: 600; }
+.cred-required-notice { margin: 0 0 0.75rem; padding: 0.6rem 0.75rem; border-left: 3px solid #f5a623; background: #fff8e6; color: #5c4400; font-size: 0.85rem; border-radius: 4px; }
 .form-help { display: block; margin-top: 0.3rem; font-size: 0.78rem; color: #aaa; }
 
 /* Credentials Section */

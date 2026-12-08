@@ -185,6 +185,73 @@ test('the Add Device button enables only after required identifiers are entered'
     assert.equal(elements.devSaveBtn.disabled, false);
 });
 
+function credentialBrandPage(myBrands = []) {
+    const page = loadPage([], [], [{
+        id: 'brand-a',
+        name: 'Brand A',
+        credential_fields: [
+            { id: 'token', label: 'Open Token', type: 'password', help: '' },
+            { id: 'device_id', label: 'Device ID (Optional)', type: 'text', help: '' }
+        ],
+        device_identification_required: [{ type: 'device_id', label: 'Device ID', required: true }]
+    }]);
+    const { context, elements } = page;
+    elements.credDocsLink = { innerHTML: '', replaceChildren() {} };
+    elements.credFields = { innerHTML: '', replaceChildren() {} };
+    context.MY_BRANDS = {};
+    for (const brand of myBrands) context.MY_BRANDS[brand.id] = brand;
+    const identifierInput = { dataset: { brand: 'brand-a', type: 'device_id' }, value: '' };
+    const originalQuerySelectorAll = context.document.querySelectorAll;
+    context.document.querySelectorAll = selector => selector === '.brand-required-fields input[data-type]'
+        ? [identifierInput]
+        : originalQuerySelectorAll(selector);
+    vm.runInContext("selectedBrand = 'brand-a';", context);
+    context.renderCredFields('brand-a');
+    return { ...page, identifierInput };
+}
+
+test('an unconnected brand requires its credentials before the device can be added', async () => {
+    const { context, elements, identifierInput } = credentialBrandPage();
+
+    assert.match(elements.credFields.innerHTML, /cred_token/);
+    assert.doesNotMatch(elements.credFields.innerHTML, /cred_device_id/, 'per-device ids are not asked as brand credentials');
+    assert.match(elements.credFields.innerHTML, /brandCredentialsRequiredNotice/);
+    assert.equal(elements.credFieldset.style.display, 'block');
+
+    identifierInput.value = 'C271111EC0AB';
+    context.updateDeviceSaveButtonState();
+    assert.equal(elements.devSaveBtn.disabled, true);
+
+    const alerts = [];
+    const apiCalls = [];
+    context.alert = message => alerts.push(message);
+    context.apiRequest = async (...args) => { apiCalls.push(args); return {}; };
+    await context.saveDevice({ preventDefault() {} });
+    assert.equal(apiCalls.length, 0);
+    assert.match(alerts[0], /Open Token/);
+
+    elements.cred_token.value = 'secret-token';
+    context.updateDeviceSaveButtonState();
+    assert.equal(elements.devSaveBtn.disabled, false);
+
+    context.document.getElementById('devProduct').value = 'brand-a-model';
+    await context.saveDevice({ preventDefault() {} });
+    const created = apiCalls.find(([method, url]) => method === 'POST' && url === '/devices');
+    assert.ok(created, 'device is created');
+    assert.deepEqual(JSON.parse(JSON.stringify(created[2].credentials)), { token: 'secret-token' });
+    assert.deepEqual(JSON.parse(JSON.stringify(created[2].device_identifier)), { device_id: 'C271111EC0AB' });
+});
+
+test('a connected brand does not ask for credentials again', () => {
+    const { context, elements, identifierInput } = credentialBrandPage([{ id: 'brand-a', is_connected: true }]);
+    elements.brandCredentialsConnected = { style: {} };
+
+    assert.equal(elements.credFieldset.style.display, 'none');
+    identifierInput.value = 'C271111EC0AB';
+    context.updateDeviceSaveButtonState();
+    assert.equal(elements.devSaveBtn.disabled, false);
+});
+
 test('new group lists all same-brand, same-capability devices after page initialization', () => {
     const { context, elements } = loadPage([
         device('anchor'),
@@ -385,6 +452,7 @@ test('device test templates use the device model, falling back to the brand when
     await assert.rejects(context.fetchDeviceActionTemplates({ brand: 'govee', product_id: 'err' }));
     assert.deepEqual(calls, ['/api/device-templates?product_id=err']);
 });
+
 test('each brand catalog partial is rendered only once on the devices page', () => {
     // A second copy of a partial (e.g. in the "Discover more" rows) redeclares its
     // top-level const state and reuses its element IDs, so the Add Device modal copy
@@ -422,4 +490,20 @@ test('Discover more opens the Add Device modal with that brand expanded', () => 
     assert.deepEqual(toggled, ['lifx']);
     assert.equal(items[1].scrolled, true);
     assert.equal(items[0].scrolled, false);
+  
+test('group compatibility uses product capabilities, not the legacy supported_actions', () => {
+    // The catalog batch gives every product the same supported_actions, so a
+    // plug and a color strip of one brand must still not be grouped.
+    const { context, elements } = loadPage([
+        device('strip', { group_key: '', capabilities: ['power', 'brightness', 'color'] }),
+        device('strip-2', { group_key: '', capabilities: ['color', 'power', 'brightness'] }),
+        device('plug', { group_key: '', capabilities: ['power'] }),
+        device('legacy', { group_key: '' })
+    ]);
+    context.openGroupModal('', 'strip');
+    const html = elements.groupDeviceList.innerHTML;
+    assert.match(html, /value="strip-2"/);
+    assert.doesNotMatch(html, /value="(?:plug|legacy)"/);
+    assert.equal(context.deviceGroupKey('brand-a', context.deviceGroupActions({ supported_actions: ['on', 'off'] })), 'brand-a|off,on');
+  
 });
