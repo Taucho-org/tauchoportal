@@ -1068,7 +1068,8 @@ function updateDeviceSaveButtonState() {
     const fields = brand.device_identification_required;
     const identifierFields = fields.filter(field => field.type !== 'model');
     button.disabled = !identifierFields.some(field => getDeviceIdentifierValue(selectedBrand, field)) ||
-        fields.some(field => field.required && !getDeviceIdentifierValue(selectedBrand, field));
+        fields.some(field => field.required && !getDeviceIdentifierValue(selectedBrand, field)) ||
+        !!missingBrandCredentialField();
 }
 
 function updateCatalogRegistrationButtons() {
@@ -1212,6 +1213,7 @@ function setStep2Custom() {
     document.getElementById('catalogProductGroup').style.display = 'none';
     document.getElementById('customProductGroup').style.display = 'block';
     document.getElementById('credFieldset').style.display = 'none';
+    requiredCredentialBrand = '';
     const connectedNotice = document.getElementById('brandCredentialsConnected');
     if (connectedNotice) connectedNotice.style.display = 'none';
     document.querySelectorAll('.brand-required-fields').forEach(el => {
@@ -1229,8 +1231,37 @@ function setStep2Custom() {
     renderCustomActionsList();
 }
 
+// Credential fields that describe one device rather than the brand account
+// (Unicorn "device_id", WLED "device_ip"). They are entered in the device
+// identifier fields instead, so they are not asked for as brand credentials.
+const PER_DEVICE_CREDENTIAL_IDS = new Set(['device_id', 'device_ip', 'host_ip', 'ip_address', 'mac_address', 'light_id']);
+
+// Brand whose credential fields are currently required in the device form.
+// Empty when the brand is already connected or needs no credentials.
+let requiredCredentialBrand = '';
+
+function brandCredentialFields(brand) {
+    if (!brand || !Array.isArray(brand.credential_fields)) return [];
+    const identifierTypes = new Set((brand.device_identification_required || []).map(field => field?.type));
+    return brand.credential_fields.filter(field =>
+        field && field.id && !PER_DEVICE_CREDENTIAL_IDS.has(field.id) && !identifierTypes.has(field.id)
+    );
+}
+
+// Returns the first required brand credential field left empty, or null.
+// Credentials are required only while the brand is not connected in Brand settings.
+function missingBrandCredentialField() {
+    if (!requiredCredentialBrand || requiredCredentialBrand !== selectedBrand) return null;
+    const brand = (window.BRANDS || []).find(candidate => candidate.id === requiredCredentialBrand);
+    return brandCredentialFields(brand).find(field => {
+        if (field.type === 'info') return false;
+        return !(document.getElementById('cred_' + field.id)?.value || '').trim();
+    }) || null;
+}
+
 function renderCredFields(brandId) {
     const brand = BRANDS.find(b => b.id === brandId);
+    requiredCredentialBrand = '';
     const credFieldset = document.getElementById('credFieldset');
     const connectedNotice = document.getElementById('brandCredentialsConnected');
     const myBrand = window.MY_BRANDS ? window.MY_BRANDS[brandId] : null;
@@ -1259,21 +1290,26 @@ function renderCredFields(brandId) {
 
     if (connectedNotice) connectedNotice.style.display = 'none';
 
-    if (!brand || !brand.credential_fields || brand.credential_fields.length === 0) {
+    const fields = brandCredentialFields(brand);
+    if (fields.length === 0) {
         if (credFieldset) credFieldset.style.display = 'none';
         const credFields = document.getElementById('credFields');
         if (credFields) credFields.innerHTML = '';
+        document.getElementById('credDocsLink').replaceChildren();
         return;
     }
 
     if (credFieldset) credFieldset.style.display = 'block';
+    requiredCredentialBrand = brandId;
 
-    document.getElementById('credFields').innerHTML = brand.credential_fields.map(f => {
+    const brandLabel = brand.name || brandId;
+    const notice = (devicesI18n['brandCredentialsRequiredNotice'] || '').replace(/\{0\}/g, brandLabel);
+    document.getElementById('credFields').innerHTML = (notice ? `<p class="cred-required-notice">${notice}</p>` : '') + fields.map(f => {
         if (f.type === 'info') return `<div class="cred-info"><p>${f.help}</p></div>`;
         const isPwd = f.type === 'password';
         return `
         <div class="form-group">
-            <label for="cred_${f.id}">${f.label}</label>
+            <label for="cred_${f.id}">${f.label} <span class="required-mark" aria-hidden="true">*</span></label>
             <div class="cred-input-row">
                 <input type="${isPwd ? 'password' : 'text'}" id="cred_${f.id}"
                         ${isPwd ? 'placeholder="••••••••••••••••"' : ''} autocomplete="new-password">
@@ -1427,14 +1463,18 @@ async function saveDevice(e) {
                 alert(devicesI18n['identifierRequirementsMissing']);
                 return;
             }
-            if (brand && brand.credential_fields) {
-                brand.credential_fields.forEach(f => {
-                    if (f.type !== 'info') {
-                        const el = document.getElementById('cred_' + f.id);
-                        if (el && el.value) creds[f.id] = el.value;
-                    }
-                });
+            const missingCredential = missingBrandCredentialField();
+            if (missingCredential) {
+                alert(devicesI18n['requiredField'].replace('{0}', missingCredential.label || missingCredential.id));
+                document.getElementById('cred_' + missingCredential.id)?.focus();
+                return;
             }
+            brandCredentialFields(brand).forEach(f => {
+                if (f.type !== 'info') {
+                    const el = document.getElementById('cred_' + f.id);
+                    if (el && el.value) creds[f.id] = el.value;
+                }
+            });
             
             // Collect device identification required fields
             const existingDevice = editingId ? getDeviceById(editingId) : null;

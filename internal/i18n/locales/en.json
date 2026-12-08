@@ -1024,6 +1024,7 @@
   "devices.optional": "(optional)",
   "devices.roomPlaceholder": "e.g., Gaming Room, Office, Living Room",
   "devices.apiCredentials": "API Credentials",
+  "devices.brandCredentialsRequiredNotice": "You haven't connected {0} yet. Enter these to register the device. They are saved to Brand settings and used for your other {0} devices.",
   "devices.customActions": "Custom Actions",
   "devices.customActionsDesc": "Define HTTP requests for device actions (e.g., turn_on, turn_off, set_brightness).",
   "devices.addAction": "+ Add Action",
