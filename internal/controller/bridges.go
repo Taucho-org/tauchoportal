@@ -16,6 +16,7 @@ type Bridge struct {
 	DeviceCount     int    `json:"device_count"`
 	PairedAt        string `json:"paired_at"`
 	CreatedAt       string `json:"created_at"`
+	UpdatedAt       string `json:"updated_at"`
 }
 
 type listBridgesResponse struct {

@@ -2201,6 +2201,7 @@
   "bridges.errorMissingCode": "Introduce el código de emparejamiento.",
   "bridges.errorInvalidCode": "No se encontró ese código. Revisa la etiqueta del bridge e inténtalo de nuevo.",
   "bridges.errorAlreadyPaired": "Este bridge ya está añadido a otra cuenta de Taucho. Pide a su propietario que lo quite primero.",
+  "bridges.errorTooManyAttempts": "Demasiados códigos incorrectos. Espera 15 minutos e inténtalo de nuevo.",
   "bridges.errorInvalidName": "Introduce un nombre de 100 caracteres como máximo.",
   "bridges.errorNotAvailable": "Los bridges aún no están disponibles. Inténtalo más tarde.",
   "bridges.errorGeneric": "Algo salió mal. Inténtalo de nuevo.",

@@ -34,6 +34,7 @@ function bridgeErrorMessage(err) {
         missing_pairing_code: 'errorMissingCode',
         invalid_pairing_code: 'errorInvalidCode',
         bridge_already_paired: 'errorAlreadyPaired',
+        too_many_attempts: 'errorTooManyAttempts',
         invalid_name: 'errorInvalidName'
     };
     const key = byCode[err.code];

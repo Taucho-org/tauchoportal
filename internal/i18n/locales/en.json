@@ -2201,6 +2201,7 @@
   "bridges.errorMissingCode": "Enter the pairing code.",
   "bridges.errorInvalidCode": "That pairing code wasn't found. Check the label on the bridge and try again.",
   "bridges.errorAlreadyPaired": "This bridge is already added to another Taucho account. Ask its owner to remove it first.",
+  "bridges.errorTooManyAttempts": "Too many wrong codes. Please wait 15 minutes and try again.",
   "bridges.errorInvalidName": "Enter a name of up to 100 characters.",
   "bridges.errorNotAvailable": "Bridges aren't available yet. Please try again later.",
   "bridges.errorGeneric": "Something went wrong. Please try again.",

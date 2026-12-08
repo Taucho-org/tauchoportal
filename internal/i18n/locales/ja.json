@@ -2201,6 +2201,7 @@
   "bridges.errorMissingCode": "ペアリングコードを入力してください。",
   "bridges.errorInvalidCode": "ペアリングコードが見つかりません。ブリッジのラベルを確認して、もう一度お試しください。",
   "bridges.errorAlreadyPaired": "このブリッジは別の Taucho アカウントに登録されています。先に持ち主に削除してもらってください。",
+  "bridges.errorTooManyAttempts": "誤ったコードの入力が多すぎます。15 分ほど待ってから再度お試しください。",
   "bridges.errorInvalidName": "100 文字以内で名前を入力してください。",
   "bridges.errorNotAvailable": "ブリッジはまだご利用いただけません。しばらくしてからお試しください。",
   "bridges.errorGeneric": "エラーが発生しました。もう一度お試しください。",

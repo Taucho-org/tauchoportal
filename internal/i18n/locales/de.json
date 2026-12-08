@@ -2200,6 +2200,7 @@
   "bridges.errorMissingCode": "Gib den Kopplungscode ein.",
   "bridges.errorInvalidCode": "Dieser Kopplungscode wurde nicht gefunden. Prüf das Etikett der Bridge und versuch es erneut.",
   "bridges.errorAlreadyPaired": "Diese Bridge ist bereits einem anderen Taucho-Konto zugeordnet. Bitte den Besitzer, sie zuerst zu entfernen.",
+  "bridges.errorTooManyAttempts": "Zu viele falsche Codes. Bitte warte 15 Minuten und versuch es erneut.",
   "bridges.errorInvalidName": "Gib einen Namen mit höchstens 100 Zeichen ein.",
   "bridges.errorNotAvailable": "Bridges sind noch nicht verfügbar. Bitte später erneut versuchen.",
   "bridges.errorGeneric": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",

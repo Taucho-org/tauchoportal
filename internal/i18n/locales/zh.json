@@ -2201,6 +2201,7 @@
   "bridges.errorMissingCode": "請輸入配對碼。",
   "bridges.errorInvalidCode": "找不到此配對碼。請確認橋接器上的標籤後再試一次。",
   "bridges.errorAlreadyPaired": "此橋接器已新增至其他 Taucho 帳號。請先請擁有者將其移除。",
+  "bridges.errorTooManyAttempts": "錯誤的配對碼輸入次數過多。請等待 15 分鐘後再試。",
   "bridges.errorInvalidName": "請輸入 100 個字元以內的名稱。",
   "bridges.errorNotAvailable": "橋接器功能尚未開放，請稍後再試。",
   "bridges.errorGeneric": "發生錯誤，請再試一次。",
