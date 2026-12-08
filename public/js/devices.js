@@ -527,6 +527,21 @@ function openAddModal(groupId) {
     
 }
 
+// Opens the Add Device modal with one brand's catalog expanded.
+function openAddModalForBrand(brandId) {
+    openAddModal();
+    const item = Array.from(document.querySelectorAll('#brandAccordion .accordion-item[data-brand-id]'))
+        .find(candidate => candidate.dataset.brandId === brandId);
+    if (!item) return;
+    if (!item.classList.contains('open')) {
+        const header = item.querySelector('.accordion-header');
+        if (header) toggleAccordion(header);
+    }
+    if (typeof item.scrollIntoView === 'function') {
+        item.scrollIntoView({ block: 'start' });
+    }
+}
+
 async function openEditModal(devId) {
     editingId = devId;
     const dev = window.MY_DEVICES.find(d => d.id === devId);

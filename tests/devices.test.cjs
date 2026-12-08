@@ -452,6 +452,45 @@ test('device test templates use the device model, falling back to the brand when
     await assert.rejects(context.fetchDeviceActionTemplates({ brand: 'govee', product_id: 'err' }));
     assert.deepEqual(calls, ['/api/device-templates?product_id=err']);
 });
+
+test('each brand catalog partial is rendered only once on the devices page', () => {
+    // A second copy of a partial (e.g. in the "Discover more" rows) redeclares its
+    // top-level const state and reuses its element IDs, so the Add Device modal copy
+    // never loads products and shows no "I own this device" buttons.
+    const renders = template.match(/\{\{renderCatalog\b/g) || [];
+    assert.equal(renders.length, 1);
+    assert.match(template, /id="brandAccordion"[\s\S]*\{\{renderCatalog \$brandId/);
+});
+
+test('Discover more opens the Add Device modal with that brand expanded', () => {
+    const { context, elements } = loadPage([]);
+    const toggled = [];
+    const makeItem = brandId => {
+        const item = {
+            dataset: { brandId },
+            classList: { contains: () => false },
+            scrolled: false,
+            scrollIntoView() { this.scrolled = true; }
+        };
+        item.querySelector = () => ({ brand: brandId });
+        return item;
+    };
+    const items = [makeItem('govee'), makeItem('lifx')];
+    context.document.querySelectorAll = selector =>
+        selector === '#brandAccordion .accordion-item[data-brand-id]' ? items : [];
+    context.toggleAccordion = header => toggled.push(header.brand);
+    context.showStep = () => {};
+    context.updateDeviceSaveButtonState = () => {};
+    elements.backToSelectionButton = { style: {} };
+    elements.deviceModal = { style: {} };
+
+    context.openAddModalForBrand('lifx');
+
+    assert.equal(elements.deviceModal.style.display, 'block');
+    assert.deepEqual(toggled, ['lifx']);
+    assert.equal(items[1].scrolled, true);
+    assert.equal(items[0].scrolled, false);
+  
 test('group compatibility uses product capabilities, not the legacy supported_actions', () => {
     // The catalog batch gives every product the same supported_actions, so a
     // plug and a color strip of one brand must still not be grouped.
@@ -466,4 +505,5 @@ test('group compatibility uses product capabilities, not the legacy supported_ac
     assert.match(html, /value="strip-2"/);
     assert.doesNotMatch(html, /value="(?:plug|legacy)"/);
     assert.equal(context.deviceGroupKey('brand-a', context.deviceGroupActions({ supported_actions: ['on', 'off'] })), 'brand-a|off,on');
+  
 });
