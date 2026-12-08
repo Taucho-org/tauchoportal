@@ -985,6 +985,8 @@
   "devices.statOffline": "오프라인",
   "devices.needsBridge": "Taucho 브리지 필요",
   "devices.needsBridgeHint": "집 네트워크에서만 작동합니다. 곧 출시될 Taucho 브리지를 통해 작동합니다.",
+  "devices.bridgeOffline": "Taucho 브리지가 오프라인입니다. 전원과 집 네트워크 연결을 확인하세요.",
+  "devices.bridgeTimeout": "Taucho 브리지가 제시간에 응답하지 않았습니다. 기기가 켜져 있고 브리지와 같은 네트워크에 있는지 확인하세요.",
   "devices.statSetupIncomplete": "미완료",
   "devices.allFilter": "모두",
   "devices.noDevices": "기기가 아직 등록되지 않았습니다.상단의 '장치 추가'를 클릭하여 장치를 추가하십시오.",
