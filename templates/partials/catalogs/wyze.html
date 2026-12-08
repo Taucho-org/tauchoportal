@@ -1,0 +1,100 @@
+{{/* Wyze bulbs, light strips and plugs - API-Driven Catalog (cloud control with the user's Wyze API key) */}}
+{{define "catalog-wyze"}}
+<script>
+// Initialize merged i18n namespace on first load
+if (typeof window._i18nCatalog === 'undefined') {
+  window._i18nCatalog = {};
+}
+// Merge Wyze + common keys into namespace
+Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "catalog.wyze"}});
+</script>
+<div class="catalog-wyze brand-catalog" data-brand="wyze">
+  <div class="catalog-header-section"><h2>{{.I18n.T "catalog.wyze.title"}}</h2><div class="search-box"><input type="text" id="wyzeSearch" placeholder="{{.I18n.T "catalog.searchPlaceholder"}}"><button type="button" class="btn-icon" onclick="clearWyzeSearch()">✕</button></div></div>
+  <p class="catalog-brand-note">{{.I18n.T "catalog.wyze.note"}}</p>
+  <div class="catalog-tabs">
+    <button class="tab-btn active" onclick="switchWyzeTab(event, '')">{{.I18n.T "catalog.allProducts"}}</button>
+    <button class="tab-btn" onclick="switchWyzeTab(event, 'light')">{{.I18n.T "catalog.bulbs"}}</button>
+    <button class="tab-btn" onclick="switchWyzeTab(event, 'light_strip')">{{.I18n.T "catalog.strips"}}</button>
+    <button class="tab-btn" onclick="switchWyzeTab(event, 'plug')">{{.I18n.T "catalog.plugs"}}</button>
+  </div>
+  <div class="catalog-products-wrapper">
+    <div id="wyzeLoading" class="loading-state" style="display: none;"><div>⏳</div><div>{{.I18n.T "catalog.loading"}}</div></div>
+    <div id="wyzeError" class="error-state" style="display: none;"><div>⚠️</div><div id="errorMessage"></div><button type="button" class="retry-btn" onclick="loadWyzeProducts()">{{.I18n.T "catalog.retry"}}</button></div>
+    <div id="wyzeEmpty" class="empty-state" style="display: none;"><div>📭</div><div>{{.I18n.T "catalog.noResults"}}</div></div>
+    <div id="wyzeProductsGrid" class="catalog-products"></div>
+  </div>
+  <div id="wyzePagination" class="pagination-controls" style="display: none;">
+    <button type="button" onclick="previousWyzePage()" disabled>{{.I18n.T "catalog.previous"}}</button>
+    <div class="pageInfo">{{replace (replace (.I18n.T "catalog.pageInfo") "{page}" "1") "{total}" "1"}}</div>
+    <button type="button" onclick="nextWyzePage()" disabled>{{.I18n.T "catalog.next"}}</button>
+  </div>
+  <div class="catalog-footer">
+    <span id="resultCount">{{.I18n.T "catalog.wifiEnabled"}}</span>
+    <a href="https://www.wyze.com/" target="_blank" rel="noopener noreferrer">{{ replace (.I18n.T "catalog.visitBrand") "{brand}" "Wyze"}}</a>
+  </div>
+</div>
+<script>
+function tWyze(key, replacements = {}) { let value = window._i18nCatalog[key] || key; Object.keys(replacements).forEach(k => { value = value.replace(`{${k}}`, replacements[k]); }); return value; }
+const wyzeCatalogState = { currentPage: 0, limit: 20, search: '', category: '', currentData: null, isLoading: false };
+document.addEventListener('DOMContentLoaded', () => { loadWyzeProducts(); setupWyzeSearchHandler(); });
+async function loadWyzeProducts() { if (wyzeCatalogState.isLoading) return; wyzeCatalogState.isLoading = true; showWyzeLoading(true); hideWyzeError(); try { const params = new URLSearchParams({ brand_id: 'wyze', language: wyzeCatalogLanguage(), currency: wyzeCatalogCurrency(), active_only: 'true', with_templates_only: 'true', limit: wyzeCatalogState.limit, offset: wyzeCatalogState.currentPage * wyzeCatalogState.limit, category: wyzeCatalogState.category, search: wyzeCatalogState.search, sort_by: 'name' }); const response = await fetch(`/api/catalog/products?${params}`); if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`); const data = await response.json(); wyzeCatalogState.currentData = data; renderWyzeProducts(data.products); updateWyzePagination(data.pagination); updateWyzeResultCount(data.pagination); showWyzeLoading(false); } catch (error) { console.error('Error loading Wyze products:', error); showWyzeError(tWyze('catalog.noResults')); showWyzeLoading(false); } finally { wyzeCatalogState.isLoading = false; } }
+function renderWyzeProducts(products) { const grid = document.getElementById('wyzeProductsGrid'); if (!products || products.length === 0) { grid.innerHTML = ''; document.getElementById('wyzeEmpty').style.display = 'block'; return; } document.getElementById('wyzeEmpty').style.display = 'none'; grid.innerHTML = products.map(product => `<div class="catalog-card-v2" data-product-id="${product.id}" data-category="${product.category}">${wyzeImageHtml(product)}<div class="product-details"><div>${wyzeNameHtml(product)}<p>${tWyze('catalog.productCategory', { category: product.category })}</p>${product.requires_bridge ? `<p class="catalog-bridge-tag" title="${tWyze('catalog.needsBridgeHint')}">${tWyze('catalog.needsBridge')}</p>` : ''}${wyzeStoreHtml(product)}<div class="product-actions">${(product.supported_actions || []).map(action => { const actionLabel = { 'set_color': tWyze('catalog.actionColor'), 'set_brightness': tWyze('catalog.actionBrightness'), 'turn_on': tWyze('catalog.actionPower'), 'turn_off': tWyze('catalog.actionPower') }[action] || action; return `<span class="action-tag-pill">${actionLabel}</span>`; }).join('')}</div></div><div style="display: flex; gap: 6px;"><button type="button" class="btn-quick-add" onclick="addWyzeProduct('${product.id}', '${product.name.replace(/'/g, "\\'")}', 'wyze')">${tWyze('catalog.addDevice')}</button>${product.purchase_url ? `<a href="${product.purchase_url}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="flex: 1; text-align: center; text-decoration: none;">${tWyze('catalog.buyNow')}</a>` : ''}</div></div></div>`).join(''); }
+function updateWyzePagination(pagination) { const paginationDiv = document.getElementById('wyzePagination'); const buttons = paginationDiv.querySelectorAll('button'); const pageInfo = paginationDiv.querySelector('.pageInfo'); const currentPage = Math.floor(pagination.offset / pagination.limit) + 1; const totalPages = pagination.total_pages; pageInfo.textContent = tWyze('catalog.pageInfo', { page: currentPage, total: totalPages }); buttons[0].disabled = !pagination.has_previous; buttons[1].disabled = !pagination.has_next; if (totalPages > 1) paginationDiv.style.display = 'flex'; else paginationDiv.style.display = 'none'; }
+function updateWyzeResultCount(pagination) { const resultCount = document.getElementById('resultCount'); const start = pagination.offset + 1; const end = Math.min(pagination.offset + pagination.limit, pagination.total); resultCount.textContent = tWyze('catalog.showingResults', { start, end, total: pagination.total }); }
+function setupWyzeSearchHandler() { const searchInput = document.getElementById('wyzeSearch'); let timeout; searchInput.addEventListener('input', (e) => { clearTimeout(timeout); timeout = setTimeout(() => { wyzeCatalogState.search = e.target.value; wyzeCatalogState.currentPage = 0; loadWyzeProducts(); }, 300); }); }
+function clearWyzeSearch() { document.getElementById('wyzeSearch').value = ''; wyzeCatalogState.search = ''; wyzeCatalogState.currentPage = 0; loadWyzeProducts(); }
+function switchWyzeTab(event, category) { const buttons = event.target.parentElement.querySelectorAll('.tab-btn'); buttons.forEach(btn => { btn.style.borderBottomColor = 'transparent'; btn.style.color = '#666'; }); event.target.style.borderBottomColor = '#1976d2'; event.target.style.color = '#1976d2'; wyzeCatalogState.category = category; wyzeCatalogState.currentPage = 0; loadWyzeProducts(); }
+function nextWyzePage() { if (wyzeCatalogState.currentData?.pagination?.has_next) { wyzeCatalogState.currentPage++; loadWyzeProducts(); document.querySelector('.catalog-wyze .catalog-products-wrapper').scrollTop = 0; } }
+function previousWyzePage() { if (wyzeCatalogState.currentData?.pagination?.has_previous) { wyzeCatalogState.currentPage--; loadWyzeProducts(); document.querySelector('.catalog-wyze .catalog-products-wrapper').scrollTop = 0; } }
+function showWyzeLoading(show) { document.getElementById('wyzeLoading').style.display = show ? 'block' : 'none'; document.getElementById('wyzeProductsGrid').style.display = show ? 'none' : 'grid'; }
+function showWyzeError(message) { document.getElementById('errorMessage').textContent = message; document.getElementById('wyzeError').style.display = 'block'; document.getElementById('wyzeProductsGrid').style.display = 'none'; }
+function hideWyzeError() { document.getElementById('wyzeError').style.display = 'none'; }
+function addWyzeProduct(productId, productName, brand) { if (window.selectProduct) { window.selectProduct(brand, productId, productName); } else if (window.addProductToDevices) { window.addProductToDevices({ currentTarget: event.target }, brand, productId, productName); } else { console.warn('No device selection handler found'); } }
+// Store data (localized name/description, images, offers) for Wyze cards.
+function wyzeCatalogLanguage() { return (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(); }
+function wyzeCatalogCurrency() { return ({ ja: 'JPY', de: 'EUR', fr: 'EUR', es: 'EUR', ko: 'KRW', zh: 'TWD' })[wyzeCatalogLanguage()] || 'USD'; }
+function wyzeEsc(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]); }
+function wyzeMoney(amount, currency) { try { return new Intl.NumberFormat(wyzeCatalogLanguage(), { style: 'currency', currency }).format(amount); } catch (e) { return `${amount} ${currency}`; } }
+function wyzeImageHtml(product) {
+  const urls = (product.images || []).map(image => image.image_url).filter(Boolean);
+  if (!urls.length && product.thumbnail_url) urls.push(product.thumbnail_url);
+  const nav = urls.length > 1
+    ? `<button type="button" class="product-image-nav prev" onclick="wyzeShowImage(this, -1)" aria-label="${wyzeEsc(tWyze('catalog.previousImage'))}">‹</button><button type="button" class="product-image-nav next" onclick="wyzeShowImage(this, 1)" aria-label="${wyzeEsc(tWyze('catalog.nextImage'))}">›</button><span class="product-image-count">1/${urls.length}</span>`
+    : '';
+  return `<div class="product-image" data-images="${wyzeEsc(JSON.stringify(urls))}" data-index="0"><img src="${wyzeEsc(urls[0] || '/image/catalog/product-placeholder.png')}" alt="${wyzeEsc(product.display_name || product.name)}" loading="lazy" onerror="this.onerror=null;this.src='/image/catalog/product-placeholder.png'">${nav}</div>`;
+}
+function wyzeShowImage(button, step) {
+  const box = button.closest('.product-image');
+  const urls = JSON.parse(box.dataset.images || '[]');
+  if (urls.length < 2) return;
+  const index = ((Number(box.dataset.index) || 0) + step + urls.length) % urls.length;
+  box.dataset.index = index;
+  const img = box.querySelector('img');
+  img.onerror = function () { this.onerror = null; this.src = '/image/catalog/product-placeholder.png'; };
+  img.src = urls[index];
+  box.querySelector('.product-image-count').textContent = `${index + 1}/${urls.length}`;
+}
+function wyzeNameHtml(product) {
+  const display = product.display_name || product.name;
+  const model = display !== product.name ? `<p class="product-model">${wyzeEsc(product.name)}</p>` : '';
+  return `<h4 title="${wyzeEsc(display)}">${wyzeEsc(display)}</h4>${model}`;
+}
+function wyzeStoreHtml(product) {
+  let html = product.description ? `<p class="product-description" title="${wyzeEsc(product.description)}">${wyzeEsc(product.description)}</p>` : '';
+  if (product.price == null || !product.currency) return html;
+  const compareAt = product.compare_at_price > product.price ? product.compare_at_price : null;
+  const discount = compareAt ? Math.round((1 - product.price / compareAt) * 100) : 0;
+  html += `<div class="product-price"><strong>${wyzeEsc(wyzeMoney(product.price, product.currency))}</strong>${compareAt ? `<s>${wyzeEsc(wyzeMoney(compareAt, product.currency))}</s>` : ''}${discount > 0 ? `<span class="product-discount">-${discount}%</span>` : ''}</div>`;
+  const offers = (product.offers || []).filter(offer => offer.currency === product.currency && offer.price != null);
+  if (offers.length > 1) {
+    html += `<details class="product-offers"><summary>${wyzeEsc(tWyze('catalog.offerCount', { count: offers.length }))}</summary><ul>${offers.map(offer => {
+      const label = wyzeEsc(offer.offer_name || product.display_name || product.name);
+      const link = /^https?:\/\//i.test(offer.source_url || '') ? `<a href="${wyzeEsc(offer.source_url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : label;
+      return `<li>${link}<span>${wyzeEsc(wyzeMoney(offer.price, offer.currency))}</span></li>`;
+    }).join('')}</ul></details>`;
+  }
+  return html;
+}
+</script>
+{{end}}
+

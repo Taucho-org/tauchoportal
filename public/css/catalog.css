@@ -925,3 +925,11 @@ transform: scale(0.98);
     color: #6b7280;
     cursor: not-allowed;
 }
+
+/* One-line note under a brand catalog header (for example how Wyze is controlled). */
+.catalog-brand-note {
+    margin: 0 0 10px;
+    color: #666;
+    font-size: 12px;
+    line-height: 1.4;
+}

@@ -20,7 +20,7 @@ function escapeHtml(str) {
 
 // Device types as brands report them during discovery, mapped to devices.types.* keys.
 // Govee sends "devices.types.<kind>", SwitchBot IR remotes send words like "Air Conditioner"
-// (optionally "DIY ..."), Unicorn sends "penlightwaver". Keys are compared without
+// (optionally "DIY ..."), Unicorn sends "penlightwaver", Wyze sends "MeshLight". Keys are compared without
 // spaces, dots, underscores or hyphens.
 const DEVICE_TYPE_KEYS = {
     light: 'light', lights: 'light', bulb: 'light', lamp: 'light',
@@ -34,6 +34,8 @@ const DEVICE_TYPE_KEYS = {
     settopbox: 'set_top_box', box: 'other', streamer: 'streamer', dvd: 'dvd_player',
     waterheater: 'water_heater', robotvacuumcleaner: 'robot_vacuum', robotvacuum: 'robot_vacuum',
     penlightwaver: 'penlight_waver', crackerpopper: 'cracker_popper',
+    // Wyze product_type values
+    meshlight: 'light', lightstrip: 'light', outdoorplug: 'plug',
     other: 'other', others: 'other'
 };
 
