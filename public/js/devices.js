@@ -1951,3 +1951,15 @@ document.addEventListener('click', e => {
         closeGroupModal();
     }
 });
+
+// /devices?catalog=<brand> opens the Add Device modal on that brand's catalog
+// (e.g. "Buy one" links for the Taucho Bridge point to ?catalog=taucho).
+(function openCatalogFromQuery() {
+    const brandId = new URLSearchParams(window.location.search).get('catalog');
+    if (!brandId) return;
+    if (brandId === 'taucho' && typeof window.showTauchoBridgeCard === 'function') {
+        window.showTauchoBridgeCard();
+    } else {
+        openAddModalForBrand(brandId);
+    }
+})();

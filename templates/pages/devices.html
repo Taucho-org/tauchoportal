@@ -2,6 +2,7 @@
 
 {{define "deviceshead"}}
 <link rel="stylesheet" href="/css/modals.css">
+<link rel="stylesheet" href="/css/bridges.css">
 <link rel="stylesheet" href="/css/catalog.css">
 {{end}}
 
@@ -14,6 +15,7 @@
                     <p>{{.I18n.T "devices.pageDesc"}}<a href="/channels">{{.I18n.T "devices.pageWatched"}}</a>{{.I18n.T "devices.pageEnd"}}</p>
                 </div>
                 <div class="page-header-buttons">
+                    <a class="btn btn-secondary btn-bridges" href="/devices/bridges"><img src="/image/catalog/taucho-bridge.svg" alt=""> {{.I18n.T "bridges.pageTitle"}}{{if gt (len .Bridges) 0}} <span class="btn-count">{{len .Bridges}}</span>{{end}}</a>
                     <button class="btn btn-primary" onclick="openAddModal()">{{.I18n.T "devices.addDevice"}}</button>
                 </div>
             </div>
@@ -126,7 +128,7 @@
                 </div>
                 <div class="devices-list group-devices-list">
                     {{range $group.Devices}}
-                        {{template "deviceCard" (dict "Device" . "InGroup" true "CanGroup" false "I18n" $.I18n)}}
+                        {{template "deviceCard" (dict "Device" . "InGroup" true "CanGroup" false "I18n" $.I18n "Bridges" $.Bridges)}}
                     {{end}}
                     {{if $group.CanAddMore}}
                     <div class="device-card addnew compact" onclick="openGroupModal('{{$group.ID}}')">
@@ -151,7 +153,7 @@
             <p class="no-devices-msg">{{.I18n.T "devices.allDevicesGrouped"}}</p>
             {{end}}
             {{range $idx, $device := .StandaloneDevices}}
-                {{template "deviceCard" (dict "Device" $device "InGroup" false "CanGroup" $device.Groupable "I18n" $.I18n)}}
+                {{template "deviceCard" (dict "Device" $device "InGroup" false "CanGroup" $device.Groupable "I18n" $.I18n "Bridges" $.Bridges)}}
 
                 <!-- Inject Catalog/Advertisement every 3 items -->
                 {{if eq $idx 2}}
@@ -242,8 +244,10 @@
     </div>
     <div class="device-body">
         <div class="device-badges">
-            {{if $device.RequiresBridge}}
+            {{if and $device.RequiresBridge (not $device.BridgeID)}}
             <span class="status-badge warn" title="{{.I18n.T "devices.needsBridgeHint"}}">{{.I18n.T "devices.needsBridge"}}</span>
+            {{else if $device.RequiresBridge}}
+            <span class="status-badge bridge" title="{{.I18n.T "bridges.runsThrough"}}">{{replace (.I18n.T "bridges.viaBridge") "{0}" $device.BridgeName}}</span>
             {{else if eq $device.Status "online"}}
             <span class="status-badge online">{{.I18n.T "devices.statOnline"}}</span>
             {{else}}
@@ -265,8 +269,11 @@
             <span class="action-chip more">+{{sub (len $device.SupportedActions) 5}}</span>
             {{end}}
         </div>
+        {{if $device.RequiresBridge}}
+        {{template "bridgePicker" (dict "Device" $device "Bridges" .Bridges "I18n" .I18n)}}
+        {{end}}
         <div class="device-ctrl">
-            {{if $device.RequiresBridge}}
+            {{if and $device.RequiresBridge (not $device.BridgeID)}}
             <button class="action-btn test" disabled title="{{.I18n.T "devices.needsBridgeHint"}}">{{.I18n.T "devices.testButton"}}</button>
             {{else}}
             <button class="action-btn test" onclick="openDeviceTestModal('{{$device.ID}}')">{{.I18n.T "devices.testButton"}}</button>
@@ -603,4 +610,5 @@ for (const mybrandindex in myBrands) {
 </script>
 {{/* devices.js initializes group membership and capability maps from these globals. */}}
 <script src="/js/devices.js"></script>
+<script src="/js/bridge-picker.js"></script>
 {{end}}

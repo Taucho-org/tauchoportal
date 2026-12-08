@@ -1,0 +1,242 @@
+/* =============================================
+   My Taucho Bridges (/devices/bridges) and the
+   "Runs through" bridge picker on device cards.
+   Builds on devices.css so it shares the devices look.
+   ============================================= */
+
+.bridges-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: #4b5563;
+    margin-bottom: -1rem;
+}
+
+.bridges-breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #0969da;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.bridges-breadcrumb a:hover { text-decoration: underline; }
+.bridges-breadcrumb img { height: 18px; }
+.bridges-breadcrumb [aria-current] { color: #1f2937; font-weight: 600; }
+
+.bridges-title-icon {
+    height: 1.6em;
+    vertical-align: middle;
+}
+
+/* No bridge yet */
+.bridge-shop-widget {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.5rem;
+    background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%);
+}
+
+.bridge-shop-image {
+    width: 120px;
+    height: 120px;
+    flex: 0 0 120px;
+    object-fit: contain;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e1e4e8;
+    padding: 8px;
+}
+
+.bridge-shop-text h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.15rem;
+    color: #1f2937;
+}
+
+.bridge-shop-text p {
+    margin: 0 0 1rem;
+    color: #4b5563;
+    line-height: 1.6;
+}
+
+.bridge-shop-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.bridge-shop-actions a.btn { text-decoration: none; }
+
+/* Sections */
+.bridges-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.bridges-section .devices-section-title .group-count {
+    margin-left: 0.4rem;
+    vertical-align: middle;
+}
+
+.bridges-section .devices-section-header { margin-bottom: 0; }
+
+.bridges-section-desc {
+    margin: -0.75rem 0 0;
+    color: #4b5563;
+    font-size: 0.92rem;
+}
+
+/* Bridge cards reuse .device-card */
+.bridge-card { min-height: 0; }
+
+.bridge-header-section {
+    background: linear-gradient(135deg, #6c79d1 0%, #4f5bb5 100%);
+}
+
+.bridge-facts {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+}
+
+.bridge-facts > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.bridge-facts dt { color: #6b7280; }
+.bridge-facts dd { margin: 0; color: #1f2937; font-weight: 500; text-align: right; }
+
+.bridge-addnew { min-height: 200px; }
+
+/* LAN device rows on the bridges page */
+.bridge-device-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: white;
+    border: 1px solid #e1e4e8;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.bridge-device-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.85rem 1rem;
+}
+
+.bridge-device-row + .bridge-device-row { border-top: 1px solid #f0f0f0; }
+
+.bridge-device-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex: 0 0 12px;
+}
+
+.bridge-device-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.bridge-device-info strong { color: #1f2937; }
+.bridge-device-info span { color: #6b7280; font-size: 0.85rem; }
+
+/* "Runs through" picker (device cards and rows) */
+.bridge-picker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+}
+
+.device-card .bridge-picker {
+    padding: 0.6rem 0.75rem;
+    background: #f5f7ff;
+    border: 1px solid #dfe3fb;
+    border-radius: 6px;
+}
+
+.bridge-picker-label {
+    color: #4b5563;
+    font-weight: 500;
+}
+
+.bridge-picker-select {
+    flex: 1;
+    min-width: 140px;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    background: white;
+    font-size: 0.85rem;
+    color: #1f2937;
+}
+
+.bridge-device-row .bridge-picker-select { flex: 0 0 200px; }
+
+.bridge-buy-link {
+    color: #0969da;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.bridge-buy-link:hover { text-decoration: underline; }
+
+.status-badge.bridge {
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+/* Header link on the devices page */
+.btn-bridges {
+    text-decoration: none;
+}
+
+.btn-bridges img { height: 20px; }
+
+.btn-count {
+    background: #6c79d1;
+    color: white;
+    border-radius: 10px;
+    padding: 0 0.45rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+/* Pairing dialog */
+.bridge-code-input {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1.2rem !important;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.bridge-form-error {
+    margin: 0.5rem 0 0;
+    padding: 0.6rem 0.8rem;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 6px;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+    .bridge-shop-widget { flex-direction: column; text-align: center; }
+    .bridge-shop-actions { justify-content: center; }
+    .bridge-device-row { flex-wrap: wrap; }
+    .bridge-device-row .bridge-picker { width: 100%; }
+    .bridge-device-row .bridge-picker-select { flex: 1; }
+}

@@ -1,0 +1,19 @@
+{{/* "Runs through" picker for a LAN-only device. Args: Device (DeviceForTemplate), Bridges ([]Bridge), I18n.
+     Behaviour lives in public/js/bridge-picker.js. */}}
+{{define "bridgePicker"}}
+{{$device := .Device}}
+<div class="bridge-picker" data-device-id="{{$device.ID}}">
+    {{if gt (len .Bridges) 0}}
+    <label class="bridge-picker-label" for="bridgePicker-{{$device.ID}}">{{.I18n.T "bridges.runsThrough"}}</label>
+    <select id="bridgePicker-{{$device.ID}}" class="bridge-picker-select" data-device-bridge-picker data-device-id="{{$device.ID}}" data-current="{{$device.BridgeID}}">
+        <option value="" {{if not $device.BridgeID}}selected{{end}}>{{.I18n.T "bridges.notAssigned"}}</option>
+        {{range .Bridges}}
+        <option value="{{.Id}}" {{if eq .Id $device.BridgeID}}selected{{end}}>{{.Name}}</option>
+        {{end}}
+    </select>
+    {{else}}
+    <span class="bridge-picker-label">{{.I18n.T "bridges.noBridgeShort"}}</span>
+    <a class="bridge-buy-link" href="/devices?catalog=taucho" data-buy-bridge>{{.I18n.T "bridges.buyOne"}}</a>
+    {{end}}
+</div>
+{{end}}
