@@ -582,6 +582,7 @@
   "channelLayout.connectFirst": "Connect your account first.",
   "channelLayout.goToSettings": "Go to Account Settings →",
   "channelLayout.bilibiliMaskedNotice": "No Bilibili account is linked, so viewer names arrive masked (e.g. 明***). Comments, gifts, Super Chats and guards still work, but conditions on a viewer's name won't match.",
+  "channelLayout.instagramOwnOnlyNotice": "Instagram only lets an account read its own live, so you can add only the Instagram account you connected to Taucho.",
   "channelLayout.bilibiliLinkAccount": "Link Bilibili to see real names →",
   "channelLayout.notSupported": "Channel registration is not yet supported.",
   "channelLayout.searchPlaceholder": "Search channels…",

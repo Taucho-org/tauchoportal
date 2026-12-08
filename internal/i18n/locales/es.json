@@ -582,6 +582,7 @@
   "channelLayout.connectFirst": "Conecta primero tu cuenta.",
   "channelLayout.goToSettings": "Ir a Configuración de la cuenta →",
   "channelLayout.bilibiliMaskedNotice": "No hay ninguna cuenta de Bilibili vinculada, así que los nombres de los espectadores llegan ocultos (p. ej. 明***). Los comentarios, regalos, Super Chats y guardias siguen funcionando, pero las condiciones basadas en el nombre del espectador no coincidirán.",
+  "channelLayout.instagramOwnOnlyNotice": "Instagram solo permite que una cuenta lea sus propios directos, así que solo puedes añadir la cuenta de Instagram que conectaste a Taucho.",
   "channelLayout.bilibiliLinkAccount": "Vincula Bilibili para ver los nombres reales →",
   "channelLayout.notSupported": "El registro de canales aún no es compatible.",
   "channelLayout.searchPlaceholder": "Buscar canales…",
