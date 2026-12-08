@@ -515,6 +515,7 @@ function openAddModal(groupId) {
     showStep(1);
     document.getElementById('deviceModal').style.display = 'block';
     document.body.style.overflow = 'hidden';
+    updateDeviceSaveButtonState();
     
 }
 
@@ -578,6 +579,7 @@ async function openEditModal(devId) {
     document.getElementById('backToSelectionButton').style.display = 'none';
     document.getElementById('devSaveBtn').textContent = devicesI18n['saveChanges'];
     showStep(2);
+    updateDeviceSaveButtonState();
     document.getElementById('deviceModal').style.display = 'block';
     document.body.style.overflow = 'hidden';
 }
@@ -1018,7 +1020,87 @@ function syncBrandRequiredFields(brandId) {
     });
 }
 
+function brandHasDeviceIdentifiers(brand) {
+    return Array.isArray(brand?.device_identification_required) &&
+        brand.device_identification_required.some(field =>
+            typeof field?.type === 'string' && field.type.trim() !== '' && field.type !== 'model'
+        );
+}
+
+function getDeviceIdentifierValue(brandId, field) {
+    if (field.type === 'model') {
+        return (document.getElementById('devProductDisplay')?.value || '').trim();
+    }
+
+    const input = Array.from(document.querySelectorAll('.brand-required-fields input[data-type]'))
+        .find(candidate => candidate.dataset.brand === brandId && candidate.dataset.type === field.type);
+    return (input?.value || '').trim();
+}
+
+function updateDeviceSaveButtonState() {
+    const button = document.getElementById('devSaveBtn');
+    if (!button) return;
+
+    if (selectedBrand === 'custom') {
+        button.disabled = false;
+        return;
+    }
+
+    const brand = (window.BRANDS || []).find(candidate => candidate.id === selectedBrand);
+    if (editingId && !brandHasDeviceIdentifiers(brand)) {
+        button.disabled = false;
+        return;
+    }
+
+    if (!brandHasDeviceIdentifiers(brand)) {
+        button.disabled = true;
+        return;
+    }
+
+    const fields = brand.device_identification_required;
+    const identifierFields = fields.filter(field => field.type !== 'model');
+    button.disabled = !identifierFields.some(field => getDeviceIdentifierValue(selectedBrand, field)) ||
+        fields.some(field => field.required && !getDeviceIdentifierValue(selectedBrand, field));
+}
+
+function updateCatalogRegistrationButtons() {
+    document.querySelectorAll(
+        '.brand-catalog .btn-add-device, .brand-catalog .btn-quick-add, .catalog-grid .btn-add-device'
+    ).forEach(button => {
+        const catalog = button.closest('[data-brand], [data-brand-id]');
+        const brandId = catalog?.dataset.brand || catalog?.dataset.brandId;
+        const brand = (window.BRANDS || []).find(candidate => candidate.id === brandId);
+        button.hidden = !brandHasDeviceIdentifiers(brand);
+    });
+}
+
+function initializeCatalogRegistrationButtons() {
+    updateCatalogRegistrationButtons();
+
+    const deviceForm = document.getElementById('deviceForm');
+    if (deviceForm) {
+        deviceForm.addEventListener('input', updateDeviceSaveButtonState);
+        deviceForm.addEventListener('change', updateDeviceSaveButtonState);
+    }
+
+    const observer = new MutationObserver(updateCatalogRegistrationButtons);
+    observer.observe(document.getElementById('brandAccordion') || document.body, {
+        childList: true,
+        subtree: true
+    });
+}
+
+document.addEventListener('DOMContentLoaded', initializeCatalogRegistrationButtons);
+
 function selectProduct(brandId, productId, productName, deviceName, credentials) {
+    const brand = brandId === 'custom'
+        ? null
+        : (window.BRANDS || []).find(candidate => candidate.id === brandId);
+    if (brandId !== 'custom' && !brandHasDeviceIdentifiers(brand)) {
+        console.warn(`Cannot register ${brandId} product: device identifier requirements are missing.`);
+        return false;
+    }
+
     selectedBrand = brandId;
     selectedProduct = productId;
     selectedProductName = productName;
@@ -1026,7 +1108,6 @@ function selectProduct(brandId, productId, productName, deviceName, credentials)
     if (brandId === 'custom') {
         setStep2Custom();
     } else {
-        const brand = window.BRANDS.find(b => b.id === brandId);
         setStep2Brand(brand);
         
         // Set the product model display (read-only)
@@ -1077,6 +1158,8 @@ function selectProduct(brandId, productId, productName, deviceName, credentials)
     setDeviceFormGroup(pendingGroupId);
     document.getElementById('devSaveBtn').textContent = devicesI18n['addDeviceButton'];
     showStep(2);
+    updateDeviceSaveButtonState();
+    return true;
 }
 
 function openAffiliate(event, affiliateUrl) {
@@ -1332,6 +1415,10 @@ async function saveDevice(e) {
         else {
             const creds = {};
             const brand = BRANDS.find(b => b.id === selectedBrand);
+            if (!brand && !editingId) {
+                alert(devicesI18n['identifierRequirementsMissing']);
+                return;
+            }
             if (brand && brand.credential_fields) {
                 brand.credential_fields.forEach(f => {
                     if (f.type !== 'info') {
@@ -1342,37 +1429,32 @@ async function saveDevice(e) {
             }
             
             // Collect device identification required fields
-            const deviceIdentifier = {};
-            if (brand && brand.device_identification_required) {
-                const requiredInputs = document.querySelectorAll('.brand-required-fields[data-brand="' + selectedBrand + '"] [data-type]');
-                const productModelValue = (document.getElementById('devProductDisplay')?.value || '').trim();
-                const productModelRequired = (brand && (brand.device_identification_required || [])).some(field => field.type === 'model');
-                
-                if (productModelRequired && !productModelValue) {
-                    alert(devicesI18n['productModelRequired']);
-                    btn.disabled = false;
-                    return;
-                }
-                
-                if (productModelRequired && productModelValue) {
-                    deviceIdentifier.model = productModelValue;
-                }
-                
-                requiredInputs.forEach(input => {
-                    const fieldType = input.dataset.type;
-                    const value = input.value.trim();
-                    const isRequired = input.dataset.required === 'true';
-                    
-                    if (isRequired && !value) {
-                        alert(devicesI18n['requiredField'].replace('{0}', input.previousElementSibling?.textContent || fieldType));
-                        btn.disabled = false;
+            const existingDevice = editingId ? getDeviceById(editingId) : null;
+            const deviceIdentifier = { ...(existingDevice?.device_identifier || {}) };
+            const identifierFields = brand?.device_identification_required || [];
+            if (!editingId && !brandHasDeviceIdentifiers(brand)) {
+                alert(devicesI18n['identifierRequirementsMissing']);
+                return;
+            }
+            if (brandHasDeviceIdentifiers(brand)) {
+                for (const field of identifierFields) {
+                    const value = getDeviceIdentifierValue(selectedBrand, field);
+                    if (field.required && !value) {
+                        alert(devicesI18n['requiredField'].replace('{0}', field.label || field.type));
                         return;
                     }
-                    
-                    if (value) {
-                        deviceIdentifier[fieldType] = value;
-                    }
-                });
+
+                    if (value) deviceIdentifier[field.type] = value;
+                }
+
+                const hasIdentifierValue = identifierFields.some(field =>
+                    field.type !== 'model' && getDeviceIdentifierValue(selectedBrand, field)
+                );
+                if (!hasIdentifierValue) {
+                    const identifierField = identifierFields.find(field => field.type !== 'model');
+                    alert(devicesI18n['requiredField'].replace('{0}', identifierField.label || identifierField.type));
+                    return;
+                }
             }
             
             const deviceBody = {
@@ -1403,7 +1485,7 @@ async function saveDevice(e) {
     } catch (e) {
         alert(devicesI18n['failedSaveDevice'] + e.message);
     } finally {
-        btn.disabled = false;
+        updateDeviceSaveButtonState();
     }
 }
 
