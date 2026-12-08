@@ -506,3 +506,23 @@ test('condition action templates use the same model-then-brand lookup as the dev
     assert.deepEqual(plain(await instance.fetchTemplatesForDevice({ brand: 'govee', product_id: 'empty' })), []);
     assert.deepEqual(calls, ['/api/device-templates?product_id=empty']);
 });
+
+test('group action templates are only those every device model in the group supports', async () => {
+    const instance = Object.create(context.Handler.prototype);
+    const byProduct = {
+        strip: [{ id: 9, category: 'power' }, { id: 10, category: 'brightness' }, { id: 11, category: 'color' }],
+        plug: [{ id: 9, category: 'power' }]
+    };
+    const calls = [];
+    instance.fetchTemplatesForDevice = async device => {
+        calls.push(device.product_id);
+        return byProduct[device.product_id];
+    };
+    const strip = { brand: 'govee', product_id: 'strip' };
+    const plug = { brand: 'govee', product_id: 'plug' };
+
+    assert.deepEqual(plain(await instance.fetchTemplatesForGroup([strip, strip])).map(t => t.id), [9, 10, 11]);
+    assert.deepEqual(calls, ['strip'], 'each model is fetched once');
+    assert.deepEqual(plain(await instance.fetchTemplatesForGroup([strip, plug])).map(t => t.id), [9]);
+    assert.deepEqual(plain(await instance.fetchTemplatesForGroup([])), []);
+});

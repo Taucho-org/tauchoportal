@@ -222,6 +222,26 @@ class DeviceActionHandler {
         return device.brand ? this.fetchTemplatesByBrand(device.brand) : [];
     }
 
+    // Action templates every device of a group can run: the templates of each
+    // distinct device model, intersected, so a group never offers an action
+    // that one of its devices' products does not support.
+    async fetchTemplatesForGroup(devices) {
+        const list = (devices || []).filter(Boolean);
+        if (!list.length) return [];
+        const seen = new Set();
+        const distinct = list.filter(device => {
+            const key = `${device.brand || ''}|${device.product_id || ''}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+        const perModel = await Promise.all(distinct.map(device => this.fetchTemplatesForDevice(device)));
+        const templateKey = template => String(template.id ?? template.ID);
+        const [first, ...rest] = perModel;
+        const restIds = rest.map(templates => new Set((templates || []).map(templateKey)));
+        return (first || []).filter(template => restIds.every(ids => ids.has(templateKey(template))));
+    }
+
     async fetchTemplateById(templateId) {
         try {
             const response = await fetch(`/api/device-templates/get?id=${encodeURIComponent(templateId)}`, {
@@ -331,7 +351,7 @@ class DeviceActionHandler {
             const group = await this.showGroupDevices(groupId);
             if (selectionVersion !== this.selectionVersion) return;
             if (group && group.devices && group.devices.length > 0) {
-                const templates = await this.fetchTemplatesForDevice(group.devices[0]);
+                const templates = await this.fetchTemplatesForGroup(group.devices);
                 if (selectionVersion !== this.selectionVersion) return;
                 this.renderTemplateSelector(templates);
                 const matchingTemplate = previousAction?.template_id != null
@@ -1124,7 +1144,7 @@ class DeviceActionHandler {
         }
         const group = await this.showGroupDevices(this.selectedGroupId);
         if (selectionVersion !== this.selectionVersion) return;
-        const templates = group?.devices?.length ? await this.fetchTemplatesForDevice(group.devices[0]) : [];
+        const templates = group?.devices?.length ? await this.fetchTemplatesForGroup(group.devices) : [];
         if (selectionVersion !== this.selectionVersion) return;
         if (this.selectedTemplateId && this.selectedTemplateId !== '__custom__') {
             const template = await this.fetchTemplateById(this.selectedTemplateId);

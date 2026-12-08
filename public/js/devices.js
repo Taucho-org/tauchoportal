@@ -470,8 +470,16 @@ let editingId = null;
 // Group to pre-select in the device form (e.g. when adding a device from a group section)
 let pendingGroupId = '';
 
-// Devices can be grouped only with devices of the same brand having exactly the same supported actions.
-// Must stay in sync with controller.DeviceGroupKey (internal/controller/template.go).
+// What decides a device's actions: its product's capabilities (template categories), or the legacy
+// supported_actions when the product has none. Must stay in sync with controller.DeviceGroupActions.
+function deviceGroupActions(device) {
+    if (!device) return [];
+    if (Array.isArray(device.capabilities) && device.capabilities.length) return device.capabilities;
+    return device.supported_actions;
+}
+
+// Devices can be grouped only with devices of the same brand having exactly the same actions
+// (pass deviceGroupActions(device)). Must stay in sync with controller.DeviceGroupKey (internal/controller/template.go).
 function deviceGroupKey(brand, supportedActions) {
     if (!brand || brand === 'custom' || !Array.isArray(supportedActions)) return '';
     const actions = Array.from(new Set(supportedActions.filter(a => a))).sort();
@@ -547,7 +555,7 @@ async function openEditModal(devId) {
         // Use credentials from MY_DEVICES (pre-loaded from server)
         document.getElementById('devName').value = dev.name;
         document.getElementById('devRoom').value = dev.room || '';
-        filterDeviceFormGroups(dev.brand, dev.group_key || deviceGroupKey(dev.brand, dev.supported_actions));
+        filterDeviceFormGroups(dev.brand, dev.group_key || deviceGroupKey(dev.brand, deviceGroupActions(dev)));
         setDeviceFormGroup(dev.device_group_id || '');
         
         const creds = dev.credentials || {};
@@ -1345,7 +1353,7 @@ async function persistDevice(deviceBody) {
     if (editingId) {
         const updated = await apiRequest('PATCH', `/devices/update?id=${editingId}`, deviceBody) || {};
         const existing = getDeviceById(editingId) || {};
-        const actions = updated.supported_actions || existing.supported_actions;
+        const actions = deviceGroupActions(updated.brand ? updated : existing);
         return {
             id: editingId,
             device_group_id: deviceGroupState.get(editingId) || '',
@@ -1356,7 +1364,7 @@ async function persistDevice(deviceBody) {
     return {
         id: created.id || created.ID || null,
         device_group_id: created.device_group_id || '',
-        group_key: deviceGroupKey(created.brand || deviceBody.brand, created.supported_actions)
+        group_key: deviceGroupKey(created.brand || deviceBody.brand, deviceGroupActions(created))
     };
 }
 
@@ -1516,7 +1524,7 @@ async function deleteDevice(devId) {
 // Grouping is the default data model: every device owns an implicit single-device group, which the UI
 // presents as a plain device. The "group" concept only becomes visible once a group has 2+ devices.
 const deviceGroupState = new Map((window.MY_DEVICES || []).map(d => [d.id, d.device_group_id || '']));
-const deviceKeyState = new Map((window.MY_DEVICES || []).map(d => [d.id, d.group_key || deviceGroupKey(d.brand, d.supported_actions)]));
+const deviceKeyState = new Map((window.MY_DEVICES || []).map(d => [d.id, d.group_key || deviceGroupKey(d.brand, deviceGroupActions(d))]));
 let editingGroupId = null;
 let groupingFromDeviceId = null;
 // Compatibility key that every member of the group being edited/created must share

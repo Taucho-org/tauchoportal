@@ -385,3 +385,18 @@ test('device test templates use the device model, falling back to the brand when
     await assert.rejects(context.fetchDeviceActionTemplates({ brand: 'govee', product_id: 'err' }));
     assert.deepEqual(calls, ['/api/device-templates?product_id=err']);
 });
+test('group compatibility uses product capabilities, not the legacy supported_actions', () => {
+    // The catalog batch gives every product the same supported_actions, so a
+    // plug and a color strip of one brand must still not be grouped.
+    const { context, elements } = loadPage([
+        device('strip', { group_key: '', capabilities: ['power', 'brightness', 'color'] }),
+        device('strip-2', { group_key: '', capabilities: ['color', 'power', 'brightness'] }),
+        device('plug', { group_key: '', capabilities: ['power'] }),
+        device('legacy', { group_key: '' })
+    ]);
+    context.openGroupModal('', 'strip');
+    const html = elements.groupDeviceList.innerHTML;
+    assert.match(html, /value="strip-2"/);
+    assert.doesNotMatch(html, /value="(?:plug|legacy)"/);
+    assert.equal(context.deviceGroupKey('brand-a', context.deviceGroupActions({ supported_actions: ['on', 'off'] })), 'brand-a|off,on');
+});

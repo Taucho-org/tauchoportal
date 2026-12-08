@@ -20,6 +20,9 @@ type Device struct {
 	DeviceIdentifier map[string]string `json:"device_identifier"`
 	DeviceGroupId    string            `json:"device_group_id"`
 	SupportedActions []string          `json:"supported_actions"`
+	// Capabilities are the template categories of the device's product
+	// (catalog + discovery-reported); they decide its actions.
+	Capabilities []string `json:"capabilities"`
 	CreatedAt        string            `json:"created_at"`
 	UpdatedAt        string            `json:"updated_at"`
 }
