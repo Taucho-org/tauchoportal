@@ -423,7 +423,7 @@ async function runDeviceTest() {
     try {
         const response = await withBusyOverlay(
             () => apiRequest('POST', `/devices/test?id=${encodeURIComponent(device.id)}`, {
-                template_id: String(template.id),
+                template_id: Number(template.id),
                 action: template.template_name || '',
                 params
             }),
