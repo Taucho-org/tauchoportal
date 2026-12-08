@@ -582,6 +582,7 @@
   "channelLayout.connectFirst": "Verbinden Sie zuerst Ihr Konto.",
   "channelLayout.goToSettings": "Zu Kontoeinstellungen →",
   "channelLayout.bilibiliMaskedNotice": "Es ist kein Bilibili-Konto verknüpft, daher kommen Zuschauernamen maskiert an (z. B. 明***). Kommentare, Geschenke, Super Chats und Guards funktionieren weiterhin, aber Bedingungen mit Zuschauernamen greifen nicht.",
+  "channelLayout.instagramOwnOnlyNotice": "Instagram lässt ein Konto nur seine eigenen Lives lesen. Du kannst daher nur das Instagram-Konto hinzufügen, das du mit Taucho verbunden hast.",
   "channelLayout.bilibiliLinkAccount": "Bilibili verknüpfen, um echte Namen zu sehen →",
   "channelLayout.notSupported": "Kanalregistrierung wird noch nicht unterstützt.",
   "channelLayout.searchPlaceholder": "Kanäle durchsuchen…",

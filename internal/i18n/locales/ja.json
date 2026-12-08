@@ -582,6 +582,7 @@
   "channelLayout.connectFirst": "アカウントを接続してください。",
   "channelLayout.goToSettings": "アカウント設定 →",
   "channelLayout.bilibiliMaskedNotice": "Bilibiliアカウントが連携されていないため、視聴者名は伏せ字（例: 明***）で届きます。コメント・ギフト・スーパーチャット・大航海は利用できますが、視聴者名を使う条件は一致しません。",
+  "channelLayout.instagramOwnOnlyNotice": "Instagramでは自分のアカウントのライブしか読み取れないため、追加できるのはTauchoに連携したご自身のInstagramアカウントのみです。",
   "channelLayout.bilibiliLinkAccount": "Bilibiliを連携して実名を表示 →",
   "channelLayout.notSupported": "チャンネル登録はまだサポートされていません。",
   "channelLayout.searchPlaceholder": "チャンネル検索中…",

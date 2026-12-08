@@ -80,6 +80,7 @@
                         <!-- State: Connected or public access -->
                         <div class="acc-content" style="{{if and (not $connected) (not $publicAccess)}}display:none{{end}}">
                             {{ if eq $platformId "bilibili" }}<div class="bili-login-notice" hidden>⚠️ {{$.I18n.T "channelLayout.bilibiliMaskedNotice"}} <a href="/account-settings">{{$.I18n.T "channelLayout.bilibiliLinkAccount"}}</a></div>{{ end }}
+                            {{ if eq $platformId "instagram" }}<div class="ig-own-notice">ℹ️ {{$.I18n.T "channelLayout.instagramOwnOnlyNotice"}}</div>{{ end }}
                             {{ if and (not (eq $platformId "facebook")) (not (eq $platformId "x")) }}
                                 <div class="acc-search-wrap"><span class="acc-search-icon">🔍</span><input class="acc-search" type="text" id="acc-search-{{$platformId}}" placeholder="{{$.I18n.T "channelLayout.searchPlaceholder"}}" oninput="onAccSearch('{{$platformId}}', this.value)"></div><div class="acc-results" id="acc-results-{{$platformId}}"></div>
                             {{ else }}

@@ -1991,7 +1991,8 @@ input[type="range"] {
 }
 
 /* Bilibili: no linked login, viewer names arrive masked */
-.bili-login-notice {
+.bili-login-notice,
+.ig-own-notice {
     background: #fff7e6;
     border: 1px solid #ffd591;
     color: #5c3d00;
