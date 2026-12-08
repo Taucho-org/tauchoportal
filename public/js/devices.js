@@ -131,6 +131,10 @@ async function fetchDeviceActionTemplates(device) {
 async function openDeviceTestModal(deviceId) {
     const device = window.MY_DEVICES.find(item => item.id === deviceId);
     if (!device) return;
+    if (device.requires_bridge) {
+        alert(devicesI18n['needsBridgeHint']);
+        return;
+    }
     if (!device.is_configured && device.brand !== 'taucho') {
         alert(devicesI18n['completeSetupBeforeTest']);
         return;
@@ -432,7 +436,11 @@ async function runDeviceTest() {
         alert(response?.message || devicesI18n['testCommandSent'].replace('{0}', device.name));
         closeDeviceTestModal();
     } catch (error) {
-        alert(devicesI18n['testFailed'] + error.message);
+        if (error.status === 409 && String(error.message).includes('needs_taucho_bridge')) {
+            alert(devicesI18n['needsBridgeHint']);
+        } else {
+            alert(devicesI18n['testFailed'] + error.message);
+        }
     } finally {
         if (activeTestDeviceId === device.id) button.disabled = false;
     }

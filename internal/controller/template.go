@@ -404,6 +404,9 @@ type DeviceForTemplate struct {
 	// GroupKey identifies which devices can be grouped together (same brand + same product
 	// capabilities). Empty means the device cannot be grouped (custom or unknown actions).
 	GroupKey string `json:"group_key"`
+	// RequiresBridge: the device only works on the local network and runs
+	// through a Taucho Bridge (none can be paired yet, so it cannot run).
+	RequiresBridge bool `json:"requires_bridge"`
 	// Groupable is true when at least one other device shares this device's GroupKey
 	Groupable bool `json:"groupable"`
 }
@@ -647,6 +650,7 @@ func PrepareDevicesPageData(api *API, brandList []CatalogBrand, connectedBrands 
 			DeviceIdentifier: deviceIdentifier,
 			DeviceGroupID:    dev.DeviceGroupId,
 			GroupKey:         DeviceGroupKey(dev.Brand, DeviceGroupActions(dev.Capabilities, dev.SupportedActions)),
+			RequiresBridge:   dev.RequiresBridge,
 		})
 	}
 

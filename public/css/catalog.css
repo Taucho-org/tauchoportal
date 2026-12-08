@@ -892,3 +892,36 @@ transform: scale(0.98);
         padding: 0.5rem 0.75rem;
     }
 }
+
+/* LAN-only devices (Hue, Nanoleaf, WLED...) run through a Taucho Bridge. */
+.catalog-bridge-tag {
+    display: inline-block;
+    margin: 0 0 6px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Taucho hardware that is not on sale yet. */
+.catalog-sold-out-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e9edf4;
+    color: #4e586b;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.btn-quick-add:disabled,
+.btn-quick-add:disabled:hover {
+    transform: none;
+    background: #e5e7eb;
+    color: #6b7280;
+    cursor: not-allowed;
+}
