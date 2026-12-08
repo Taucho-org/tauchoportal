@@ -159,6 +159,11 @@
                         <label for="condEventType">{{.I18n.T "channelLayout.eventType"}}</label>
                         <select id="condEventType" required onchange="updateCondEventFields()"><option value="">{{.I18n.T "channelLayout.eventTypeSelect"}}</option></select>
                     </div>
+                    <div class="form-group condition-presets" id="condPresetGroup" style="display:none">
+                        <label>{{.I18n.T "channelLayout.presetsHeading"}}</label>
+                        <small class="form-help">{{.I18n.T "channelLayout.presetsHelp"}}</small>
+                        <div id="condPresetList" class="condition-preset-list" role="radiogroup"></div>
+                    </div>
                     <div class="form-group" id="condFilterGroup" style="display:none">
                         <label for="condFilter" id="condFilterLabel">{{.I18n.T "channelLayout.keywordFilter"}} <span class="optional-label">{{.I18n.T "channelLayout.optional"}}</span></label>
                         <input type="text" id="condFilter">

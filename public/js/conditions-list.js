@@ -166,6 +166,7 @@
         document.getElementById('condBrightness').value = 50; 
         document.getElementById('condBrightnessVal').textContent = '50'; 
         document.querySelectorAll('.color-preset').forEach((button, index) => button.classList.toggle('selected', index === 0)); 
+        resetConditionPresets();
         if (platform) populateEventSelect(platform); 
         await toggleDeviceAction(document.getElementById('condHasDevice')); 
         openModal('conditionModal'); 
@@ -183,11 +184,186 @@
     function updateCondEventFields() { 
         document.getElementById('condFilterGroup').style.display = 'none';
         document.getElementById('condFilter').value = '';
+        loadConditionPresets(getPlatformFromDOM(), document.getElementById('condEventType').value);
+    }
+
+    // ====== Simple condition presets ("When a comment contains {text}") ======
+    // Shown after an event type is picked. Picking one fills the condition's
+    // rule and name; picking none keeps the old behaviour (every event).
+    let presetState = { presets: [], selected: null, values: {}, autoName: '' };
+    let presetRequest = 0;
+
+    function resetConditionPresets() {
+        presetRequest++;
+        presetState = { presets: [], selected: null, values: {}, autoName: '' };
+        const group = document.getElementById('condPresetGroup');
+        if (group) group.style.display = 'none';
+        const list = document.getElementById('condPresetList');
+        if (list) list.replaceChildren();
+    }
+
+    async function loadConditionPresets(platform, eventType) {
+        const previousAutoName = presetState.autoName;
+        resetConditionPresets();
+        const nameInput = document.getElementById('condName');
+        if (previousAutoName && nameInput && nameInput.value === previousAutoName) nameInput.value = '';
+        if (!platform || !eventType || !window.ConditionPresets) return;
+        const request = presetRequest;
+        const lang = document.documentElement.lang || 'en';
+        let presets = [];
+        try {
+            const response = await apiRequest('GET', `/condition-presets/${encodeURIComponent(platform)}/${encodeURIComponent(eventType)}?lang=${encodeURIComponent(lang)}`);
+            presets = (response && response.presets) || [];
+        } catch (e) {
+            console.warn('Condition presets unavailable:', e);
+            return; // the popup works as before without presets
+        }
+        if (request !== presetRequest || !presets.length) return;
+        presetState.presets = presets;
+        renderConditionPresets();
+    }
+
+    function renderConditionPresets() {
+        const list = document.getElementById('condPresetList');
+        const group = document.getElementById('condPresetGroup');
+        if (!list || !group) return;
+        list.replaceChildren();
+        presetState.presets.forEach((preset, index) => {
+            const card = document.createElement('div');
+            card.className = 'condition-preset-card';
+            card.setAttribute('role', 'radio');
+            card.setAttribute('aria-checked', 'false');
+            card.tabIndex = 0;
+            card.dataset.index = String(index);
+
+            const sentence = document.createElement('div');
+            sentence.className = 'condition-preset-label';
+            window.ConditionPresets.splitLabel(preset.label).forEach((part) => {
+                if (part.text !== undefined) {
+                    sentence.appendChild(document.createTextNode(part.text));
+                    return;
+                }
+                const input = (preset.inputs || []).find((item) => item.name === part.input);
+                sentence.appendChild(input ? buildPresetInput(index, input) : document.createTextNode(`{${part.input}}`));
+            });
+            card.appendChild(sentence);
+            if (preset.description) {
+                const hint = document.createElement('small');
+                hint.className = 'condition-preset-hint';
+                hint.textContent = preset.description;
+                card.appendChild(hint);
+            }
+            card.addEventListener('click', () => selectConditionPreset(index));
+            card.addEventListener('keydown', (event) => {
+                if ((event.key === 'Enter' || event.key === ' ') && event.target === card) {
+                    event.preventDefault();
+                    selectConditionPreset(index);
+                }
+            });
+            list.appendChild(card);
+        });
+        group.style.display = '';
+    }
+
+    function buildPresetInput(index, input) {
+        let field;
+        if (input.type === 'currency' && Array.isArray(input.options) && input.options.length) {
+            field = document.createElement('select');
+            const options = input.options.includes(input.default) || !input.default ? input.options : [input.default, ...input.options];
+            options.forEach((code) => {
+                const option = document.createElement('option');
+                option.value = code;
+                option.textContent = code;
+                field.appendChild(option);
+            });
+            field.value = input.default || options[0];
+        } else {
+            field = document.createElement('input');
+            field.type = input.type === 'number' ? 'number' : 'text';
+            if (input.type === 'number') {
+                field.inputMode = 'decimal';
+                field.step = 'any';
+                if (typeof input.min === 'number') field.min = String(input.min);
+            }
+            field.value = input.default || '';
+        }
+        field.className = `condition-preset-input condition-preset-input-${input.type || 'text'}`;
+        field.dataset.presetIndex = String(index);
+        field.dataset.inputName = input.name;
+        field.setAttribute('aria-label', input.name);
+        // Typing in a blank picks its card, and keeps the auto-filled name in step.
+        field.addEventListener('focus', () => selectConditionPreset(index, true));
+        field.addEventListener('input', () => {
+            if (presetState.selected === index) updatePresetValuesAndName();
+        });
+        field.addEventListener('click', (event) => event.stopPropagation());
+        return field;
+    }
+
+    function readPresetValues(index) {
+        const values = {};
+        document.querySelectorAll(`#condPresetList [data-preset-index="${index}"]`).forEach((field) => {
+            values[field.dataset.inputName] = String(field.value).trim();
+        });
+        return values;
+    }
+
+    function updatePresetValuesAndName() {
+        const preset = presetState.presets[presetState.selected];
+        if (!preset) return;
+        presetState.values = readPresetValues(presetState.selected);
+        const nameInput = document.getElementById('condName');
+        const name = window.ConditionPresets.presetName(preset.label, presetState.values);
+        if (nameInput && (!nameInput.value.trim() || nameInput.value === presetState.autoName)) {
+            nameInput.value = name;
+            presetState.autoName = name;
+        }
+    }
+
+    function selectConditionPreset(index, keepIfSelected) {
+        if (presetState.selected === index && keepIfSelected) return;
+        // Clicking the selected card again unselects it.
+        presetState.selected = presetState.selected === index && !keepIfSelected ? null : index;
+        document.querySelectorAll('#condPresetList .condition-preset-card').forEach((card) => {
+            const on = Number(card.dataset.index) === presetState.selected;
+            card.classList.toggle('selected', on);
+            card.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+        if (presetState.selected === null) {
+            const nameInput = document.getElementById('condName');
+            if (nameInput && presetState.autoName && nameInput.value === presetState.autoName) nameInput.value = '';
+            presetState.autoName = '';
+            presetState.values = {};
+            return;
+        }
+        updatePresetValuesAndName();
+    }
+
+    // The rule to save for the picked preset, or null to keep "every event".
+    // Throws when a blank is empty or invalid.
+    function selectedPresetLogic() {
+        const preset = presetState.presets[presetState.selected];
+        if (!preset || !window.ConditionPresets.hasLogic(preset.condition_json)) return null;
+        const values = readPresetValues(presetState.selected);
+        const invalid = window.ConditionPresets.invalidInput(preset.inputs, values);
+        if (invalid) {
+            const field = document.querySelector(`#condPresetList [data-preset-index="${presetState.selected}"][data-input-name="${invalid}"]`);
+            if (field) field.focus();
+            throw new Error(window._i18nMsg?.['channelLayout.presetsInvalid'] || 'Please fill in the blanks of the selected pick.');
+        }
+        return window.ConditionPresets.fillPresetLogic(preset.condition_json, values);
     }
 
     async function saveCondition(event) { 
         event.preventDefault(); 
         const button = document.getElementById('condSaveBtn'); 
+        let presetLogic = null;
+        try {
+            presetLogic = selectedPresetLogic();
+        } catch (error) {
+            alert(error.message);
+            return;
+        }
         button.disabled = true; 
         try { 
             const triggerDevice = document.getElementById('condHasDevice').checked;
@@ -221,6 +397,7 @@
                 filter: '',
                 is_enabled: document.getElementById('condEnabled').checked, 
             }; 
+            if (presetLogic) body.condition_logic = presetLogic;
 
             if (triggerDevice) {
                 body.device_id = deviceId;
@@ -676,4 +853,13 @@
     });
 
     Promise.all([route(), window.ChannelsSidebar.init({ onChannelsChanged: route })]);
+
+    // /channels/{id}/conditions?add=1 (the channel page's "Add condition"
+    // button) opens the Add Condition popup right away.
+    if (new URLSearchParams(window.location.search).get('add') === '1') {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('add');
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+        openAddConditionModal();
+    }
 })();
