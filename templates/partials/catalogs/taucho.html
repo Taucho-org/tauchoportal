@@ -106,11 +106,18 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common"}});
       const actions = (product.supported_actions || []).map(action =>
         `<span class="action-tag-pill">${escapeHtml(actionLabels[action] || action)}</span>`
       ).join('');
-      return `<article class="catalog-card-v2" data-product-id="${escapeHtml(product.id)}">
-        ${imageHtml(product)}
+      // Taucho's own hardware (the Taucho Bridge) is listed before it ships:
+      // anything not "available" shows Sold out and cannot be added.
+      const soldOut = product.availability && product.availability !== 'available';
+      const soldOutBadge = soldOut ? `<span class="catalog-sold-out-badge">${escapeHtml(translate('catalog.soldOut'))}</span>` : '';
+      const button = soldOut
+        ? `<button type="button" class="btn-quick-add" disabled>${escapeHtml(translate('catalog.soldOut'))}</button>`
+        : `<button type="button" class="btn-quick-add" data-catalog-add data-product-id="${escapeHtml(product.id)}" data-product-name="${name}">${escapeHtml(translate('catalog.addDevice'))}</button>`;
+      return `<article class="catalog-card-v2${soldOut ? ' is-sold-out' : ''}" data-product-id="${escapeHtml(product.id)}">
+        ${imageHtml(product).replace(/<\/div>$/, `${soldOutBadge}</div>`)}
         <div class="product-details">
           <div><h3>${displayName}</h3>${model}${category}${description}${priceLine}${actions ? `<div class="product-actions">${actions}</div>` : ''}</div>
-          <button type="button" class="btn-quick-add" data-catalog-add data-product-id="${escapeHtml(product.id)}" data-product-name="${name}">${escapeHtml(translate('catalog.addDevice'))}</button>
+          ${button}
         </div>
       </article>`;
     }).join('');

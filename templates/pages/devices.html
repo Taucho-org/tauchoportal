@@ -242,7 +242,9 @@
     </div>
     <div class="device-body">
         <div class="device-badges">
-            {{if eq $device.Status "online"}}
+            {{if $device.RequiresBridge}}
+            <span class="status-badge warn" title="{{.I18n.T "devices.needsBridgeHint"}}">{{.I18n.T "devices.needsBridge"}}</span>
+            {{else if eq $device.Status "online"}}
             <span class="status-badge online">{{.I18n.T "devices.statOnline"}}</span>
             {{else}}
             <span class="status-badge offline">{{.I18n.T "devices.statOffline"}}</span>
@@ -264,7 +266,11 @@
             {{end}}
         </div>
         <div class="device-ctrl">
+            {{if $device.RequiresBridge}}
+            <button class="action-btn test" disabled title="{{.I18n.T "devices.needsBridgeHint"}}">{{.I18n.T "devices.testButton"}}</button>
+            {{else}}
             <button class="action-btn test" onclick="openDeviceTestModal('{{$device.ID}}')">{{.I18n.T "devices.testButton"}}</button>
+            {{end}}
             <button class="action-btn edit" onclick="openEditModal('{{$device.ID}}')">{{.I18n.T "devices.editButton"}}</button>
             {{if .CanGroup}}
             <button class="action-btn group" onclick="openGroupModal('', '{{$device.ID}}')" title="{{.I18n.T "devices.groupButtonTitle"}}">{{.I18n.T "devices.groupButton"}}</button>

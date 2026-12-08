@@ -23,6 +23,9 @@ type Device struct {
 	// Capabilities are the template categories of the device's product
 	// (catalog + discovery-reported); they decide its actions.
 	Capabilities []string `json:"capabilities"`
+	// RequiresBridge: the device only works on the local network and runs
+	// through a Taucho Bridge.
+	RequiresBridge bool `json:"requires_bridge"`
 	CreatedAt        string            `json:"created_at"`
 	UpdatedAt        string            `json:"updated_at"`
 }
