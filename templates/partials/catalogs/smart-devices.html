@@ -1,6 +1,6 @@
 {{/* Generic Smart Devices Catalog - Multi-brand showcase */}}
 {{define "catalog-devices"}}
-<div class="catalog-devices brand-catalog">
+<div class="catalog-devices brand-catalog" data-brand="generic">
     <div class="catalog-products">
         <!-- Generic Smart Plug -->
         <div class="catalog-card" data-product-id="generic-smartplug" data-category="plugs">
@@ -27,7 +27,7 @@
             </div>
             <div class="catalog-actions-bar">
                 <a href="https://www.amazon.com/s?k=WiFi+Smart+Plug" target="_blank" rel="noopener noreferrer" class="btn btn-buy">🛍 Buy</a>
-                <button type="button" class="btn btn-add-device" onclick="addProductToDevices(event, 'generic', 'generic-smartplug', 'WiFi Smart Plug')">+ Add to Devices</button>
+                <button type="button" class="btn btn-add-device" onclick="addProductToDevices(event, 'generic', 'generic-smartplug', 'WiFi Smart Plug')">{{.I18n.T "catalog.addDevice"}}</button>
             </div>
         </div>
 
@@ -57,7 +57,7 @@
             </div>
             <div class="catalog-actions-bar">
                 <a href="https://www.amazon.com/s?k=Smart+Light+Switch" target="_blank" rel="noopener noreferrer" class="btn btn-buy">🛍 Buy</a>
-                <button type="button" class="btn btn-add-device" onclick="addProductToDevices(event, 'generic', 'generic-smartswitch', 'WiFi Smart Switch')">+ Add to Devices</button>
+                <button type="button" class="btn btn-add-device" onclick="addProductToDevices(event, 'generic', 'generic-smartswitch', 'WiFi Smart Switch')">{{.I18n.T "catalog.addDevice"}}</button>
             </div>
         </div>
 
@@ -85,7 +85,7 @@
             </div>
             <div class="catalog-actions-bar">
                 <a href="https://www.amazon.com/s?k=WiFi+Motion+Sensor" target="_blank" rel="noopener noreferrer" class="btn btn-buy">🛍 Buy</a>
-                <button type="button" class="btn btn-add-device" onclick="addProductToDevices(event, 'generic', 'generic-motion-sensor', 'WiFi Motion Sensor')">+ Add to Devices</button>
+                <button type="button" class="btn btn-add-device" onclick="addProductToDevices(event, 'generic', 'generic-motion-sensor', 'WiFi Motion Sensor')">{{.I18n.T "catalog.addDevice"}}</button>
             </div>
         </div>
 
@@ -115,7 +115,7 @@
             </div>
             <div class="catalog-actions-bar">
                 <a href="https://www.amazon.com/s?k=Smart+Speaker" target="_blank" rel="noopener noreferrer" class="btn btn-buy">🛍 Buy</a>
-                <button type="button" class="btn btn-add-device" onclick="addProductToDevices(event, 'generic', 'generic-speaker', 'WiFi Smart Speaker')">+ Add to Devices</button>
+                <button type="button" class="btn btn-add-device" onclick="addProductToDevices(event, 'generic', 'generic-speaker', 'WiFi Smart Speaker')">{{.I18n.T "catalog.addDevice"}}</button>
             </div>
         </div>
 
@@ -143,7 +143,7 @@
             </div>
             <div class="catalog-actions-bar">
                 <a href="https://www.amazon.com/s?k=Smart+Thermostat" target="_blank" rel="noopener noreferrer" class="btn btn-buy">🛍 Buy</a>
-                <button type="button" class="btn btn-add-device" onclick="addProductToDevices(event, 'generic', 'generic-thermostat', 'Smart Thermostat')">+ Add to Devices</button>
+                <button type="button" class="btn btn-add-device" onclick="addProductToDevices(event, 'generic', 'generic-thermostat', 'Smart Thermostat')">{{.I18n.T "catalog.addDevice"}}</button>
             </div>
         </div>
     </div>

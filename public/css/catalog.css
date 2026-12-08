@@ -505,6 +505,12 @@
     transition: all 0.2s;
 }
 
+.brand-catalog .btn-add-device[hidden],
+.brand-catalog .btn-quick-add[hidden],
+.catalog-grid .btn-add-device[hidden] {
+    display: none !important;
+}
+
 .btn-quick-add:hover {
     background: #1565c0;
     transform: translateY(-1px);

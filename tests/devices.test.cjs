@@ -7,7 +7,7 @@ const { test } = require('node:test');
 const source = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'devices.js'), 'utf8');
 const template = fs.readFileSync(path.join(__dirname, '..', 'templates', 'pages', 'devices.html'), 'utf8');
 
-function loadPage(devices, groups = []) {
+function loadPage(devices, groups = [], brands = [{ id: 'brand-a', name: 'Brand A' }]) {
     const elements = {};
     const radios = Array.from(template.matchAll(/<input type="radio" name="(groupDeviceTargeting|groupConcurrencyMode)" value="([^"]+)"([^>]*)>/g),
         ([, name, value, attributes]) => ({ name, value, defaultChecked: attributes.includes('checked'), checked: attributes.includes('checked') }));
@@ -22,7 +22,7 @@ function loadPage(devices, groups = []) {
         console,
         alert(message) { throw new Error(message); },
         location: { reload() {} },
-        allBrands: [{ id: 'brand-a', name: 'Brand A' }],
+        allBrands: brands,
         myBrands: [],
         devicesI18n: new Proxy({}, { get: (_, key) => `${key}: {0}` }),
         document: {
@@ -102,6 +102,87 @@ test('remove and ungroup confirmations replace repeated placeholders in every lo
         assert.equal(messages[1], locale['devices.ungroupConfirm'].split('{0}').join(groupName), file);
         for (const message of messages) assert.doesNotMatch(message, /\{\d+\}/, file);
     }
+});
+
+test('catalog registration is blocked when the brand has no device identifier fields', async () => {
+    const { context, elements } = loadPage([], [], [{
+        id: 'brand-a', name: 'Brand A', device_identification_required: []
+    }]);
+    vm.runInContext("selectedBrand = 'brand-a';", context);
+
+    const alerts = [];
+    const apiCalls = [];
+    context.alert = message => alerts.push(message);
+    context.apiRequest = async (...args) => apiCalls.push(args);
+
+    await context.saveDevice({ preventDefault() {} });
+
+    assert.equal(apiCalls.length, 0);
+    assert.equal(elements.devSaveBtn.disabled, true);
+    assert.match(alerts[0], /identifierRequirementsMissing/);
+});
+
+test('catalog registration is blocked when a required identifier input is missing', async () => {
+    const { context, elements } = loadPage([], [], [{
+        id: 'brand-a',
+        name: 'Brand A',
+        device_identification_required: [{
+            type: 'mac_address', label: 'MAC Address', required: true
+        }]
+    }]);
+    vm.runInContext("selectedBrand = 'brand-a';", context);
+
+    const alerts = [];
+    const apiCalls = [];
+    context.alert = message => alerts.push(message);
+    context.apiRequest = async (...args) => apiCalls.push(args);
+
+    await context.saveDevice({ preventDefault() {} });
+
+    assert.equal(apiCalls.length, 0);
+    assert.equal(elements.devSaveBtn.disabled, true);
+    assert.match(alerts[0], /MAC Address/);
+});
+
+test('catalog registration buttons are hidden when the brand provides no identifier configuration', () => {
+    const { context } = loadPage([], [], [{
+        id: 'brand-a', name: 'Brand A', device_identification_required: []
+    }]);
+    const button = {
+        hidden: false,
+        closest: () => ({ dataset: { brand: 'brand-a' } })
+    };
+    context.document.querySelectorAll = () => [button];
+
+    context.updateCatalogRegistrationButtons();
+
+    assert.equal(button.hidden, true);
+});
+
+test('the Add Device button enables only after required identifiers are entered', () => {
+    const { context, elements } = loadPage([], [], [{
+        id: 'brand-a',
+        name: 'Brand A',
+        device_identification_required: [{
+            type: 'mac_address', label: 'MAC Address', required: true
+        }]
+    }]);
+    const input = {
+        dataset: { brand: 'brand-a', type: 'mac_address' },
+        value: ''
+    };
+    const originalQuerySelectorAll = context.document.querySelectorAll;
+    context.document.querySelectorAll = selector => selector === '.brand-required-fields input[data-type]'
+        ? [input]
+        : originalQuerySelectorAll(selector);
+    vm.runInContext("selectedBrand = 'brand-a';", context);
+
+    context.updateDeviceSaveButtonState();
+    assert.equal(elements.devSaveBtn.disabled, true);
+
+    input.value = 'aa:bb:cc:dd:ee:ff';
+    context.updateDeviceSaveButtonState();
+    assert.equal(elements.devSaveBtn.disabled, false);
 });
 
 test('new group lists all same-brand, same-capability devices after page initialization', () => {
