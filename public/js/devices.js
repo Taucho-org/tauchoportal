@@ -436,8 +436,13 @@ async function runDeviceTest() {
         alert(response?.message || devicesI18n['testCommandSent'].replace('{0}', device.name));
         closeDeviceTestModal();
     } catch (error) {
-        if (error.status === 409 && String(error.message).includes('needs_taucho_bridge')) {
+        const errorText = String(error.message);
+        if (error.status === 409 && errorText.includes('needs_taucho_bridge')) {
             alert(devicesI18n['needsBridgeHint']);
+        } else if (error.status === 503 && errorText.includes('bridge_offline')) {
+            alert(devicesI18n['bridgeOffline']);
+        } else if (error.status === 503 && errorText.includes('bridge_timeout')) {
+            alert(devicesI18n['bridgeTimeout']);
         } else {
             alert(devicesI18n['testFailed'] + error.message);
         }

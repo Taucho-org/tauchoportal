@@ -985,6 +985,8 @@
   "devices.statOffline": "離線",
   "devices.needsBridge": "需要 Taucho 橋接器",
   "devices.needsBridgeHint": "僅能在家用網路中使用，將透過即將推出的 Taucho 橋接器運作。",
+  "devices.bridgeOffline": "您的 Taucho 橋接器離線。請確認已接上電源並連到家用網路。",
+  "devices.bridgeTimeout": "Taucho 橋接器未及時回應。請確認裝置已開啟，且與橋接器位於同一網路。",
   "devices.statSetupIncomplete": "未完成",
   "devices.allFilter": "全部",
   "devices.noDevices": "裝置尚未註冊。單擊頂部的“新增裝置”以新增您的裝置。",

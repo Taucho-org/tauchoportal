@@ -1004,6 +1004,8 @@
   "devices.statOffline": "Offline",
   "devices.needsBridge": "Needs Taucho Bridge",
   "devices.needsBridgeHint": "Works on your home network only. It will run through the Taucho Bridge, coming soon.",
+  "devices.bridgeOffline": "Your Taucho Bridge is offline. Check that it is plugged in and connected to your home network.",
+  "devices.bridgeTimeout": "Your Taucho Bridge didn't answer in time. Check that the device is on and on the same network as the bridge.",
   "devices.statSetupIncomplete": "Incomplete",
   "devices.allFilter": "All",
   "devices.noDevices": "No devices yet. Click \"+ Add Device\" above to get started.",

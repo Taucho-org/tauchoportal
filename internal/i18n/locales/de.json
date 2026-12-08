@@ -985,6 +985,8 @@
   "devices.statOffline": "Offline",
   "devices.needsBridge": "Benötigt Taucho Bridge",
   "devices.needsBridgeHint": "Funktioniert nur im Heimnetz. Läuft über die Taucho Bridge, die bald erscheint.",
+  "devices.bridgeOffline": "Deine Taucho Bridge ist offline. Prüf, ob sie eingesteckt und mit deinem Heimnetz verbunden ist.",
+  "devices.bridgeTimeout": "Deine Taucho Bridge hat nicht rechtzeitig geantwortet. Prüf, ob das Gerät eingeschaltet und im selben Netz wie die Bridge ist.",
   "devices.statSetupIncomplete": "Unvollständig",
   "devices.allFilter": "Alle",
   "devices.noDevices": "Noch keine Geräte. Klicken Sie oben auf \"+ Gerät hinzufügen\", um zu beginnen.",

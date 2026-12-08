@@ -985,6 +985,8 @@
   "devices.statOffline": "Hors ligne",
   "devices.needsBridge": "Nécessite le Taucho Bridge",
   "devices.needsBridgeHint": "Fonctionne uniquement sur votre réseau domestique. Il passera par le Taucho Bridge, bientôt disponible.",
+  "devices.bridgeOffline": "Votre Taucho Bridge est hors ligne. Vérifiez qu'il est branché et connecté à votre réseau domestique.",
+  "devices.bridgeTimeout": "Votre Taucho Bridge n'a pas répondu à temps. Vérifiez que l'appareil est allumé et sur le même réseau que le bridge.",
   "devices.statSetupIncomplete": "Incomplète",
   "devices.allFilter": "Tous",
   "devices.noDevices": "Aucun appareil pour le moment. Cliquez sur \"+ Ajouter un appareil\" ci-dessus pour commencer.",
