@@ -22,9 +22,9 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
   <div class="catalog-bridge-banner hue-bridge-banner" role="note"><span class="catalog-bridge-banner-icon" aria-hidden="true">📡</span><div class="catalog-bridge-banner-body"><strong>{{.I18n.T "catalog.bridgeBannerTitle"}}</strong><p>{{replace (.I18n.T "catalog.bridgeBannerText") "{brand}" "Philips Hue"}}</p></div><button type="button" class="catalog-bridge-banner-link" onclick="showTauchoBridgeCard()">{{.I18n.T "catalog.bridgeBannerLink"}}</button></div>
   <div class="catalog-tabs">
     <button class="tab-btn active" data-tab="all" onclick="switchHueTab(event, '')">{{.I18n.T "catalog.allProducts"}}</button>
-    <button class="tab-btn" data-tab="color" onclick="switchHueTab(event, 'color')">{{.I18n.T "catalog.color"}}</button>
-    <button class="tab-btn" data-tab="white" onclick="switchHueTab(event, 'white')">{{.I18n.T "catalog.white"}}</button>
-    <button class="tab-btn" data-tab="ambiance" onclick="switchHueTab(event, 'ambiance')">{{.I18n.T "catalog.ambiance"}}</button>
+    <button class="tab-btn" data-tab="bulbs" onclick="switchHueTab(event, 'Bulbs')">{{.I18n.T "catalog.bulbs"}}</button>
+    <button class="tab-btn" data-tab="strips" onclick="switchHueTab(event, 'Strip Lights')">{{.I18n.T "catalog.strips"}}</button>
+    <button class="tab-btn" data-tab="plugs" onclick="switchHueTab(event, 'Smart Plugs')">{{.I18n.T "catalog.plugs"}}</button>
   </div>
 
   <div class="catalog-products-wrapper">

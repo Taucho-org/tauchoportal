@@ -13,8 +13,8 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
   <div class="catalog-bridge-banner wled-bridge-banner" role="note"><span class="catalog-bridge-banner-icon" aria-hidden="true">📡</span><div class="catalog-bridge-banner-body"><strong>{{.I18n.T "catalog.bridgeBannerTitle"}}</strong><p>{{replace (.I18n.T "catalog.bridgeBannerText") "{brand}" "WLED"}}</p></div><button type="button" class="catalog-bridge-banner-link" onclick="showTauchoBridgeCard()">{{.I18n.T "catalog.bridgeBannerLink"}}</button></div>
   <div class="catalog-tabs">
     <button class="tab-btn active" onclick="switchWledTab(event, '')">{{.I18n.T "catalog.allProducts"}}</button>
-    <button class="tab-btn" onclick="switchWledTab(event, 'strips')">{{.I18n.T "catalog.strips"}}</button>
-    <button class="tab-btn" onclick="switchWledTab(event, 'controllers')">🎛️ Controllers</button>
+    <button class="tab-btn" onclick="switchWledTab(event, 'Strip Lights')">{{.I18n.T "catalog.strips"}}</button>
+    <button class="tab-btn" onclick="switchWledTab(event, 'Other Lighting')">🎛️ Controllers</button>
   </div>
   <div class="catalog-products-wrapper">
     <div id="wledLoading" class="loading-state" style="display: none;"><div>⏳</div><div>{{.I18n.T "catalog.loading"}}</div></div>
