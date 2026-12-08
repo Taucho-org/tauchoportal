@@ -64,7 +64,7 @@ async function loadHueProducts() {
   showHueLoading(true);
   hideHueError();
   try {
-    const params = new URLSearchParams({ brand_id: 'hue', active_only: 'true', with_templates_only: 'true', limit: hueCatalogState.limit, offset: hueCatalogState.currentPage * hueCatalogState.limit, category: hueCatalogState.category, search: hueCatalogState.search, sort_by: 'name' });
+    const params = new URLSearchParams({ brand_id: 'hue', language: hueCatalogLanguage(), currency: hueCatalogCurrency(), active_only: 'true', with_templates_only: 'true', limit: hueCatalogState.limit, offset: hueCatalogState.currentPage * hueCatalogState.limit, category: hueCatalogState.category, search: hueCatalogState.search, sort_by: 'name' });
     const response = await fetch(`/api/catalog/products?${params}`);
     if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     const data = await response.json();
@@ -90,7 +90,7 @@ function renderHueProducts(products) {
     return;
   }
   document.getElementById('hueEmpty').style.display = 'none';
-  grid.innerHTML = products.map(product => `<div class="catalog-card-v2" data-product-id="${product.id}" data-category="${product.category}"><div class="product-image"><img src="${product.thumbnail_url || '/image/catalog/product-placeholder.png'}" alt="${product.name}" loading="lazy" onerror="this.src='/image/catalog/product-placeholder.png'"></div><div class="product-details"><div><h4>${product.name}</h4><p>${tHue('catalog.productCategory', { category: product.category })}</p><div class="product-actions">${(product.supported_actions || []).map(action => { const actionLabel = { 'set_color': tHue('catalog.actionColor'), 'set_brightness': tHue('catalog.actionBrightness'), 'turn_on': tHue('catalog.actionPower'), 'turn_off': tHue('catalog.actionPower') }[action] || action; return `<span class="action-tag-pill">${actionLabel}</span>`; }).join('')}</div></div><div style="display: flex; gap: 6px;"><button type="button" class="btn-quick-add" onclick="addHueProduct('${product.id}', '${product.name.replace(/'/g, "\\'")}', 'hue')">${tHue('catalog.addDevice')}</button>${product.purchase_url ? `<a href="${product.purchase_url}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="flex: 1; text-align: center; text-decoration: none;">${tHue('catalog.buyNow')}</a>` : ''}</div></div></div>`).join('');
+  grid.innerHTML = products.map(product => `<div class="catalog-card-v2" data-product-id="${product.id}" data-category="${product.category}">${hueImageHtml(product)}<div class="product-details"><div>${hueNameHtml(product)}<p>${tHue('catalog.productCategory', { category: product.category })}</p>${hueStoreHtml(product)}<div class="product-actions">${(product.supported_actions || []).map(action => { const actionLabel = { 'set_color': tHue('catalog.actionColor'), 'set_brightness': tHue('catalog.actionBrightness'), 'turn_on': tHue('catalog.actionPower'), 'turn_off': tHue('catalog.actionPower') }[action] || action; return `<span class="action-tag-pill">${actionLabel}</span>`; }).join('')}</div></div><div style="display: flex; gap: 6px;"><button type="button" class="btn-quick-add" onclick="addHueProduct('${product.id}', '${product.name.replace(/'/g, "\\'")}', 'hue')">${tHue('catalog.addDevice')}</button>${product.purchase_url ? `<a href="${product.purchase_url}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="flex: 1; text-align: center; text-decoration: none;">${tHue('catalog.buyNow')}</a>` : ''}</div></div></div>`).join('');
 }
 
 function updateHuePagination(pagination) {
@@ -183,6 +183,51 @@ function addHueProduct(productId, productName, brand) {
   } else {
     console.warn('No device selection handler found');
   }
+}
+// Store data (localized name/description, images, offers) for Hue cards.
+function hueCatalogLanguage() { return (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(); }
+function hueCatalogCurrency() { return ({ ja: 'JPY', de: 'EUR', fr: 'EUR', es: 'EUR', ko: 'KRW', zh: 'TWD' })[hueCatalogLanguage()] || 'USD'; }
+function hueEsc(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]); }
+function hueMoney(amount, currency) { try { return new Intl.NumberFormat(hueCatalogLanguage(), { style: 'currency', currency }).format(amount); } catch (e) { return `${amount} ${currency}`; } }
+function hueImageHtml(product) {
+  const urls = (product.images || []).map(image => image.image_url).filter(Boolean);
+  if (!urls.length && product.thumbnail_url) urls.push(product.thumbnail_url);
+  const nav = urls.length > 1
+    ? `<button type="button" class="product-image-nav prev" onclick="hueShowImage(this, -1)" aria-label="${hueEsc(tHue('catalog.previousImage'))}">‹</button><button type="button" class="product-image-nav next" onclick="hueShowImage(this, 1)" aria-label="${hueEsc(tHue('catalog.nextImage'))}">›</button><span class="product-image-count">1/${urls.length}</span>`
+    : '';
+  return `<div class="product-image" data-images="${hueEsc(JSON.stringify(urls))}" data-index="0"><img src="${hueEsc(urls[0] || '/image/catalog/product-placeholder.png')}" alt="${hueEsc(product.display_name || product.name)}" loading="lazy" onerror="this.onerror=null;this.src='/image/catalog/product-placeholder.png'">${nav}</div>`;
+}
+function hueShowImage(button, step) {
+  const box = button.closest('.product-image');
+  const urls = JSON.parse(box.dataset.images || '[]');
+  if (urls.length < 2) return;
+  const index = ((Number(box.dataset.index) || 0) + step + urls.length) % urls.length;
+  box.dataset.index = index;
+  const img = box.querySelector('img');
+  img.onerror = function () { this.onerror = null; this.src = '/image/catalog/product-placeholder.png'; };
+  img.src = urls[index];
+  box.querySelector('.product-image-count').textContent = `${index + 1}/${urls.length}`;
+}
+function hueNameHtml(product) {
+  const display = product.display_name || product.name;
+  const model = display !== product.name ? `<p class="product-model">${hueEsc(product.name)}</p>` : '';
+  return `<h4 title="${hueEsc(display)}">${hueEsc(display)}</h4>${model}`;
+}
+function hueStoreHtml(product) {
+  let html = product.description ? `<p class="product-description" title="${hueEsc(product.description)}">${hueEsc(product.description)}</p>` : '';
+  if (product.price == null || !product.currency) return html;
+  const compareAt = product.compare_at_price > product.price ? product.compare_at_price : null;
+  const discount = compareAt ? Math.round((1 - product.price / compareAt) * 100) : 0;
+  html += `<div class="product-price"><strong>${hueEsc(hueMoney(product.price, product.currency))}</strong>${compareAt ? `<s>${hueEsc(hueMoney(compareAt, product.currency))}</s>` : ''}${discount > 0 ? `<span class="product-discount">-${discount}%</span>` : ''}</div>`;
+  const offers = (product.offers || []).filter(offer => offer.currency === product.currency && offer.price != null);
+  if (offers.length > 1) {
+    html += `<details class="product-offers"><summary>${hueEsc(tHue('catalog.offerCount', { count: offers.length }))}</summary><ul>${offers.map(offer => {
+      const label = hueEsc(offer.offer_name || product.display_name || product.name);
+      const link = /^https?:\/\//i.test(offer.source_url || '') ? `<a href="${hueEsc(offer.source_url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : label;
+      return `<li>${link}<span>${hueEsc(hueMoney(offer.price, offer.currency))}</span></li>`;
+    }).join('')}</ul></details>`;
+  }
+  return html;
 }
 </script>
 {{end}}
