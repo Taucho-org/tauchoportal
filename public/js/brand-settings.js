@@ -439,7 +439,75 @@
       renderDeviceTestSection(step, credentialsSection);
     }
 
-    credentialsSection.style['display'] = (step.requires_credentials || step.allow_device_test || step.allow_credential_test) ? 'block' : 'none';
+    // LAN brands: a 'bridge' step links to My Taucho Bridges and shows how many
+    // bridges the user has registered.
+    const isBridgeStep = step.step_type === 'bridge';
+    if (isBridgeStep && credentialsSection) {
+      renderBridgeStep(credentialsSection);
+    }
+
+    credentialsSection.style['display'] = (step.requires_credentials || step.allow_device_test || step.allow_credential_test || isBridgeStep) ? 'block' : 'none';
+  }
+
+  const BRIDGES_PAGE = '/devices/bridges';
+
+  function bridgeMsg(key, fallback) {
+    return window._i18nMsg?.[`brandSettings.bridge.${key}`] || fallback;
+  }
+
+  function renderBridgeStep(container) {
+    const panel = document.createElement('div');
+    panel.className = 'wizard-bridge-panel';
+
+    const heading = document.createElement('h3');
+    heading.className = 'wizard-bridge-heading';
+    heading.textContent = bridgeMsg('heading', 'Your Taucho Bridges');
+    panel.appendChild(heading);
+
+    const status = document.createElement('p');
+    status.className = 'wizard-bridge-status';
+    status.textContent = bridgeMsg('checking', 'Checking your bridges…');
+    panel.appendChild(status);
+
+    const actions = document.createElement('div');
+    actions.className = 'wizard-bridge-actions';
+    const openLink = document.createElement('a');
+    openLink.className = 'btn-secondary';
+    openLink.href = BRIDGES_PAGE;
+    openLink.textContent = bridgeMsg('open', 'Open My Taucho Bridges');
+    const addLink = document.createElement('a');
+    addLink.className = 'btn-primary';
+    addLink.href = `${BRIDGES_PAGE}#add`;
+    addLink.textContent = bridgeMsg('add', 'Add a bridge');
+    actions.appendChild(openLink);
+    actions.appendChild(addLink);
+    panel.appendChild(actions);
+
+    container.appendChild(panel);
+    loadBridgeStatus(status, panel);
+  }
+
+  // The bridge registry API may not be deployed yet: any failure counts as
+  // "no bridges", which only changes the status line.
+  async function loadBridgeStatus(statusEl, panel) {
+    let bridges = [];
+    try {
+      const result = await sendApiRequest('GET', '/bridges');
+      bridges = Array.isArray(result?.bridges) ? result.bridges : [];
+    } catch (error) {
+      bridges = [];
+    }
+    if (!panel.isConnected) return;
+
+    if (bridges.length === 0) {
+      statusEl.textContent = bridgeMsg('none', 'You have not registered a Taucho Bridge yet.');
+      panel.classList.add('is-empty');
+      return;
+    }
+    const online = bridges.filter(b => String(b?.status || '').toLowerCase() === 'online').length;
+    statusEl.textContent = bridgeMsg('some', 'You have {0} Taucho Bridge(s) registered.').replace('{0}', bridges.length)
+      + ' ' + bridgeMsg('online', '{0} online.').replace('{0}', online);
+    panel.classList.toggle('is-online', online > 0);
   }
 
   // Builds the list of credential fields to render/submit for a brand.

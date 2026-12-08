@@ -370,3 +370,45 @@
         width: 100%;
     }
 }
+/* Taucho Bridge step in the setup wizard (LAN brands) */
+.wizard-bridge-panel {
+    padding: 0.1rem 0 0.1rem 0.9rem;
+    border-left: 4px solid #1a8fe3;
+}
+
+.wizard-bridge-panel.is-empty {
+    border-left-color: #f0883e;
+}
+
+.wizard-bridge-panel.is-online {
+    border-left-color: #3fb950;
+}
+
+.wizard-bridge-heading {
+    margin: 0 0 0.4rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.wizard-bridge-status {
+    margin: 0 0 0.9rem;
+    font-size: 0.875rem;
+    color: #4b5563;
+}
+
+.wizard-bridge-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.wizard-bridge-actions a {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 0.55rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    text-decoration: none;
+}
