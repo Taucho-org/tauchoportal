@@ -932,6 +932,8 @@ transform: scale(0.98);
     color: #666;
     font-size: 12px;
     line-height: 1.4;
+}
+
 /* Banner in each LAN brand catalog: these devices run through a Taucho Bridge. */
 .catalog-bridge-banner {
     display: flex;
