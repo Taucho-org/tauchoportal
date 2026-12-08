@@ -161,11 +161,11 @@
                         <div class="catalog-injection-row">
                             <div class="catalog-injection-header">
                                 <h3>💡 {{$.I18n.T "devices.discoverMore"}} {{if $catalogBrand}}{{$catalogBrand.Name}}{{else}}{{$.I18n.T "devices.smartDevices"}}{{end}}</h3>
-                                <a href="#" onclick="filterByBrand('{{$catalogBrand.ID}}', document.querySelector('[data-filter=\'{{$catalogBrand.ID}}\']')); return false;">{{$.I18n.T "devices.viewAll"}}</a>
+                                <a href="#" onclick="openAddModalForBrand('{{$catalogBrand.ID}}'); return false;">{{$.I18n.T "devices.viewAll"}}</a>
                             </div>
-                            <div class="catalog-items-horizontal" id="catalog-{{$catalogBrand.ID}}">
-                                {{renderCatalog $catalogBrand.ID $.I18n .}}
-                            </div>
+                            <!-- The brand's catalog partial is rendered once, in the Add Device modal.
+                                 A second copy here would clash with its element IDs and script globals. -->
+                            <button type="button" class="btn btn-primary catalog-injection-browse" onclick="openAddModalForBrand('{{$catalogBrand.ID}}')">{{$.I18n.T "devices.browseCatalog"}}</button>
                         </div>
                     {{end}}
                 {{end}}
@@ -177,11 +177,11 @@
                         <div class="catalog-injection-row">
                             <div class="catalog-injection-header">
                                 <h3>💡 {{$.I18n.T "devices.discoverMore"}} {{if $catalogBrand}}{{$catalogBrand.Name}}{{else}}{{$.I18n.T "devices.smartDevices"}}{{end}}</h3>
-                                <a href="#" onclick="filterByBrand('{{$catalogBrand.ID}}', document.querySelector('[data-filter=\'{{$catalogBrand.ID}}\']')); return false;">{{$.I18n.T "devices.viewAll"}}</a>
+                                <a href="#" onclick="openAddModalForBrand('{{$catalogBrand.ID}}'); return false;">{{$.I18n.T "devices.viewAll"}}</a>
                             </div>
-                            <div class="catalog-items-horizontal" id="catalog-{{$catalogBrand.ID}}">
-                                {{renderCatalog $catalogBrand.ID $.I18n .}}
-                            </div>
+                            <!-- The brand's catalog partial is rendered once, in the Add Device modal.
+                                 A second copy here would clash with its element IDs and script globals. -->
+                            <button type="button" class="btn btn-primary catalog-injection-browse" onclick="openAddModalForBrand('{{$catalogBrand.ID}}')">{{$.I18n.T "devices.browseCatalog"}}</button>
                         </div>
                     {{end}}
                 {{end}}
@@ -193,11 +193,11 @@
                         <div class="catalog-injection-row">
                             <div class="catalog-injection-header">
                                 <h3>💡 {{$.I18n.T "devices.discoverMore"}} {{if $catalogBrand}}{{$catalogBrand.Name}}{{else}}{{$.I18n.T "devices.smartDevices"}}{{end}}</h3>
-                                <a href="#" onclick="filterByBrand('{{$catalogBrand.ID}}', document.querySelector('[data-filter=\'{{$catalogBrand.ID}}\']')); return false;">{{$.I18n.T "devices.viewAll"}}</a>
+                                <a href="#" onclick="openAddModalForBrand('{{$catalogBrand.ID}}'); return false;">{{$.I18n.T "devices.viewAll"}}</a>
                             </div>
-                            <div class="catalog-items-horizontal" id="catalog-{{$catalogBrand.ID}}">
-                                {{renderCatalog $catalogBrand.ID $.I18n .}}
-                            </div>
+                            <!-- The brand's catalog partial is rendered once, in the Add Device modal.
+                                 A second copy here would clash with its element IDs and script globals. -->
+                            <button type="button" class="btn btn-primary catalog-injection-browse" onclick="openAddModalForBrand('{{$catalogBrand.ID}}')">{{$.I18n.T "devices.browseCatalog"}}</button>
                         </div>
                     {{end}}
                 {{end}}
