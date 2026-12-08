@@ -1005,6 +1005,7 @@
   "devices.optional": "(facultatif)",
   "devices.roomPlaceholder": "par ex., Salle de jeu, Bureau, Salon",
   "devices.apiCredentials": "Identifiants API",
+  "devices.brandCredentialsRequiredNotice": "{0} n'est pas encore connecté. Saisissez ces informations pour enregistrer l'appareil. Elles sont enregistrées dans les paramètres de marque et utilisées pour vos autres appareils {0}.",
   "devices.customActions": "Actions personnalisées",
   "devices.customActionsDesc": "Définissez des requêtes HTTP pour les actions de l'appareil (par ex., turn_on, turn_off, set_brightness).",
   "devices.addAction": "+ Ajouter une action",

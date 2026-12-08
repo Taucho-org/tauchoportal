@@ -1005,6 +1005,7 @@
   "devices.optional": "（任何）",
   "devices.roomPlaceholder": "示例：遊戲室、配電室",
   "devices.apiCredentials": "API授權碼",
+  "devices.brandCredentialsRequiredNotice": "尚未連接 {0}。請輸入以下資訊以註冊裝置。這些資訊會儲存在品牌設定中，並用於您的其他 {0} 裝置。",
   "devices.customActions": "自定義動作",
   "devices.customActionsDesc": "指定 HTTP 請求的操作識別符號（例如，turn_on、turn_off、set_brightness）。",
   "devices.addAction": "+ 新增動作",
