@@ -26,8 +26,11 @@ type Device struct {
 	// RequiresBridge: the device only works on the local network and runs
 	// through a Taucho Bridge.
 	RequiresBridge bool `json:"requires_bridge"`
-	CreatedAt        string            `json:"created_at"`
-	UpdatedAt        string            `json:"updated_at"`
+	// BridgeId is the Taucho Bridge this LAN device runs through (empty: none).
+	BridgeId   string `json:"bridge_id"`
+	BridgeName string `json:"bridge_name"`
+	CreatedAt  string `json:"created_at"`
+	UpdatedAt  string `json:"updated_at"`
 }
 
 type GetDeviceResponse = Device

@@ -552,6 +552,40 @@ function openAddModalForBrand(brandId) {
     }
 }
 
+// Shows the Taucho Bridge card in the Taucho catalog. Used by the
+// "needs a Taucho Bridge" banner in each LAN brand's catalog.
+function showTauchoBridgeCard() {
+    const modal = document.getElementById('deviceModal');
+    if (!modal || modal.style.display !== 'block') openAddModal();
+    const item = document.querySelector('#brandAccordion .accordion-item[data-brand-id="taucho"]');
+    if (!item) return;
+    if (!item.classList.contains('open')) {
+        const header = item.querySelector('.accordion-header');
+        if (header) toggleAccordion(header);
+    }
+    let tries = 0;
+    const reveal = () => {
+        const card = item.querySelector('[data-product-id="taucho_bridge"]');
+        if (!card) {
+            if (++tries < 20) setTimeout(reveal, 150);
+            else if (typeof item.scrollIntoView === 'function') item.scrollIntoView({ block: 'start' });
+            return;
+        }
+        if (typeof card.scrollIntoView === 'function') card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        card.classList.remove('catalog-card-highlight');
+        void card.offsetWidth;
+        card.classList.add('catalog-card-highlight');
+        setTimeout(() => card.classList.remove('catalog-card-highlight'), 2400);
+    };
+    reveal();
+}
+
+// Hide the banner's link when the Taucho catalog is not on the page.
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.querySelector('#brandAccordion .accordion-item[data-brand-id="taucho"]')) return;
+    document.querySelectorAll('.catalog-bridge-banner-link').forEach(link => { link.hidden = true; });
+});
+
 async function openEditModal(devId) {
     editingId = devId;
     const dev = window.MY_DEVICES.find(d => d.id === devId);
@@ -1953,3 +1987,15 @@ document.addEventListener('click', e => {
         closeGroupModal();
     }
 });
+
+// /devices?catalog=<brand> opens the Add Device modal on that brand's catalog
+// (e.g. "Buy one" links for the Taucho Bridge point to ?catalog=taucho).
+(function openCatalogFromQuery() {
+    const brandId = new URLSearchParams(window.location.search).get('catalog');
+    if (!brandId) return;
+    if (brandId === 'taucho' && typeof window.showTauchoBridgeCard === 'function') {
+        window.showTauchoBridgeCard();
+    } else {
+        openAddModalForBrand(brandId);
+    }
+})();

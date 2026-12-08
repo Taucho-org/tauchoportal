@@ -1,0 +1,185 @@
+{{define "page"}}{{template "devices" .}}{{end}}
+
+{{define "deviceshead"}}
+<link rel="stylesheet" href="/css/modals.css">
+<link rel="stylesheet" href="/css/bridges.css">
+{{end}}
+
+{{define "devicescontent"}}
+{{$hasBridges := gt (len .Bridges) 0}}
+<div class="devices-container bridges-page">
+    <nav class="bridges-breadcrumb" aria-label="{{.I18n.T "bridges.breadcrumbLabel"}}">
+        <a href="/devices"><img src="/image/gadget_ss.png" alt=""> {{.I18n.T "nav.devices"}}</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">{{.I18n.T "bridges.pageTitle"}}</span>
+    </nav>
+
+    <div class="page-header">
+        <div class="page-header-top">
+            <div>
+                <h1><img src="/image/catalog/taucho-bridge.svg" alt="" class="bridges-title-icon"> {{.I18n.T "bridges.pageTitle"}}</h1>
+                <p>{{.I18n.T "bridges.pageDesc"}}</p>
+            </div>
+            <div class="page-header-buttons">
+                <button type="button" class="btn btn-primary" onclick="openPairBridgeModal()">{{.I18n.T "bridges.addBridge"}}</button>
+            </div>
+        </div>
+
+        {{if not $hasBridges}}
+        <!-- No bridge yet: explain what it is and where to get one -->
+        <div class="brand-status-widget bridge-shop-widget">
+            <img src="/image/catalog/taucho-bridge.svg" alt="{{.I18n.T "bridges.productName"}}" class="bridge-shop-image">
+            <div class="bridge-shop-text">
+                <h3>{{.I18n.T "bridges.noBridgeTitle"}}</h3>
+                <p>{{.I18n.T "bridges.noBridgeDesc"}}</p>
+                <div class="bridge-shop-actions">
+                    <a class="btn btn-primary" href="/devices?catalog=taucho">{{.I18n.T "bridges.buyOne"}}</a>
+                    <button type="button" class="btn btn-secondary" onclick="openPairBridgeModal()">{{.I18n.T "bridges.alreadyHaveOne"}}</button>
+                </div>
+            </div>
+        </div>
+        {{end}}
+    </div>
+
+    <!-- Your bridges -->
+    <section class="bridges-section">
+        <div class="devices-section-header">
+            <h2 class="devices-section-title">{{.I18n.T "bridges.yourBridges"}} <span class="group-count">{{len .Bridges}}</span></h2>
+        </div>
+        <div class="devices-list" id="bridgesList">
+            {{range .Bridges}}
+            <div class="device-card bridge-card" data-bridge-id="{{.Id}}">
+                <div class="device-header-section bridge-header-section">
+                    <img class="device-product-thumbnail" src="/image/catalog/taucho-bridge.svg" alt="">
+                    <div class="device-header-details">
+                        <h4 class="device-header-name" data-bridge-name>{{.Name}}</h4>
+                        <p class="device-header-brand">{{$.I18n.T "bridges.serial"}} {{.Serial}}</p>
+                    </div>
+                </div>
+                <div class="device-body">
+                    <div class="device-badges">
+                        {{if eq .Status "online"}}
+                        <span class="status-badge online">{{$.I18n.T "bridges.statusOnline"}}</span>
+                        {{else if eq .Status "offline"}}
+                        <span class="status-badge offline">{{$.I18n.T "bridges.statusOffline"}}</span>
+                        {{else}}
+                        <span class="status-badge warn" title="{{$.I18n.T "bridges.statusNeverSeenHint"}}">{{$.I18n.T "bridges.statusNeverSeen"}}</span>
+                        {{end}}
+                        <span class="action-chip">{{if eq .DeviceCount 1}}{{$.I18n.T "bridges.deviceCountOne"}}{{else}}{{replace ($.I18n.T "bridges.deviceCount") "{0}" (tostring .DeviceCount)}}{{end}}</span>
+                    </div>
+                    <dl class="bridge-facts">
+                        <div><dt>{{$.I18n.T "bridges.lastSeen"}}</dt><dd>{{if .LastSeenAt}}<time data-local-time datetime="{{.LastSeenAt}}">{{.LastSeenAt}}</time>{{else}}{{$.I18n.T "bridges.never"}}{{end}}</dd></div>
+                        {{if .FirmwareVersion}}<div><dt>{{$.I18n.T "bridges.firmware"}}</dt><dd>{{.FirmwareVersion}}</dd></div>{{end}}
+                    </dl>
+                    <div class="device-ctrl">
+                        <button type="button" class="action-btn edit" onclick="openRenameBridgeModal('{{.Id}}')">{{$.I18n.T "bridges.rename"}}</button>
+                        <button type="button" class="action-btn delete" onclick="removeBridge('{{.Id}}')">{{$.I18n.T "bridges.remove"}}</button>
+                    </div>
+                </div>
+            </div>
+            {{end}}
+            <div class="device-card addnew bridge-addnew" onclick="openPairBridgeModal()">
+                <div class="info">
+                    <h3>{{.I18n.T "bridges.addBridge"}}</h3>
+                    <p class="navi">{{.I18n.T "bridges.addBridgeNav"}}</p>
+                    <p>{{.I18n.T "bridges.addBridgeDesc"}}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LAN devices and the bridge each one runs through -->
+    <section class="bridges-section">
+        <div class="devices-section-header">
+            <h2 class="devices-section-title">{{.I18n.T "bridges.lanDevicesTitle"}} <span class="group-count">{{len .LanDevices}}</span></h2>
+        </div>
+        <p class="bridges-section-desc">{{.I18n.T "bridges.lanDevicesDesc"}}</p>
+        {{if eq (len .LanDevices) 0}}
+        <p class="no-devices-msg">{{.I18n.T "bridges.noLanDevices"}}</p>
+        {{else}}
+        <ul class="bridge-device-rows">
+            {{range .LanDevices}}
+            {{$device := .}}
+            <li class="bridge-device-row" data-device-id="{{.ID}}">
+                <span class="bridge-device-dot" style="background: {{if .BrandColor}}{{.BrandColor}}{{else}}#888888{{end}}"></span>
+                <div class="bridge-device-info">
+                    <strong>{{.Name}}</strong>
+                    <span>{{.ProductName}}</span>
+                </div>
+                {{template "bridgePicker" (dict "Device" $device "Bridges" $.Bridges "I18n" $.I18n)}}
+            </li>
+            {{end}}
+        </ul>
+        {{end}}
+    </section>
+
+    <div class="howtouse">{{.I18n.TH "bridges.howToUse"}}</div>
+</div>
+{{end}}
+
+{{define "dialogs"}}
+
+<!-- Add (pair) a bridge -->
+<div id="pairBridgeModal" class="modal">
+    <div class="modal-content modal-small">
+        <div class="modal-header">
+            <span class="close" onclick="closeBridgeModal('pairBridgeModal')">&times;</span>
+            <h2>{{.I18n.T "bridges.pairTitle"}}</h2>
+            <p>{{.I18n.T "bridges.pairDesc"}}</p>
+        </div>
+        <form id="pairBridgeForm" onsubmit="pairBridge(event)">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="pairingCode">{{.I18n.T "bridges.pairingCode"}}</label>
+                    <input id="pairingCode" name="pairing_code" type="text" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-1234" class="bridge-code-input">
+                    <small class="form-help">{{.I18n.T "bridges.pairingCodeHelp"}}</small>
+                </div>
+                <div class="form-group">
+                    <label for="pairBridgeName">{{.I18n.T "bridges.nameLabel"}}</label>
+                    <input id="pairBridgeName" name="name" type="text" maxlength="100" placeholder="{{.I18n.T "bridges.namePlaceholder"}}">
+                    <small class="form-help">{{.I18n.T "bridges.nameHelp"}}</small>
+                </div>
+                <p id="pairBridgeError" class="bridge-form-error" role="alert" hidden></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeBridgeModal('pairBridgeModal')">{{.I18n.T "devices.cancelButton"}}</button>
+                <button type="submit" class="btn btn-primary" id="pairBridgeSubmit">{{.I18n.T "bridges.pairSubmit"}}</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Rename a bridge -->
+<div id="renameBridgeModal" class="modal">
+    <div class="modal-content modal-small">
+        <div class="modal-header">
+            <span class="close" onclick="closeBridgeModal('renameBridgeModal')">&times;</span>
+            <h2>{{.I18n.T "bridges.renameTitle"}}</h2>
+        </div>
+        <form id="renameBridgeForm" onsubmit="renameBridge(event)">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="renameBridgeName">{{.I18n.T "bridges.nameLabel"}}</label>
+                    <input id="renameBridgeName" name="name" type="text" required maxlength="100">
+                </div>
+                <p id="renameBridgeError" class="bridge-form-error" role="alert" hidden></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeBridgeModal('renameBridgeModal')">{{.I18n.T "devices.cancelButton"}}</button>
+                <button type="submit" class="btn btn-primary" id="renameBridgeSubmit">{{.I18n.T "bridges.save"}}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{{end}}
+
+{{define "scripts"}}
+<script id="bridgesTranslations" type="application/json">
+{{.I18n.TByPrefix "bridges" | jsonMarshal}}
+</script>
+<script id="myBridges" type="application/json">
+{{toJSON .Bridges}}
+</script>
+<script src="/js/bridge-picker.js"></script>
+<script src="/js/bridges.js"></script>
+{{end}}

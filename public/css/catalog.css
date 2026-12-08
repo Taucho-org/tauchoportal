@@ -932,4 +932,74 @@ transform: scale(0.98);
     color: #666;
     font-size: 12px;
     line-height: 1.4;
+/* Banner in each LAN brand catalog: these devices run through a Taucho Bridge. */
+.catalog-bridge-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 16px 0;
+    padding: 10px 14px;
+    border: 1px solid #fcd34d;
+    border-radius: 10px;
+    background: #fffbeb;
+    color: #78350f;
+}
+
+.catalog-bridge-banner-icon {
+    font-size: 22px;
+    line-height: 1;
+}
+
+.catalog-bridge-banner-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.catalog-bridge-banner-body strong {
+    display: block;
+    font-size: 13px;
+    color: #92400e;
+}
+
+.catalog-bridge-banner-body p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.catalog-bridge-banner-link {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border: 1px solid #d97706;
+    border-radius: 8px;
+    background: #fff;
+    color: #92400e;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.catalog-bridge-banner-link:hover {
+    background: #fef3c7;
+}
+
+@media (max-width: 600px) {
+    .catalog-bridge-banner {
+        flex-wrap: wrap;
+    }
+
+    .catalog-bridge-banner-link {
+        width: 100%;
+    }
+}
+
+/* Briefly marks the Taucho Bridge card after the banner link is used. */
+.catalog-card-highlight {
+    animation: catalog-card-highlight 2.4s ease-out;
+}
+
+@keyframes catalog-card-highlight {
+    0%, 40% { box-shadow: 0 0 0 3px #f59e0b; }
+    100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
 }
