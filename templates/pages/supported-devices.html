@@ -1,0 +1,63 @@
+{{define "page"}}{{template "base" .}}{{end}}
+
+{{define "head"}}
+<link rel="stylesheet" href="/css/shopping.css">
+<link rel="stylesheet" href="/css/supported-devices.css">
+{{end}}
+
+{{define "content"}}
+<main class="shopping-page supported-devices-page">
+  <section class="shopping-hero">
+    <h1>{{.I18n.T "supportedDevices.heading"}}</h1>
+    <p>{{.I18n.T "supportedDevices.intro"}}</p>
+  </section>
+
+  <p class="supported-devices-disclosure">
+    {{.I18n.T "supportedDevices.disclosure"}}
+    <a href="/affiliate-disclosure">{{.I18n.T "supportedDevices.disclosureLink"}}</a>
+  </p>
+
+  <section class="shopping-catalog" aria-label="{{.I18n.T "supportedDevices.heading"}}">
+    <div class="shopping-toolbar">
+      <label class="shopping-search">
+        <span>{{.I18n.T "shopping.searchLabel"}}</span>
+        <input id="shoppingSearch" type="search" placeholder="{{.I18n.T "shopping.searchPlaceholder"}}" autocomplete="off">
+      </label>
+      <label class="shopping-brand-filter">
+        <span>{{.I18n.T "shopping.brandFilter"}}</span>
+        <select id="shoppingBrand">
+          <option value="">{{.I18n.T "shopping.allBrands"}}</option>
+          {{range .Brands}}
+          <option value="{{.ID}}">{{.Name}}</option>
+          {{end}}
+        </select>
+      </label>
+    </div>
+
+    <p id="shoppingResultCount" class="shopping-result-count" aria-live="polite"></p>
+    <p id="shoppingLoading" class="shopping-message" role="status">{{.I18n.T "shopping.loading"}}</p>
+    <p id="shoppingError" class="shopping-message shopping-error" role="alert" hidden>{{.I18n.T "shopping.error"}}</p>
+    <p id="shoppingEmpty" class="shopping-message" hidden>{{.I18n.T "shopping.empty"}}</p>
+    <div id="shoppingProducts" class="shopping-product-grid" aria-live="polite"></div>
+    <nav id="shoppingPagination" class="shopping-pagination" aria-label="{{.I18n.T "shopping.pagination"}}">
+      <button id="shoppingPrevious" type="button">{{.I18n.T "shopping.previous"}}</button>
+      <span id="shoppingPageInfo"></span>
+      <button id="shoppingNext" type="button">{{.I18n.T "shopping.next"}}</button>
+    </nav>
+  </section>
+
+  {{if not .User}}
+  <section class="supported-devices-cta">
+    <p>{{.I18n.T "supportedDevices.cta"}}</p>
+    <a href="/register" class="supported-devices-cta-button">{{.I18n.T "nav.createAccount"}}</a>
+  </section>
+  {{end}}
+</main>
+<script id="shoppingTranslations" type="application/json">
+{{.I18n.TByPrefix "shopping" | jsonMarshal}}
+</script>
+<script id="supportedDevicesTranslations" type="application/json">
+{{.I18n.TByPrefix "supportedDevices" | jsonMarshal}}
+</script>
+<script src="/js/supported-devices.js"></script>
+{{end}}
