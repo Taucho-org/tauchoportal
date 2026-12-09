@@ -2254,5 +2254,9 @@
   "contact.heading": "お問い合わせ",
   "contact.intro": "ご質問、サポートのご依頼、ご意見をお待ちしています。下記までご連絡いただければ、できるだけ早くお返事します。",
   "contact.partners": "デバイスブランドやパートナー企業の方も、同じアドレスからご連絡ください。",
-  "policy.cookiesAffiliate": "<strong>アフィリエイトCookie：</strong>アフィリエイトリンクとして表示されたストアリンクをクリックすると、ストアまたはアフィリエイトネットワークが、Tauchoからの紹介を記録するCookieを設定する場合があります。詳しくは<a href=\"/affiliate-disclosure\">アフィリエイトについて</a>をご覧ください。"
+  "policy.cookiesAffiliate": "<strong>アフィリエイトCookie：</strong>アフィリエイトリンクとして表示されたストアリンクをクリックすると、ストアまたはアフィリエイトネットワークが、Tauchoからの紹介を記録するCookieを設定する場合があります。詳しくは<a href=\"/affiliate-disclosure\">アフィリエイトについて</a>をご覧ください。",
+  "catalog.switchbot.coupon": "SwitchBot米国ストアのクーポンコード：",
+  "catalog.switchbot.couponCopy": "コピー",
+  "catalog.switchbot.couponCopied": "コピーしました",
+  "supportedDevices.switchbotCoupon": "米国ストアのクーポン："
 }

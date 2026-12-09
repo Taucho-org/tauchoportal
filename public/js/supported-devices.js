@@ -81,6 +81,9 @@
                 ? `<p class="supported-devices-bridge">${escapeHtml(translate('needsBridge'))}</p>`
                 : '';
             const url = storeUrl(product);
+            const coupon = product.brand_id === 'switchbot' && product.currency === 'USD' && url
+                ? `<p class="supported-devices-coupon">${escapeHtml(translate('switchbotCoupon'))} <code>10UPHLQH0UJTWS</code></p>`
+                : '';
             const action = url
                 ? `<a class="supported-devices-store-link" href="${escapeHtml(url)}" target="_blank" rel="sponsored noopener noreferrer">${escapeHtml(translate('viewAtStore', { brand: brandNames.get(product.brand_id) || product.brand_id }))}</a>`
                 : '';
@@ -97,6 +100,7 @@
                         ${model}
                         ${bridge}
                         ${price}
+                        ${coupon}
                     </div>
                     ${action}
                 </article>

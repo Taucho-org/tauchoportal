@@ -2254,5 +2254,9 @@
   "contact.heading": "聯絡我們",
   "contact.intro": "歡迎提出問題、支援需求與意見。來信後我們會盡快回覆。",
   "contact.partners": "有意與 Taucho 合作的裝置品牌與合作夥伴，也請使用相同信箱聯絡。",
-  "policy.cookiesAffiliate": "<strong>聯盟行銷 Cookie：</strong>點擊標示為聯盟連結的商店連結時，商店或其聯盟網路可能設定 Cookie，將推薦記錄為來自 Taucho。請參閱<a href=\"/affiliate-disclosure\">聯盟行銷聲明</a>。"
+  "policy.cookiesAffiliate": "<strong>聯盟行銷 Cookie：</strong>點擊標示為聯盟連結的商店連結時，商店或其聯盟網路可能設定 Cookie，將推薦記錄為來自 Taucho。請參閱<a href=\"/affiliate-disclosure\">聯盟行銷聲明</a>。",
+  "catalog.switchbot.coupon": "SwitchBot 美國商店優惠碼：",
+  "catalog.switchbot.couponCopy": "複製",
+  "catalog.switchbot.couponCopied": "已複製",
+  "supportedDevices.switchbotCoupon": "美國商店優惠碼："
 }

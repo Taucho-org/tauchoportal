@@ -8,7 +8,21 @@ if (typeof window._i18nCatalog === 'undefined') {
 // Merge SwitchBot + common keys into namespace
 Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "catalog.switchbot"}});
 </script>
-<img alt='' src='https://cdn.uppromote.com/storage/uploads/banner/switchbot-smart-home/8f6d4b1f5f8cb87117deedb88763fdfa_SwitchBot%20line-up%20products.jpg' style="width:100%;" />
+<a href="https://www.switch-bot.com/?sca_ref=12012531.HlQh0ujtWs&amp;utm_source=uppromote&amp;utm_medium=affiliate&amp;utm_campaign=12012531" target="_blank" rel="sponsored noopener noreferrer">
+  <img alt='SwitchBot' src='https://cdn.uppromote.com/storage/uploads/banner/switchbot-smart-home/8f6d4b1f5f8cb87117deedb88763fdfa_SwitchBot%20line-up%20products.jpg' style="width:100%;" />
+</a>
+<style>
+.switchbot-coupon { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0 12px; padding: 10px 14px; border: 1px dashed #E85A5B; border-radius: 10px; background: #fff5f5; color: #5a2a2a; font-size: 14px; }
+.switchbot-coupon code { padding: 3px 8px; border-radius: 6px; background: #fff; font-weight: 700; letter-spacing: 0.05em; }
+.switchbot-coupon button { padding: 4px 12px; border: 0; border-radius: 6px; background: #E85A5B; color: #fff; font-weight: 700; cursor: pointer; }
+.switchbot-coupon a { margin-left: auto; color: #8a4a4a; font-size: 12px; }
+</style>
+<div class="switchbot-coupon">
+  <span>{{.I18n.T "catalog.switchbot.coupon"}}</span>
+  <code id="switchbotCouponCode">10UPHLQH0UJTWS</code>
+  <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('10UPHLQH0UJTWS').then(() => { this.textContent = tSwitchbot('catalog.switchbot.couponCopied'); })">{{.I18n.T "catalog.switchbot.couponCopy"}}</button>
+  <a href="/affiliate-disclosure">{{.I18n.T "affiliateDisclosure.heading"}}</a>
+</div>
 <div class="catalog-switchbot brand-catalog" data-brand="switchbot">
   
   <!-- Header with Search -->
@@ -80,7 +94,7 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
   <!-- Footer with links -->
   <div class="catalog-footer">
     <span id="resultCount">{{.I18n.T "catalog.connectedHome"}}</span>
-    <a href="https://www.switch-bot.com/" target="_blank" rel="noopener noreferrer">{{ replace (.I18n.T "catalog.visitBrand") "{brand}" "SwitchBot"}}</a>
+    <a href="https://www.switch-bot.com/?sca_ref=12012531.HlQh0ujtWs&amp;utm_source=uppromote&amp;utm_medium=affiliate&amp;utm_campaign=12012531" target="_blank" rel="sponsored noopener noreferrer">{{ replace (.I18n.T "catalog.visitBrand") "{brand}" "SwitchBot"}}</a>
   </div>
 </div>
 
