@@ -171,10 +171,14 @@
       : await response.text();
 
     if (!response.ok) {
+      let error;
       if (payload && typeof payload === 'object') {
-        throw new Error(payload.error || payload.message || JSON.stringify(payload));
+        error = new Error(payload.error || payload.validation?.error || payload.message || JSON.stringify(payload));
+      } else {
+        error = new Error(payload || `${response.status}`);
       }
-      throw new Error(payload || `${response.status}`);
+      error.payload = payload;
+      throw error;
     }
     return payload;
   }
@@ -562,6 +566,9 @@
       input.placeholder = field.placeholder || fieldId.replace(/_/g, ' ');
       input.addEventListener('input', (e) => {
         setupWizardState.credentials[field.id] = e.target.value;
+        if (field.id === 'email' || field.id === 'username' || field.id === 'password') {
+          setupWizardState.loginTicket = '';
+        }
       });
 
       group.appendChild(input);
@@ -729,7 +736,7 @@
     // Validate credentials first
     const credentialFields = getStepCredentialFields(step);
     const missingFields = credentialFields.filter(
-      field => !setupWizardState.credentials[field.id] || setupWizardState.credentials[field.id].trim() === ''
+      field => isMissingCredential(field)
     );
 
     if (missingFields.length > 0) {
@@ -830,7 +837,7 @@
     // Validate credentials
     const credentialFields = getStepCredentialFields(step);
     const missingFields = credentialFields.filter(
-      field => !setupWizardState.credentials[field.id] || setupWizardState.credentials[field.id].trim() === ''
+      field => isMissingCredential(field)
     );
 
     if (missingFields.length > 0) {
@@ -947,14 +954,48 @@
   }
 
   // Builds the { fieldId: value } credentials payload directly from the brand's
-  // credential_fields, skipping "info" fields (which have no input).
+  // credential_fields, skipping "info" fields (which have no input). A pending
+  // multi-step sign-in (Hubspace's emailed verification code) adds the
+  // login_ticket the API returned.
   function buildCredentialsPayload(meta, step) {
     const payload = {};
     getStepCredentialFields(step, meta).forEach(field => {
       if (!field.id || field.type === 'info') return;
       payload[field.id] = setupWizardState.credentials[field.id] || '';
     });
+    if (setupWizardState.loginTicket) {
+      payload.login_ticket = setupWizardState.loginTicket;
+    }
     return payload;
+  }
+
+  // Fields marked "required": false (for example a verification code that is
+  // only needed when the brand asks for one) may stay empty.
+  function isMissingCredential(field) {
+    if (!field || !field.id || field.type === 'info' || field.required === false) return false;
+    const value = setupWizardState.credentials[field.id];
+    return !value || String(value).trim() === '';
+  }
+
+  // Keeps the login ticket from a test/connect answer (or its error body) and,
+  // when the brand emailed a verification code, says so and focuses the field.
+  // Returns true when a code is needed.
+  function handleLoginTicket(result) {
+    const answer = result?.validation || result || {};
+    if (answer.login_ticket) {
+      setupWizardState.loginTicket = answer.login_ticket;
+    }
+    if (!answer.needs_verification_code) return false;
+    const template = window._i18nMsg?.['brandSettings.validation.verificationCodeSent']
+      || '{brand} emailed you a verification code. Enter it in "Verification code" and press the button again.';
+    showToast(template.replace('{brand}', getBrandName(setupWizardState.brandId) || setupWizardState.brandId));
+    const codeInput = document.getElementById('verification_code');
+    if (codeInput) {
+      codeInput.value = '';
+      setupWizardState.credentials.verification_code = '';
+      codeInput.focus();
+    }
+    return true;
   }
 
   async function testWizardCredentials(brandId) {
@@ -985,7 +1026,7 @@
     }
 
     const missingFields = credentialFields.filter(
-      field => !setupWizardState.credentials[field.id] || setupWizardState.credentials[field.id].trim() === ''
+      field => isMissingCredential(field)
     );
 
     if (missingFields.length > 0) {
@@ -1008,6 +1049,9 @@
         credentials: credentialsPayload
       });
 
+      if (handleLoginTicket(result)) {
+        return;
+      }
       if (result && result.is_valid) {
         const deviceCount = result.device_count || 0;
         const msg = result.message || `✅ Credentials verified! Found ${deviceCount} device(s).`;
@@ -1017,6 +1061,9 @@
         showToast(`❌ ${error}`);
       }
     } catch (error) {
+      if (handleLoginTicket(error.payload)) {
+        return;
+      }
       showToast(`❌ ${window._i18nMsg?.['brandSettings.error.testFailed'] || 'Test failed'}: ${error.message}`);
     } finally {
       if (testBtn) {
@@ -1053,7 +1100,7 @@
     }
 
     const missingFields = credentialFields.filter(
-      field => !setupWizardState.credentials[field.id] || setupWizardState.credentials[field.id].trim() === ''
+      field => isMissingCredential(field)
     );
 
     if (missingFields.length > 0) {
@@ -1071,9 +1118,13 @@
       });
 
       setupWizardCredentialsSaved = true;
+      setupWizardState.loginTicket = '';
       closeModal('setupWizardModal');
       showToast('✅ ' + (window._i18nMsg?.['brandSettings.savedSuccess'] || 'Brand credentials saved successfully!'));
     } catch (error) {
+      if (handleLoginTicket(error.payload)) {
+        return;
+      }
       showToast(`❌ ${error.message}`);
     } finally {
       const saveBtn = document.querySelector('[data-wizard-action="save"]');
