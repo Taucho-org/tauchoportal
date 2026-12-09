@@ -2254,5 +2254,9 @@
   "contact.heading": "문의하기",
   "contact.intro": "질문, 지원 요청, 의견을 환영합니다. 아래 주소로 연락 주시면 최대한 빨리 답변드리겠습니다.",
   "contact.partners": "Taucho와 협업을 원하는 기기 브랜드와 파트너도 같은 주소로 연락해 주세요.",
-  "policy.cookiesAffiliate": "<strong>제휴 쿠키:</strong> 제휴 링크로 표시된 스토어 링크를 클릭하면 스토어나 제휴 네트워크가 Taucho의 추천임을 기록하는 쿠키를 설정할 수 있습니다. <a href=\"/affiliate-disclosure\">제휴 링크 안내</a>를 참고하세요."
+  "policy.cookiesAffiliate": "<strong>제휴 쿠키:</strong> 제휴 링크로 표시된 스토어 링크를 클릭하면 스토어나 제휴 네트워크가 Taucho의 추천임을 기록하는 쿠키를 설정할 수 있습니다. <a href=\"/affiliate-disclosure\">제휴 링크 안내</a>를 참고하세요.",
+  "catalog.switchbot.coupon": "SwitchBot 미국 스토어 쿠폰 코드:",
+  "catalog.switchbot.couponCopy": "복사",
+  "catalog.switchbot.couponCopied": "복사됨",
+  "supportedDevices.switchbotCoupon": "미국 스토어 쿠폰:"
 }

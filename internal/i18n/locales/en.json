@@ -2254,5 +2254,9 @@
   "contact.heading": "Contact us",
   "contact.intro": "Questions, support requests and feedback are welcome. Write to us and we will reply as soon as we can.",
   "contact.partners": "Device brands and partners interested in working with Taucho can use the same address.",
-  "policy.cookiesAffiliate": "<strong>Affiliate cookies:</strong> When you click a store link marked as an affiliate link, the store or its affiliate network may set a cookie to credit the referral to Taucho. See our <a href=\"/affiliate-disclosure\">affiliate disclosure</a>."
+  "policy.cookiesAffiliate": "<strong>Affiliate cookies:</strong> When you click a store link marked as an affiliate link, the store or its affiliate network may set a cookie to credit the referral to Taucho. See our <a href=\"/affiliate-disclosure\">affiliate disclosure</a>.",
+  "catalog.switchbot.coupon": "Coupon for the SwitchBot US store:",
+  "catalog.switchbot.couponCopy": "Copy",
+  "catalog.switchbot.couponCopied": "Copied",
+  "supportedDevices.switchbotCoupon": "US store coupon:"
 }

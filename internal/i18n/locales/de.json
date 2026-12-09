@@ -2253,5 +2253,9 @@
   "contact.heading": "Kontakt",
   "contact.intro": "Fragen, Support-Anfragen und Feedback sind willkommen. Schreib uns, wir antworten so schnell wie möglich.",
   "contact.partners": "Gerätemarken und Partner, die mit Taucho zusammenarbeiten möchten, erreichen uns unter derselben Adresse.",
-  "policy.cookiesAffiliate": "<strong>Affiliate-Cookies:</strong> Wenn du auf einen als Affiliate-Link gekennzeichneten Shop-Link klickst, kann der Shop oder sein Affiliate-Netzwerk ein Cookie setzen, um die Empfehlung Taucho zuzuordnen. Siehe unseren <a href=\"/affiliate-disclosure\">Affiliate-Hinweis</a>."
+  "policy.cookiesAffiliate": "<strong>Affiliate-Cookies:</strong> Wenn du auf einen als Affiliate-Link gekennzeichneten Shop-Link klickst, kann der Shop oder sein Affiliate-Netzwerk ein Cookie setzen, um die Empfehlung Taucho zuzuordnen. Siehe unseren <a href=\"/affiliate-disclosure\">Affiliate-Hinweis</a>.",
+  "catalog.switchbot.coupon": "Gutscheincode für den SwitchBot-US-Shop:",
+  "catalog.switchbot.couponCopy": "Kopieren",
+  "catalog.switchbot.couponCopied": "Kopiert",
+  "supportedDevices.switchbotCoupon": "Gutschein (US-Shop):"
 }
