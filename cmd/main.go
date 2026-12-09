@@ -182,9 +182,15 @@ func main() {
 		// If oauth_return cookie is set, use it as redirect destination
 		// (OAuth callback endpoint sets /auth/session-ready by default)
 		if resp.StatusCode >= 300 && resp.StatusCode < 400 {
+			// A link failure redirects to Account Settings with link_error=...;
+			// keep that destination so the error is shown instead of a stale
+			// success redirect from the cookie.
+			linkFailed := strings.Contains(resp.Header.Get("Location"), "link_error=")
 			if cookie, err := resp.Request.Cookie("oauth_return"); err == nil && cookie.Value != "" {
 				returnURL := cookie.Value
-				if strings.HasPrefix(returnURL, "/") {
+				if linkFailed {
+					resp.Header.Add("Set-Cookie", "oauth_return=; Path=/; Max-Age=0; SameSite=Lax")
+				} else if strings.HasPrefix(returnURL, "/") {
 					resp.Header.Set("Location", returnURL)
 					resp.Header.Add("Set-Cookie", "oauth_return=; Path=/; Max-Age=0; SameSite=Lax")
 				}
