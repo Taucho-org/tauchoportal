@@ -430,3 +430,29 @@
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
+
+/* ── OAuth link error banner ─────────────────────────────────────── */
+.link-error-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #c62828;
+    background: #fff5f5;
+    border: 1px solid #ffcdd2;
+    border-radius: 6px;
+}
+.link-error-banner[hidden] { display: none; }
+.link-error-banner span { flex: 1; }
+.link-error-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+}

@@ -18,6 +18,10 @@
                     <h2>{{.I18n.T "accountSettings.connectedAccounts"}}</h2>
                     <p>{{.I18n.T "accountSettings.connectedAccountsDesc"}}</p>
                 </div>
+                <div id="linkErrorBanner" class="link-error-banner" role="alert" hidden>
+                    <span id="linkErrorText"></span>
+                    <button type="button" class="link-error-close" onclick="dismissLinkError()" aria-label="{{.I18n.T "accountSettings.dismiss"}}">&times;</button>
+                </div>
                 <div id="connectionsMsg" class="status-msg">{{.I18n.T "accountSettings.loading"}}</div>
                 <div id="providersList" class="providers-list"></div>
                 <p class="section-note">{{.I18n.T "accountSettings.providers"}}</p>
@@ -786,6 +790,29 @@
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
     }
+    // ── OAuth link error (callback redirects here with ?link_error=...) ───
+    function showLinkErrorFromURL() {
+        const params = new URLSearchParams(location.search);
+        const code = params.get('link_error');
+        if (!code) return;
+        const providerId = params.get('provider') || '';
+        const provider = PROVIDERS.find(p => p.id === providerId);
+        const name = provider ? provider.name : providerId;
+        const template = code === 'already_linked' ? t.linkErrorAlreadyLinked : t.linkErrorFailed;
+        document.getElementById('linkErrorText').textContent = formatMessage(template, name);
+        document.getElementById('linkErrorBanner').hidden = false;
+        // Drop the query so a reload doesn't show the error again.
+        params.delete('link_error');
+        params.delete('provider');
+        const qs = params.toString();
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    }
+
+    function dismissLinkError() {
+        document.getElementById('linkErrorBanner').hidden = true;
+    }
+
+    showLinkErrorFromURL();
     loadAll();
 </script>
 {{end}}
