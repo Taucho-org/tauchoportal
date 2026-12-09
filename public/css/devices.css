@@ -1063,7 +1063,7 @@ body {
 .btn-primary { background: #4CAF50; color: white; }
 .btn-primary:hover:not(:disabled) { background: #43a047; }
 .btn-secondary { background: #f0f0f0; color: #333; border: 1px solid #ddd; }
-.btn-secondary:hover { background: #e0e0e0; }
+.btn-secondary:hover { background: #e0e0e0; text-decoration: none; }
 
 
 .howtouse {
