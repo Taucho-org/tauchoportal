@@ -1,0 +1,44 @@
+{{define "page"}}{{template "base" .}}{{end}}
+
+{{define "head"}}
+<link rel="stylesheet" href="/css/privacy-policy.css">
+{{end}}
+
+{{define "content"}}
+<div class="policy-page">
+        <div class="container">
+            <div class="policy-header">
+                <h1>{{.I18n.T "affiliateDisclosure.heading"}}</h1>
+                <p class="last-updated">{{.I18n.T "affiliateDisclosure.lastUpdated"}}</p>
+            </div>
+
+            <div class="policy-content">
+                <section class="policy-section">
+                    <p>{{.I18n.T "affiliateDisclosure.summary"}}</p>
+                </section>
+
+                <section class="policy-section">
+                    <h2>{{.I18n.T "affiliateDisclosure.howTitle"}}</h2>
+                    <p>{{.I18n.T "affiliateDisclosure.how"}}</p>
+                </section>
+
+                <section class="policy-section">
+                    <h2>{{.I18n.T "affiliateDisclosure.independenceTitle"}}</h2>
+                    <p>{{.I18n.T "affiliateDisclosure.independence"}}</p>
+                </section>
+
+                <section class="policy-section">
+                    <h2>{{.I18n.T "affiliateDisclosure.cookiesTitle"}}</h2>
+                    <p>{{.I18n.T "affiliateDisclosure.cookies"}} <a href="/privacy-policy">{{.I18n.T "index.privacylink"}}</a></p>
+                </section>
+
+                <section class="policy-section">
+                    <h2>{{.I18n.T "policy.contactUs"}}</h2>
+                    <div class="contact-box">
+                        <p>Email: webmaster@taucho.org</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+</div>
+{{end}}

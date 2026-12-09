@@ -1,0 +1,149 @@
+/* Top Nav */
+.policy-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background: rgba(0,0,0,0.15);
+    backdrop-filter: blur(4px);
+}
+
+.policy-logo {
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.policy-logo:hover { 
+    text-decoration: none; 
+}
+
+.policy-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.policy-nav-links a {
+    text-decoration: none;
+    font-size: 0.92rem;
+    transition: color 0.2s;
+}
+
+.policy-nav-links a:hover { 
+    text-decoration: none; 
+}
+
+.nav-btn {
+    padding: 0.4rem 1rem;
+    border-radius: 4px;
+    border: 1.5px solid rgba(255,255,255,0.5);
+    transition: all 0.2s;
+}
+
+.nav-btn:hover {
+    background: rgba(255,255,255,0.1); 
+}
+
+.nav-btn-primary {
+    background: white;
+    color: #667eea !important;
+    border-color: white;
+}
+
+.nav-btn-primary:hover {
+    background: rgba(255,255,255,0.9);
+}
+
+.supported-devices-page .shopping-hero h1 {
+    color: #fff;
+}
+
+.supported-devices-disclosure {
+    margin: 1.25rem 0 1.5rem;
+    color: #4d5871;
+    font-size: 0.9rem;
+}
+
+.supported-devices-disclosure a {
+    color: #4c5fd5;
+}
+
+.supported-devices-bridge {
+    margin: 0;
+    color: #8a5a00;
+    font-size: 0.8rem;
+}
+
+.supported-devices-store-link {
+    display: block;
+    margin: 0 1rem 1rem;
+    padding: 0.75rem;
+    border-radius: 8px;
+    background: #667eea;
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.supported-devices-store-link:hover,
+.supported-devices-store-link:focus {
+    background: #4c5fd5;
+    color: #fff;
+    text-decoration: none;
+}
+
+.supported-devices-cta {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.96);
+    text-align: center;
+}
+
+.supported-devices-cta p {
+    margin: 0 0 1rem;
+    color: #29334b;
+    font-size: 1.05rem;
+}
+
+.supported-devices-cta-button {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    border-radius: 999px;
+    background: #253d78;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media (max-width: 620px) {
+    .supported-devices-store-link {
+        margin: 0 0.7rem 0.7rem;
+        padding: 0.65rem;
+        font-size: 0.85rem;
+    }
+}
+
+.supported-devices-page .shopping-product-image {
+    overflow: hidden;
+}
+
+.supported-devices-page .shopping-product-info h2 {
+    border: 0;
+    padding: 0;
+}
+
+@media (max-width: 768px) {
+    .policy-nav {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+    }
+
+    .policy-nav-links {
+        flex-wrap: wrap;
+        gap: 0.5rem 0.9rem;
+    }
+}

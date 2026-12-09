@@ -73,24 +73,27 @@ type pageConfig struct {
 }
 
 var pageRoutes = map[string]pageConfig{
-	"/":                 {Name: "index", TitleKey: "index.title", RequireAuth: false},
-	"/login":            {Name: "login", TitleKey: "login.title", RequireAuth: false},
-	"/register":         {Name: "register", TitleKey: "register.title", RequireAuth: false},
-	"/dashboard":        {Name: "dashboard", TitleKey: "dashboard.title", RequireAuth: true},
-	"/channels":         {Name: "channels", TitleKey: "channels.title", RequireAuth: true},
-	"/channel":          {Name: "channel", TitleKey: "channel.title", RequireAuth: true},
-	"/conditions":       {Name: "conditions", TitleKey: "conditions.title", RequireAuth: true},
-	"/condition":        {Name: "condition", TitleKey: "condition.title", RequireAuth: true},
-	"/devices":          {Name: "devices", TitleKey: "devices.title", RequireAuth: true},
-	"/devices/bridges":  {Name: "bridges", TitleKey: "bridges.title", RequireAuth: true},
-	"/shopping":         {Name: "shopping", TitleKey: "shopping.title", RequireAuth: true},
-	"/brand-settings":   {Name: "brand-settings", TitleKey: "brand-settings.title", RequireAuth: true},
-	"/about":            {Name: "about", TitleKey: "about.title", RequireAuth: false},
-	"/login-settings":   {Name: "login-settings", TitleKey: "login-settings.title", RequireAuth: true},
-	"/account-settings": {Name: "account-settings", TitleKey: "account-settings.title", RequireAuth: true},
-	"/privacy-policy":   {Name: "privacy-policy", TitleKey: "privacy-policy.title", RequireAuth: false},
-	"/terms-of-service": {Name: "terms-of-service", TitleKey: "terms-of-service.title", RequireAuth: false},
-	"/data-deletion":    {Name: "data-deletion", TitleKey: "data-deletion.title", RequireAuth: false},
+	"/":                     {Name: "index", TitleKey: "index.title", RequireAuth: false},
+	"/login":                {Name: "login", TitleKey: "login.title", RequireAuth: false},
+	"/register":             {Name: "register", TitleKey: "register.title", RequireAuth: false},
+	"/dashboard":            {Name: "dashboard", TitleKey: "dashboard.title", RequireAuth: true},
+	"/channels":             {Name: "channels", TitleKey: "channels.title", RequireAuth: true},
+	"/channel":              {Name: "channel", TitleKey: "channel.title", RequireAuth: true},
+	"/conditions":           {Name: "conditions", TitleKey: "conditions.title", RequireAuth: true},
+	"/condition":            {Name: "condition", TitleKey: "condition.title", RequireAuth: true},
+	"/devices":              {Name: "devices", TitleKey: "devices.title", RequireAuth: true},
+	"/devices/bridges":      {Name: "bridges", TitleKey: "bridges.title", RequireAuth: true},
+	"/shopping":             {Name: "shopping", TitleKey: "shopping.title", RequireAuth: true},
+	"/brand-settings":       {Name: "brand-settings", TitleKey: "brand-settings.title", RequireAuth: true},
+	"/about":                {Name: "about", TitleKey: "about.title", RequireAuth: false},
+	"/login-settings":       {Name: "login-settings", TitleKey: "login-settings.title", RequireAuth: true},
+	"/account-settings":     {Name: "account-settings", TitleKey: "account-settings.title", RequireAuth: true},
+	"/privacy-policy":       {Name: "privacy-policy", TitleKey: "privacy-policy.title", RequireAuth: false},
+	"/terms-of-service":     {Name: "terms-of-service", TitleKey: "terms-of-service.title", RequireAuth: false},
+	"/data-deletion":        {Name: "data-deletion", TitleKey: "data-deletion.title", RequireAuth: false},
+	"/supported-devices":    {Name: "supported-devices", TitleKey: "supportedDevices.title", RequireAuth: false},
+	"/affiliate-disclosure": {Name: "affiliate-disclosure", TitleKey: "affiliateDisclosure.title", RequireAuth: false},
+	"/contact":              {Name: "contact", TitleKey: "contact.title", RequireAuth: false},
 }
 
 type Server struct {
@@ -695,7 +698,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		data.Channels = pageData
 	}
 
-	if cfg.Name == "shopping" {
+	if cfg.Name == "shopping" || cfg.Name == "supported-devices" {
 		data.Brands = api.BrandList.ListAll()
 	}
 

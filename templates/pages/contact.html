@@ -1,0 +1,27 @@
+{{define "page"}}{{template "base" .}}{{end}}
+
+{{define "head"}}
+<link rel="stylesheet" href="/css/privacy-policy.css">
+{{end}}
+
+{{define "content"}}
+<div class="policy-page">
+        <div class="container">
+            <div class="policy-header">
+                <h1>{{.I18n.T "contact.heading"}}</h1>
+            </div>
+
+            <div class="policy-content">
+                <section class="policy-section">
+                    <p>{{.I18n.T "contact.intro"}}</p>
+                    <div class="contact-box">
+                        <p><strong>{{.I18n.T "policy.tauchoTeam"}}</strong></p>
+                        <p>Email: <a href="mailto:webmaster@taucho.org">webmaster@taucho.org</a></p>
+                        <p>Website: <a href="https://taucho.org">taucho.org</a></p>
+                    </div>
+                    <p>{{.I18n.T "contact.partners"}}</p>
+                </section>
+            </div>
+        </div>
+</div>
+{{end}}

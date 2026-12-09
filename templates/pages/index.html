@@ -16,6 +16,7 @@
             <div class="lp-nav-menu" id="headerdropdown">
                 <a href="#how" class="lp-nav-link" onclick="closeLpMenu()">{{.I18n.T "index.howitworklink"}}</a>
                 <a href="#platforms" class="lp-nav-link" onclick="closeLpMenu()">{{.I18n.T "index.navPlatforms"}}</a>
+                <a href="/supported-devices" class="lp-nav-link">{{.I18n.T "supportedDevices.navLink"}}</a>
                 <a href="/about" class="lp-nav-link">{{.I18n.T "index.aboutlink"}}</a>
                 <select class="language-selector" title="{{.I18n.T "index.languageSelectorTitle"}}" aria-label="{{.I18n.T "index.languageSelectorTitle"}}" onchange="window.location='/set-lang?lang='+this.value+'&back='+encodeURIComponent(window.location.pathname)">
                     <option value="en" {{if eq .Lang "en"}}selected{{end}}>English</option>
@@ -257,6 +258,8 @@
                 <a href="/about">{{.I18n.T "index.footerAbout"}}</a>
                 <a href="/privacy-policy">{{.I18n.T "index.privacylink"}}</a>
                 <a href="/terms-of-service">{{.I18n.T "index.termslink"}}</a>
+                <a href="/supported-devices">{{.I18n.T "supportedDevices.navLink"}}</a>
+                <a href="/affiliate-disclosure">{{.I18n.T "affiliateDisclosure.heading"}}</a>
                 <a href="/contact">{{.I18n.T "index.contactlink"}}</a>
                 <a href="/login">{{.I18n.T "nav.signIn"}}</a>
                 <a href="/register">{{.I18n.T "nav.createAccount"}}</a>
