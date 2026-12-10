@@ -55,6 +55,8 @@ type ConditionForTemplate struct {
 	DeviceAction       string
 	DeviceActionParams string
 	TriggeringDevice   string
+	// RevertAfterSeconds > 0: the device changes back after that many seconds.
+	RevertAfterSeconds int
 }
 
 // PageData contains all data needed to render a page
@@ -314,6 +316,7 @@ func PrepareConditionsPageData(api *API, channelID string) *ConditionsPageData {
 			DeviceAction:       c.DeviceAction,
 			DeviceActionParams: string(deviceActionParamsJSON),
 			TriggeringDevice:   triggeringDevice,
+			RevertAfterSeconds: c.RevertAfterSeconds,
 		})
 	}
 
@@ -772,6 +775,7 @@ func PrepareConditionPageData(api *API, channelID, conditionID string, translato
 		DeviceID:           condition.DeviceId,
 		DeviceAction:       condition.DeviceAction,
 		DeviceActionParams: string(deviceActionParamsJSON),
+		RevertAfterSeconds: condition.RevertAfterSeconds,
 	}
 
 	// Fetch condition templates for this event type

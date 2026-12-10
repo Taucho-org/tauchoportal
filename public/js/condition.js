@@ -4,7 +4,8 @@
  * Uses modal dialog for template and parameter selection
  */
 function conditionUiMessage(key, fallback) {
-    return window._i18nMsg?.[key] || fallback;
+    // globalThis is window in the browser; tests run without a window.
+    return globalThis._i18nMsg?.[key] || fallback;
 }
 
 function parseDeviceTemplateBody(bodyTemplate) {
@@ -116,6 +117,7 @@ class DeviceActionHandler {
             if (this.jsonTextarea?.value.trim()) {
                 this.loadFromJson();
             }
+            this.initRevertControl();
             await this.loadGroupDeviceNames();
         } catch (error) {
             console.error('Failed to initialize DeviceActionHandler:', error);
@@ -341,6 +343,8 @@ class DeviceActionHandler {
         if (this.jsonTextarea) {
             this.jsonTextarea.value = JSON.stringify({ device_group_id: this.selectedGroupId, template_id: null, device_action_body: null });
         }
+        this.updateRevertVisibility();
+        this.refreshRevertSupport();
         if (!groupId) {
             this.renderGroupDevices(null);
             return;
@@ -1090,7 +1094,7 @@ class DeviceActionHandler {
             // No device action configured: the condition is saved without a device
             // and can be linked to one later. On update this also unlinks any
             // device the condition had; create ignores the flag.
-            return { clear_device_action: true };
+            return { clear_device_action: true, revert_after_seconds: 0 };
         }
         if (!hasGroup) {
             throw new Error(conditionUiMessage('condition.ui.selectDeviceGroupRequired', 'Please select a device group'));
@@ -1102,8 +1106,161 @@ class DeviceActionHandler {
         return {
             device_group_id: params.device_group_id,
             device_action_body: params.device_action_body,
-            template_id: this.parseTemplateId(params.template_id)
+            template_id: this.parseTemplateId(params.template_id),
+            revert_after_seconds: this.getRevertAfterSeconds()
         };
+    }
+
+    // ----- "After the action": keep the new state or change back -----
+
+    initRevertControl() {
+        this.revertSection = this.mainContainer.querySelector('#revertSection');
+        if (!this.revertSection) return;
+        this.revertSecondsInput = this.revertSection.querySelector('#revertSeconds');
+        const saved = parseInt(this.revertSection.dataset.seconds || '0', 10);
+        if (saved > 0) {
+            this.setRevertMode('revert');
+            if (this.revertSecondsInput) this.revertSecondsInput.value = String(saved);
+        }
+        this.revertSection.querySelectorAll('input[name="revertMode"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                this.updateRevertVisibility();
+                this.refreshRevertSupport();
+            });
+        });
+        if (this.revertSecondsInput) {
+            // Typing a time means "change back".
+            this.revertSecondsInput.addEventListener('focus', () => {
+                if (this.revertMode() !== 'revert') {
+                    this.setRevertMode('revert');
+                    this.updateRevertVisibility();
+                    this.refreshRevertSupport();
+                }
+            });
+        }
+        this.updateRevertVisibility();
+        this.refreshRevertSupport();
+    }
+
+    revertMode() {
+        return this.revertSection?.querySelector('input[name="revertMode"]:checked')?.value || 'keep';
+    }
+
+    setRevertMode(mode) {
+        const radio = this.revertSection?.querySelector(`input[name="revertMode"][value="${mode}"]`);
+        if (radio) radio.checked = true;
+    }
+
+    updateRevertVisibility() {
+        if (!this.revertSection) return;
+        this.revertSection.style.display = this.selectedGroupId ? '' : 'none';
+        const details = this.revertSection.querySelector('#revertDetails');
+        if (details) details.style.display = this.revertMode() === 'revert' ? '' : 'none';
+        this.revertSection.classList.toggle('is-active', this.revertMode() === 'revert');
+    }
+
+    // 0 keeps the new state; otherwise the whole seconds to change back after.
+    getRevertAfterSeconds() {
+        if (!this.revertSection || this.revertMode() !== 'revert') return 0;
+        const min = Number(this.revertSecondsInput?.min || 3);
+        const max = Number(this.revertSecondsInput?.max || 600);
+        const raw = String(this.revertSecondsInput?.value ?? '').trim();
+        const seconds = Number(raw);
+        if (raw === '' || !Number.isInteger(seconds) || seconds < min || seconds > max) {
+            throw new Error(conditionUiMessage('condition.revert.invalidSeconds', 'Change back time must be a whole number of seconds between {0} and {1}')
+                .replace('{0}', String(min)).replace('{1}', String(max)));
+        }
+        return seconds;
+    }
+
+    // The draft action as saved in the JSON textarea, or null.
+    revertDraft() {
+        try {
+            const params = JSON.parse(this.jsonTextarea?.value || 'null');
+            const body = params?.device_action_body;
+            if (!params?.device_group_id || !body || typeof body !== 'object' || Object.keys(body).length === 0) return null;
+            return { device_group_id: params.device_group_id, device_action_body: body, template_id: params.template_id ?? null };
+        } catch {
+            return null;
+        }
+    }
+
+    async refreshRevertSupport() {
+        const box = this.revertSection?.querySelector('#revertSupport');
+        if (!box) return;
+        if (this.revertMode() !== 'revert' || !this.selectedGroupId) {
+            box.innerHTML = '';
+            return;
+        }
+        const draft = this.revertDraft();
+        if (!draft) {
+            box.innerHTML = '';
+            const hint = document.createElement('p');
+            hint.className = 'revert-support-empty';
+            hint.textContent = conditionUiMessage('condition.revert.chooseAction', 'Choose an action to see what each device puts back.');
+            box.appendChild(hint);
+            return;
+        }
+        const version = this.revertSupportVersion = (this.revertSupportVersion || 0) + 1;
+        box.textContent = conditionUiMessage('condition.revert.checking', 'Checking the devices...');
+        try {
+            const response = await fetch('/api/conditions/revert-support', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(draft)
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const result = await response.json();
+            if (version !== this.revertSupportVersion) return;
+            this.renderRevertSupport(box, result.devices || []);
+        } catch (error) {
+            if (version !== this.revertSupportVersion) return;
+            console.warn('Could not check change-back support:', error);
+            box.textContent = conditionUiMessage('condition.revert.checkFailed', 'Could not check which devices can change back. You can still save.');
+        }
+    }
+
+    renderRevertSupport(box, devices) {
+        box.innerHTML = '';
+        const fieldName = field => conditionUiMessage(`condition.revert.field.${field}`, field);
+        const list = document.createElement('ul');
+        list.className = 'revert-support-list';
+        let sceneWarning = false;
+        devices.forEach(device => {
+            const item = document.createElement('li');
+            const name = device.device_name || device.device_id || conditionUiMessage('condition.ui.unnamed', 'Unnamed');
+            const icon = document.createElement('span');
+            icon.className = 'revert-support-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            const text = document.createElement('span');
+            if (device.supported) {
+                item.className = 'revert-ok';
+                icon.textContent = '↩';
+                const fields = (device.fields || []).map(fieldName).join(conditionUiMessage('condition.revert.fieldSeparator', ', '));
+                text.textContent = conditionUiMessage('condition.revert.deviceRestores', '{0}: puts back {1}')
+                    .replace('{0}', name).replace('{1}', fields);
+                sceneWarning = sceneWarning || !!device.scene_warning;
+            } else {
+                item.className = 'revert-no';
+                icon.textContent = '—';
+                const key = device.reason === 'action' ? 'condition.revert.reasonAction' : 'condition.revert.reasonBrand';
+                const fallback = device.reason === 'action'
+                    ? '{0}: this action has nothing to put back, so it stays as set'
+                    : '{0}: {1} can\'t change back yet, so it stays as set';
+                text.textContent = conditionUiMessage(key, fallback).replace('{0}', name).replace('{1}', device.brand || '');
+            }
+            item.appendChild(icon);
+            item.appendChild(text);
+            list.appendChild(item);
+        });
+        box.appendChild(list);
+        if (sceneWarning) {
+            const warning = document.createElement('p');
+            warning.className = 'revert-scene-warning';
+            warning.textContent = conditionUiMessage('condition.revert.sceneWarning', 'This action starts a scene or effect. Devices go back to their previous color, not to a scene they were showing before.');
+            box.appendChild(warning);
+        }
     }
 
     loadFromJson() {
@@ -1128,6 +1285,7 @@ class DeviceActionHandler {
                 groupSelect.value = this.selectedGroupId;
             }
             this.showGroupDevices(this.selectedGroupId);
+            this.updateRevertVisibility();
             
             this.configurationError = null;
         } catch (e) {
@@ -1185,6 +1343,7 @@ class DeviceActionHandler {
     saveAndClose() {
         if (this.updateJsonFromForm()) {
             this.closeModal();
+            this.refreshRevertSupport();
         } else {
             alert(this.configurationError);
         }

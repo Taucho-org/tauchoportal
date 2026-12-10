@@ -157,7 +157,7 @@ test('saved group and per-field logic reload and can be edited again', () => {
     instance.loadFromJson();
     assert.equal(instance.selectedTemplateId, '__custom__');
     assert.deepEqual(plain(instance.buildActionParams()), saved);
-    assert.deepEqual(plain(instance.getActionParams()), saved);
+    assert.deepEqual(plain(instance.getActionParams()), { ...saved, revert_after_seconds: 0 });
     instance.deviceGroups = [];
     assert.throws(() => instance.getActionParams(), /device group is unavailable/);
 });
@@ -183,7 +183,50 @@ test('saved preset reopens with its ID and values, not template defaults', async
     await instance.editConfiguration();
     assert.equal(select.value, '7');
     assert.equal(instance.selectedTemplateId, '7');
-    assert.deepEqual(plain(instance.getActionParams()), saved);
+    assert.deepEqual(plain(instance.getActionParams()), { ...saved, revert_after_seconds: 0 });
+});
+
+function revertSection(mode, seconds) {
+    const radios = ['keep', 'revert'].map(value => ({ value, checked: value === mode }));
+    const input = { value: String(seconds), min: '3', max: '600' };
+    return {
+        dataset: {},
+        style: {},
+        classList: { toggle() {} },
+        querySelector(selector) {
+            if (selector === 'input[name="revertMode"]:checked') return radios.find(radio => radio.checked) || null;
+            if (selector === '#revertSeconds') return input;
+            return null;
+        }
+    };
+}
+
+test('change back after N seconds is saved with the action and validated', () => {
+    const instance = handler();
+    instance.jsonTextarea.value = JSON.stringify({ device_group_id: 'group-1', template_id: '7', device_action_body: { enabled: false } });
+    instance.modalElement.style.display = 'none';
+
+    instance.revertSection = revertSection('keep', 30);
+    instance.revertSecondsInput = instance.revertSection.querySelector('#revertSeconds');
+    assert.equal(instance.getActionParams().revert_after_seconds, 0, 'keep the new state sends 0 even with a time typed');
+
+    instance.revertSection = revertSection('revert', 30);
+    instance.revertSecondsInput = instance.revertSection.querySelector('#revertSeconds');
+    assert.equal(instance.getActionParams().revert_after_seconds, 30);
+
+    for (const bad of ['', '2', '601', '7.5', 'abc']) {
+        instance.revertSecondsInput.value = bad;
+        assert.throws(() => instance.getActionParams(), /between 3 and 600/, `"${bad}" must be refused`);
+    }
+});
+
+test('a condition without a device never keeps a change-back time', () => {
+    const instance = handler();
+    instance.jsonTextarea.value = JSON.stringify({ device_group_id: null, template_id: null, device_action_body: null });
+    instance.modalElement.style.display = 'none';
+    instance.revertSection = revertSection('revert', 30);
+    instance.revertSecondsInput = instance.revertSection.querySelector('#revertSeconds');
+    assert.deepEqual(plain(instance.getActionParams()), { clear_device_action: true, revert_after_seconds: 0 });
 });
 
 test('missing saved templates require replacement and invalid IDs are rejected', async () => {

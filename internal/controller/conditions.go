@@ -94,6 +94,7 @@ type Condition struct {
 	DeviceActionParams ConditionDeviceActionParams `json:"device_action_params"`
 	DeviceActionBody   map[string]interface{}      `json:"device_action_body,omitempty"`
 	DeviceGroupId      string                      `json:"device_group_id"`
+	RevertAfterSeconds int                         `json:"revert_after_seconds"`
 	LastTriggeredAt    string                      `json:"last_triggered_at"`
 	CreatedAt          string                      `json:"created_at"`
 	UpdatedAt          string                      `json:"updated_at"`
