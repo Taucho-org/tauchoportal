@@ -2278,5 +2278,7 @@
   "condition.revert.sceneWarning": "This action starts a scene or effect. Devices go back to their previous color, not to a scene they were showing before.",
   "condition.revert.invalidSeconds": "Change back time must be a whole number of seconds between {0} and {1}",
   "conditions.revertBadge": "{0}s",
-  "conditions.revertBadgeTitle": "Changes back after {0} seconds"
+  "conditions.revertBadgeTitle": "Changes back after {0} seconds",
+  "supportedDevices.viewOnAmazon": "View on Amazon",
+  "affiliateDisclosure.amazon": "As an Amazon Associate, Taucho earns from qualifying purchases."
 }

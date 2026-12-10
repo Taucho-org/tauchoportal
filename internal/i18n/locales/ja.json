@@ -2278,5 +2278,7 @@
   "condition.revert.sceneWarning": "このアクションはシーンやエフェクトを開始します。デバイスは以前の色に戻りますが、以前表示していたシーンには戻りません。",
   "condition.revert.invalidSeconds": "元に戻すまでの時間は{0}〜{1}秒の整数で指定してください",
   "conditions.revertBadge": "{0}秒後に戻す",
-  "conditions.revertBadgeTitle": "{0}秒後に元に戻します"
+  "conditions.revertBadgeTitle": "{0}秒後に元に戻します",
+  "supportedDevices.viewOnAmazon": "Amazonで見る",
+  "affiliateDisclosure.amazon": "Amazonのアソシエイトとして、Tauchoは適格販売により収入を得ています。"
 }

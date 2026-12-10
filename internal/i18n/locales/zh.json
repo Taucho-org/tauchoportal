@@ -2278,5 +2278,7 @@
   "condition.revert.sceneWarning": "此動作會啟動情境或特效。裝置會恢復為先前的顏色，而不是先前顯示的情境。",
   "condition.revert.invalidSeconds": "恢復原狀的時間必須是 {0} 到 {1} 秒之間的整數",
   "conditions.revertBadge": "{0} 秒後恢復",
-  "conditions.revertBadgeTitle": "{0} 秒後恢復原狀"
+  "conditions.revertBadgeTitle": "{0} 秒後恢復原狀",
+  "supportedDevices.viewOnAmazon": "在 Amazon 查看",
+  "affiliateDisclosure.amazon": "作為 Amazon 聯盟會員，Taucho 會從符合資格的購買中賺取收入。"
 }
