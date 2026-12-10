@@ -1005,3 +1005,278 @@ transform: scale(0.98);
     0%, 40% { box-shadow: 0 0 0 3px #f59e0b; }
     100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
 }
+
+/* =============================================
+   Kasa: model finder (no store data; find by the label's model number)
+   ============================================= */
+.catalog-kasa .kasa-model-hint {
+    margin: 10px 16px 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #555;
+}
+
+.kasa-type-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 16px 0;
+}
+
+.kasa-type-chip {
+    padding: 5px 11px;
+    border: 1px solid #d0d7e2;
+    border-radius: 999px;
+    background: #fff;
+    color: #444;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.kasa-type-chip:hover { border-color: #1976d2; color: #1976d2; }
+.kasa-type-chip.active { background: #1976d2; border-color: #1976d2; color: #fff; }
+.kasa-chip-count { opacity: 0.7; margin-left: 2px; }
+
+.kasa-group + .kasa-group { margin-top: 18px; }
+
+.kasa-group-title,
+.hubspace-group-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+.kasa-group-count,
+.hubspace-group-count {
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #eef2f7;
+    color: #667;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 18px;
+}
+
+.kasa-model-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+}
+
+.kasa-model-card {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 6px 12px;
+    padding: 10px;
+    border: 1px solid #e3e6ea;
+    border-radius: 10px;
+    background: #fff;
+    transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.kasa-model-card:hover { border-color: #c5d3e6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+
+.kasa-model-picture {
+    grid-row: 1 / span 2;
+    width: 72px;
+    height: 72px;
+    border-radius: 8px;
+    background: #f4f6f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.kasa-model-picture img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.kasa-model-icon { font-size: 30px; line-height: 1; }
+
+.kasa-model-body { min-width: 0; }
+
+.kasa-model-code {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 5px;
+    background: #1f2937;
+    color: #fff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.kasa-model-name {
+    margin: 4px 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #222;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kasa-capabilities,
+.hubspace-capabilities { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.kasa-capability,
+.hubspace-capability {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #eef4fb;
+    color: #1d4f91;
+    font-size: 11px;
+    line-height: 17px;
+}
+
+.kasa-capability-color,
+.hubspace-capability-color {
+    background: linear-gradient(90deg, #fde2e4, #e2ecfd, #e3f9e5);
+    color: #6b2f8f;
+}
+
+.kasa-capability-color_temperature,
+.hubspace-capability-color_temperature { background: #fff4e0; color: #8a5a00; }
+
+.kasa-model-description {
+    margin: 5px 0 0;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: #666;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.kasa-own-btn { grid-column: 2; justify-self: start; flex: none; }
+
+.kasa-unsupported-note {
+    margin: 0 16px 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #f6f7f9;
+    color: #555;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+/* =============================================
+   Hubspace: connect first, then a compact list of known models (no photos)
+   ============================================= */
+.hubspace-steps {
+    list-style: none;
+    margin: 12px 16px 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.hubspace-steps li {
+    display: flex;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #dbe7f5;
+    border-radius: 10px;
+    background: #f5f9ff;
+}
+
+.hubspace-step-number {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #1976d2;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 22px;
+    text-align: center;
+}
+
+.hubspace-steps strong { display: block; font-size: 13px; color: #1a2b44; }
+.hubspace-steps p { margin: 3px 0 0; font-size: 12px; line-height: 1.4; color: #555; }
+
+.hubspace-connect-link {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #1976d2;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.hubspace-connect-link:hover { background: #1565c0; }
+
+.hubspace-region-note { margin: 8px 16px 0; font-size: 12px; color: #666; }
+
+.hubspace-models-header {
+    margin: 16px 16px 0;
+    padding-top: 12px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.hubspace-models-header h3 { margin: 0; font-size: 15px; font-weight: 600; color: #222; }
+.hubspace-models-header p { margin: 2px 0 8px; font-size: 12px; color: #666; }
+
+.hubspace-group + .hubspace-group { margin-top: 14px; }
+
+.hubspace-model-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #e3e6ea;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.hubspace-model-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    background: #fff;
+}
+
+.hubspace-model-row + .hubspace-model-row { border-top: 1px solid #eef0f2; }
+.hubspace-model-row:hover { background: #fafcff; }
+
+.hubspace-model-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #f4f6f8;
+    font-size: 20px;
+    line-height: 36px;
+    text-align: center;
+}
+
+.hubspace-model-body { flex: 1; min-width: 0; }
+.hubspace-model-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 3px; }
+.hubspace-model-heading h5 { margin: 0; font-size: 13px; font-weight: 600; color: #222; }
+
+.hubspace-model-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: #667;
+}
+
+.hubspace-model-description { margin: 4px 0 0; font-size: 11.5px; line-height: 1.4; color: #666; }
+.hubspace-own-btn { flex: none; white-space: nowrap; }
+
+@media (max-width: 640px) {
+    .hubspace-steps { grid-template-columns: 1fr; }
+    .kasa-model-grid { grid-template-columns: 1fr; }
+    .hubspace-model-row { flex-wrap: wrap; }
+    .hubspace-own-btn { margin-left: 48px; }
+}
