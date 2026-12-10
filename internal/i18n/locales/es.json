@@ -2278,5 +2278,7 @@
   "condition.revert.sceneWarning": "Esta acción inicia una escena o un efecto. Los dispositivos vuelven a su color anterior, no a una escena que mostraban antes.",
   "condition.revert.invalidSeconds": "El tiempo debe ser un número entero de segundos entre {0} y {1}",
   "conditions.revertBadge": "{0} s",
-  "conditions.revertBadgeTitle": "Vuelve al estado anterior después de {0} segundos"
+  "conditions.revertBadgeTitle": "Vuelve al estado anterior después de {0} segundos",
+  "supportedDevices.viewOnAmazon": "Ver en Amazon",
+  "affiliateDisclosure.amazon": "Como Afiliado de Amazon, Taucho obtiene ingresos por las compras adscritas que cumplen los requisitos aplicables."
 }

@@ -2277,5 +2277,7 @@
   "condition.revert.sceneWarning": "Diese Aktion startet eine Szene oder einen Effekt. Die Geräte kehren zu ihrer vorherigen Farbe zurück, nicht zu einer zuvor angezeigten Szene.",
   "condition.revert.invalidSeconds": "Die Zeit bis zum Zurücksetzen muss eine ganze Zahl zwischen {0} und {1} Sekunden sein",
   "conditions.revertBadge": "{0} s",
-  "conditions.revertBadgeTitle": "Wird nach {0} Sekunden zurückgesetzt"
+  "conditions.revertBadgeTitle": "Wird nach {0} Sekunden zurückgesetzt",
+  "supportedDevices.viewOnAmazon": "Bei Amazon ansehen",
+  "affiliateDisclosure.amazon": "Als Amazon-Partner verdient Taucho an qualifizierten Verkäufen."
 }

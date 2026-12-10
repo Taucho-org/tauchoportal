@@ -57,7 +57,7 @@
 
     function storeUrl(product) {
         const url = product.offer_url || '';
-        return /^https:\/\//i.test(url) ? url : '';
+        return /^https:\/\//i.test(url) || url.startsWith('/api/catalog/products/redirect?') ? url : '';
     }
 
     function renderProducts(products) {
@@ -85,7 +85,7 @@
                 ? `<p class="supported-devices-coupon">${escapeHtml(translate('switchbotCoupon'))} <code>10UPHLQH0UJTWS</code></p>`
                 : '';
             const action = url
-                ? `<a class="supported-devices-store-link" href="${escapeHtml(url)}" target="_blank" rel="sponsored noopener noreferrer">${escapeHtml(translate('viewAtStore', { brand: brandNames.get(product.brand_id) || product.brand_id }))}</a>`
+                ? `<a class="supported-devices-store-link" href="${escapeHtml(url)}" target="_blank" rel="sponsored noopener noreferrer">${escapeHtml(product.buy_on_amazon ? translate('viewOnAmazon') : translate('viewAtStore', { brand: brandNames.get(product.brand_id) || product.brand_id }))}</a>`
                 : '';
 
             return `

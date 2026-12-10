@@ -2278,5 +2278,7 @@
   "condition.revert.sceneWarning": "이 동작은 장면이나 효과를 시작합니다. 기기는 이전 색상으로 돌아가며, 이전에 표시하던 장면으로는 돌아가지 않습니다.",
   "condition.revert.invalidSeconds": "되돌리기 시간은 {0}~{1}초 사이의 정수여야 합니다",
   "conditions.revertBadge": "{0}초 후 복귀",
-  "conditions.revertBadgeTitle": "{0}초 후 원래대로 되돌립니다"
+  "conditions.revertBadgeTitle": "{0}초 후 원래대로 되돌립니다",
+  "supportedDevices.viewOnAmazon": "Amazon에서 보기",
+  "affiliateDisclosure.amazon": "Taucho는 Amazon 어소시에이트로서 적격 구매에 대해 수익을 얻습니다."
 }
