@@ -1,4 +1,9 @@
-{{/* TP-Link Kasa Smart Devices - API-Driven Catalog */}}
+{{/* TP-Link Kasa Smart Devices - API-Driven Catalog.
+   Kasa has no web store Taucho can read, so every row is a known model (model
+   code, capabilities; official text and photos for the current models) and
+   there are no prices. This catalog is laid out as a model finder: everything
+   loads at once, grouped by device type, searchable by the model number on the
+   device's label. */}}
 {{define "catalog-kasa"}}
 <script>
 // Initialize merged i18n namespace on first load
@@ -9,92 +14,121 @@ if (typeof window._i18nCatalog === 'undefined') {
 Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "catalog.kasa"}});
 </script>
 <div class="catalog-kasa brand-catalog" data-brand="kasa">
-  <div class="catalog-header-section"><h2>{{.I18n.T "catalog.kasa.title"}}</h2><div class="search-box"><input type="text" id="kasaSearch" placeholder="{{.I18n.T "catalog.searchPlaceholder"}}"><button type="button" class="btn-icon" onclick="clearKasaSearch()">✕</button></div></div>
+  <div class="catalog-header-section"><h2>{{.I18n.T "catalog.kasa.title"}}</h2><div class="search-box"><input type="text" id="kasaSearch" placeholder="{{.I18n.T "catalog.kasa.searchPlaceholder"}}" autocomplete="off"><button type="button" class="btn-icon" onclick="clearKasaSearch()" aria-label="{{.I18n.T "catalog.kasa.clearSearch"}}">✕</button></div></div>
+  <p class="kasa-model-hint"><span aria-hidden="true">🏷️</span> {{.I18n.T "catalog.kasa.modelHint"}}</p>
   <div class="catalog-bridge-banner kasa-bridge-banner" role="note"><span class="catalog-bridge-banner-icon" aria-hidden="true">📡</span><div class="catalog-bridge-banner-body"><strong>{{.I18n.T "catalog.bridgeBannerTitle"}}</strong><p>{{replace (.I18n.T "catalog.bridgeBannerSome") "{brand}" "Kasa"}}</p></div><button type="button" class="catalog-bridge-banner-link" onclick="showTauchoBridgeCard()">{{.I18n.T "catalog.bridgeBannerLink"}}</button></div>
-  <div class="catalog-tabs">
-    <button class="tab-btn active" onclick="switchKasaTab(event, '')">{{.I18n.T "catalog.allProducts"}}</button>
-    <button class="tab-btn" onclick="switchKasaTab(event, 'Bulbs')">{{.I18n.T "catalog.bulbs"}}</button>
-    <button class="tab-btn" onclick="switchKasaTab(event, 'Switches &amp; Dimmers')">{{.I18n.T "catalog.switches"}}</button>
-    <button class="tab-btn" onclick="switchKasaTab(event, 'Smart Plugs')">{{.I18n.T "catalog.plugs"}}</button>
-  </div>
-  <div class="catalog-products-wrapper">
+  <div class="kasa-type-chips" id="kasaTypeChips" role="tablist"></div>
+  <div class="catalog-products-wrapper kasa-finder">
     <div id="kasaLoading" class="loading-state" style="display: none;"><div>⏳</div><div>{{.I18n.T "catalog.loading"}}</div></div>
-    <div id="kasaError" class="error-state" style="display: none;"><div>⚠️</div><div id="errorMessage"></div><button type="button" class="retry-btn" onclick="loadKasaProducts()">{{.I18n.T "catalog.retry"}}</button></div>
-    <div id="kasaEmpty" class="empty-state" style="display: none;"><div>📭</div><div>{{.I18n.T "catalog.noResults"}}</div></div>
-    <div id="kasaProductsGrid" class="catalog-products"></div>
+    <div id="kasaError" class="error-state" style="display: none;"><div>⚠️</div><div id="kasaErrorMessage"></div><button type="button" class="retry-btn" onclick="loadKasaProducts()">{{.I18n.T "catalog.retry"}}</button></div>
+    <div id="kasaEmpty" class="empty-state" style="display: none;"><div>📭</div><div>{{.I18n.T "catalog.kasa.noMatch"}}</div></div>
+    <div id="kasaGroups"></div>
   </div>
-  <div id="kasaPagination" class="pagination-controls" style="display: none;">
-    <button type="button" onclick="previousKasaPage()" disabled>{{.I18n.T "catalog.previous"}}</button>
-    <div class="pageInfo">{{replace (replace (.I18n.T "catalog.pageInfo") "{page}" "1") "{total}" "1"}}</div>
-    <button type="button" onclick="nextKasaPage()" disabled>{{.I18n.T "catalog.next"}}</button>
-  </div>
+  <p class="kasa-unsupported-note">{{.I18n.T "catalog.kasa.unsupportedNote"}}</p>
   <div class="catalog-footer">
-    <span id="resultCount">{{.I18n.T "catalog.wifiEnabled"}}</span>
+    <span id="kasaResultCount">{{.I18n.T "catalog.wifiEnabled"}}</span>
     <a href="https://www.kasasmart.com/" target="_blank" rel="noopener noreferrer">{{ replace (.I18n.T "catalog.visitBrand") "{brand}" "TP-Link Kasa"}}</a>
   </div>
 </div>
 <script>
 function tKasa(key, replacements = {}) { let value = window._i18nCatalog[key] || key; Object.keys(replacements).forEach(k => { value = value.replace(`{${k}}`, replacements[k]); }); return value; }
-const kasaCatalogState = { currentPage: 0, limit: 20, search: '', category: '', currentData: null, isLoading: false };
+// Device types, in the order a streamer is most likely to own them.
+const KASA_TYPES = [
+  { id: 'plugs', icon: '🔌', label: 'catalog.kasa.typePlugs', categories: ['Smart Plugs'] },
+  { id: 'switches', icon: '🎚️', label: 'catalog.kasa.typeSwitches', categories: ['Switches & Dimmers'] },
+  { id: 'bulbs', icon: '💡', label: 'catalog.kasa.typeBulbs', categories: ['Bulbs'] },
+  { id: 'strips', icon: '🌈', label: 'catalog.kasa.typeStrips', categories: ['Strip Lights'] },
+];
+const KASA_OTHER_TYPE = { id: 'other', icon: '✨', label: 'catalog.kasa.typeOther', categories: [] };
+// Template capability names (power, relay_power, strip_color, ...) to the four things a user cares about.
+const KASA_CAPABILITY_LABELS = [
+  ['power', 'catalog.kasa.capPower'],
+  ['brightness', 'catalog.kasa.capBrightness'],
+  ['color', 'catalog.kasa.capColor'],
+  ['color_temperature', 'catalog.kasa.capWhite'],
+];
+const kasaCatalogState = { products: [], search: '', type: '', isLoading: false };
 document.addEventListener('DOMContentLoaded', () => { loadKasaProducts(); setupKasaSearchHandler(); });
-async function loadKasaProducts() { if (kasaCatalogState.isLoading) return; kasaCatalogState.isLoading = true; showKasaLoading(true); hideKasaError(); try { const params = new URLSearchParams({ brand_id: 'kasa', language: kasaCatalogLanguage(), currency: kasaCatalogCurrency(), active_only: 'true', with_templates_only: 'true', limit: kasaCatalogState.limit, offset: kasaCatalogState.currentPage * kasaCatalogState.limit, category: kasaCatalogState.category, search: kasaCatalogState.search, sort_by: 'name' }); const response = await fetch(`/api/catalog/products?${params}`); if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`); const data = await response.json(); kasaCatalogState.currentData = data; renderKasaProducts(data.products); updateKasaPagination(data.pagination); updateKasaResultCount(data.pagination); showKasaLoading(false); } catch (error) { console.error('Error loading Kasa products:', error); showKasaError(tKasa('catalog.noResults')); showKasaLoading(false); } finally { kasaCatalogState.isLoading = false; } }
-function renderKasaProducts(products) { const grid = document.getElementById('kasaProductsGrid'); if (!products || products.length === 0) { grid.innerHTML = ''; document.getElementById('kasaEmpty').style.display = 'block'; return; } document.getElementById('kasaEmpty').style.display = 'none'; grid.innerHTML = products.map(product => `<div class="catalog-card-v2" data-product-id="${product.id}" data-category="${product.category}">${kasaImageHtml(product)}<div class="product-details"><div>${kasaNameHtml(product)}<p>${tKasa('catalog.productCategory', { category: product.category })}</p>${product.requires_bridge ? `<p class="catalog-bridge-tag" title="${tKasa('catalog.needsBridgeHint')}">${tKasa('catalog.needsBridge')}</p>` : ''}${kasaStoreHtml(product)}<div class="product-actions">${(product.supported_actions || []).map(action => { const actionLabel = { 'set_color': tKasa('catalog.actionColor'), 'set_brightness': tKasa('catalog.actionBrightness'), 'turn_on': tKasa('catalog.actionPower'), 'turn_off': tKasa('catalog.actionPower') }[action] || action; return `<span class="action-tag-pill">${actionLabel}</span>`; }).join('')}</div></div><div style="display: flex; gap: 6px;"><button type="button" class="btn-quick-add" onclick="addKasaProduct('${product.id}', '${product.name.replace(/'/g, "\\'")}', 'kasa')">${tKasa('catalog.addDevice')}</button>${product.purchase_url ? `<a href="${product.purchase_url}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="flex: 1; text-align: center; text-decoration: none;">${tKasa('catalog.buyNow')}</a>` : ''}</div></div></div>`).join(''); }
-function updateKasaPagination(pagination) { const paginationDiv = document.getElementById('kasaPagination'); const buttons = paginationDiv.querySelectorAll('button'); const pageInfo = paginationDiv.querySelector('.pageInfo'); const currentPage = Math.floor(pagination.offset / pagination.limit) + 1; const totalPages = pagination.total_pages; pageInfo.textContent = tKasa('catalog.pageInfo', { page: currentPage, total: totalPages }); buttons[0].disabled = !pagination.has_previous; buttons[1].disabled = !pagination.has_next; if (totalPages > 1) paginationDiv.style.display = 'flex'; else paginationDiv.style.display = 'none'; }
-function updateKasaResultCount(pagination) { const resultCount = document.getElementById('resultCount'); const start = pagination.offset + 1; const end = Math.min(pagination.offset + pagination.limit, pagination.total); resultCount.textContent = tKasa('catalog.showingResults', { start, end, total: pagination.total }); }
-function setupKasaSearchHandler() { const searchInput = document.getElementById('kasaSearch'); let timeout; searchInput.addEventListener('input', (e) => { clearTimeout(timeout); timeout = setTimeout(() => { kasaCatalogState.search = e.target.value; kasaCatalogState.currentPage = 0; loadKasaProducts(); }, 300); }); }
-function clearKasaSearch() { document.getElementById('kasaSearch').value = ''; kasaCatalogState.search = ''; kasaCatalogState.currentPage = 0; loadKasaProducts(); }
-function switchKasaTab(event, category) { const buttons = event.target.parentElement.querySelectorAll('.tab-btn'); buttons.forEach(btn => { btn.style.borderBottomColor = 'transparent'; btn.style.color = '#666'; }); event.target.style.borderBottomColor = '#1976d2'; event.target.style.color = '#1976d2'; kasaCatalogState.category = category; kasaCatalogState.currentPage = 0; loadKasaProducts(); }
-function nextKasaPage() { if (kasaCatalogState.currentData?.pagination?.has_next) { kasaCatalogState.currentPage++; loadKasaProducts(); document.querySelector('.catalog-kasa .catalog-products-wrapper').scrollTop = 0; } }
-function previousKasaPage() { if (kasaCatalogState.currentData?.pagination?.has_previous) { kasaCatalogState.currentPage--; loadKasaProducts(); document.querySelector('.catalog-kasa .catalog-products-wrapper').scrollTop = 0; } }
-function showKasaLoading(show) { document.getElementById('kasaLoading').style.display = show ? 'block' : 'none'; document.getElementById('kasaProductsGrid').style.display = show ? 'none' : 'grid'; }
-function showKasaError(message) { document.getElementById('errorMessage').textContent = message; document.getElementById('kasaError').style.display = 'block'; document.getElementById('kasaProductsGrid').style.display = 'none'; }
+async function loadKasaProducts() {
+  if (kasaCatalogState.isLoading) return;
+  kasaCatalogState.isLoading = true;
+  showKasaLoading(true);
+  hideKasaError();
+  try {
+    // Every Kasa model fits in one page; the finder filters in the browser.
+    const params = new URLSearchParams({ brand_id: 'kasa', language: kasaCatalogLanguage(), currency: kasaCatalogCurrency(), active_only: 'true', with_templates_only: 'true', limit: 200, offset: 0, sort_by: 'name' });
+    const response = await fetch(`/api/catalog/products?${params}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    const data = await response.json();
+    kasaCatalogState.products = data.products || [];
+    renderKasaCatalog();
+  } catch (error) {
+    console.error('Error loading Kasa products:', error);
+    showKasaError(tKasa('catalog.noResults'));
+  } finally {
+    showKasaLoading(false);
+    kasaCatalogState.isLoading = false;
+  }
+}
+function kasaTypeOf(product) { return KASA_TYPES.find(type => type.categories.includes(product.category)) || KASA_OTHER_TYPE; }
+function kasaMatchesSearch(product, search) {
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const haystack = [product.model_code, product.name, product.display_name].filter(Boolean).join(' ').toLowerCase();
+  // "hs-103" and "hs 103" should still find HS103.
+  const compact = haystack.replace(/[^a-z0-9]/g, '');
+  return words.every(word => haystack.includes(word) || compact.includes(word.replace(/[^a-z0-9]/g, '')));
+}
+function renderKasaCatalog() {
+  const state = kasaCatalogState;
+  const matching = state.products.filter(product => kasaMatchesSearch(product, state.search));
+  const types = [...KASA_TYPES, KASA_OTHER_TYPE].map(type => ({ ...type, products: matching.filter(product => kasaTypeOf(product).id === type.id) }));
+  renderKasaTypeChips(types, matching.length);
+  const shown = types.filter(type => type.products.length && (!state.type || state.type === type.id));
+  const groups = document.getElementById('kasaGroups');
+  document.getElementById('kasaEmpty').style.display = shown.length ? 'none' : 'block';
+  groups.innerHTML = shown.map(type => `<section class="kasa-group" data-type="${type.id}"><h3 class="kasa-group-title"><span aria-hidden="true">${type.icon}</span> ${kasaEsc(tKasa(type.label))} <span class="kasa-group-count">${type.products.length}</span></h3><div class="kasa-model-grid">${type.products.map(product => kasaModelCard(product, type)).join('')}</div></section>`).join('');
+  const total = shown.reduce((sum, type) => sum + type.products.length, 0);
+  document.getElementById('kasaResultCount').textContent = tKasa('catalog.kasa.modelCount', { count: total });
+}
+function renderKasaTypeChips(types, total) {
+  const chips = [{ id: '', icon: '', label: 'catalog.kasa.typeAll', count: total }]
+    .concat(types.filter(type => type.products.length).map(type => ({ id: type.id, icon: type.icon, label: type.label, count: type.products.length })));
+  document.getElementById('kasaTypeChips').innerHTML = chips.map(chip => `<button type="button" role="tab" class="kasa-type-chip${kasaCatalogState.type === chip.id ? ' active' : ''}" aria-selected="${kasaCatalogState.type === chip.id}" onclick="switchKasaType('${chip.id}')">${chip.icon ? `<span aria-hidden="true">${chip.icon}</span> ` : ''}${kasaEsc(tKasa(chip.label))} <span class="kasa-chip-count">${chip.count}</span></button>`).join('');
+}
+function kasaModelCard(product, type) {
+  const display = product.display_name || product.name;
+  const code = product.model_code || '';
+  // "Kasa HS103 Smart Plug Lite" -> "Smart Plug Lite": the code is shown on its own.
+  let shortName = display.replace(/^(TP-Link\s+)?Kasa\s+/i, '');
+  if (code) shortName = shortName.replace(new RegExp(`\\b${code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b\\s*`, 'i'), '').trim() || display;
+  const image = kasaFirstImage(product);
+  const picture = image
+    ? `<img src="${kasaEsc(image)}" alt="${kasaEsc(display)}" loading="lazy" onerror="kasaImageFailed(this)">`
+    : `<span class="kasa-model-icon" aria-hidden="true">${type.icon}</span>`;
+  const description = product.description ? `<p class="kasa-model-description" title="${kasaEsc(product.description)}">${kasaEsc(product.description)}</p>` : '';
+  return `<article class="kasa-model-card" data-product-id="${kasaEsc(product.id)}" data-product-name="${kasaEsc(product.name)}" data-category="${kasaEsc(product.category)}"><div class="kasa-model-picture" data-icon="${type.icon}">${picture}</div><div class="kasa-model-body">${code ? `<span class="kasa-model-code">${kasaEsc(code)}</span>` : ''}<h4 class="kasa-model-name" title="${kasaEsc(display)}">${kasaEsc(shortName)}</h4><div class="kasa-capabilities">${kasaCapabilityChips(product)}</div>${description}</div><button type="button" class="btn-quick-add kasa-own-btn" onclick="addKasaProduct(event, this)">${kasaEsc(tKasa('catalog.addDevice'))}</button></article>`;
+}
+function kasaCapabilityChips(product) {
+  const capabilities = product.capabilities || [];
+  // relay_power, strip_power, dimmer_brightness... all end in the generic name.
+  const has = name => capabilities.some(capability => capability === name || capability.endsWith('_' + name));
+  return KASA_CAPABILITY_LABELS.filter(([name]) => has(name)).map(([name, key]) => `<span class="kasa-capability kasa-capability-${name}">${kasaEsc(tKasa(key))}</span>`).join('');
+}
+function kasaFirstImage(product) {
+  const image = (product.images || []).map(item => item.image_url).find(Boolean);
+  return image || product.thumbnail_url || '';
+}
+function setupKasaSearchHandler() { const searchInput = document.getElementById('kasaSearch'); let timeout; searchInput.addEventListener('input', (e) => { clearTimeout(timeout); timeout = setTimeout(() => { kasaCatalogState.search = e.target.value.trim(); renderKasaCatalog(); }, 150); }); }
+function clearKasaSearch() { document.getElementById('kasaSearch').value = ''; kasaCatalogState.search = ''; renderKasaCatalog(); }
+function switchKasaType(type) { kasaCatalogState.type = type; renderKasaCatalog(); }
+function showKasaLoading(show) { document.getElementById('kasaLoading').style.display = show ? 'block' : 'none'; document.getElementById('kasaGroups').style.display = show ? 'none' : 'block'; }
+function showKasaError(message) { document.getElementById('kasaErrorMessage').textContent = message; document.getElementById('kasaError').style.display = 'block'; document.getElementById('kasaGroups').style.display = 'none'; }
 function hideKasaError() { document.getElementById('kasaError').style.display = 'none'; }
-function addKasaProduct(productId, productName, brand) { if (window.selectProduct) { window.selectProduct(brand, productId, productName); } else if (window.addProductToDevices) { window.addProductToDevices({ currentTarget: event.target }, brand, productId, productName); } else { console.warn('No device selection handler found'); } }
-// Store data (localized name/description, images, offers) for Kasa cards.
+function kasaImageFailed(img) { const icon = document.createElement('span'); icon.className = 'kasa-model-icon'; icon.textContent = img.parentElement.dataset.icon || '✨'; img.replaceWith(icon); }
+function addKasaProduct(event, button) { const card = button.closest('.kasa-model-card'); const productId = card.dataset.productId; const productName = card.dataset.productName; if (window.selectProduct) { window.selectProduct('kasa', productId, productName); } else if (window.addProductToDevices) { window.addProductToDevices({ currentTarget: event.target }, 'kasa', productId, productName); } else { console.warn('No device selection handler found'); } }
 function kasaCatalogLanguage() { return (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(); }
 function kasaCatalogCurrency() { return ({ ja: 'JPY', de: 'EUR', fr: 'EUR', es: 'EUR', ko: 'KRW', zh: 'TWD' })[kasaCatalogLanguage()] || 'USD'; }
 function kasaEsc(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]); }
-function kasaMoney(amount, currency) { try { return new Intl.NumberFormat(kasaCatalogLanguage(), { style: 'currency', currency }).format(amount); } catch (e) { return `${amount} ${currency}`; } }
-function kasaImageHtml(product) {
-  const urls = (product.images || []).map(image => image.image_url).filter(Boolean);
-  if (!urls.length && product.thumbnail_url) urls.push(product.thumbnail_url);
-  const nav = urls.length > 1
-    ? `<button type="button" class="product-image-nav prev" onclick="kasaShowImage(this, -1)" aria-label="${kasaEsc(tKasa('catalog.previousImage'))}">‹</button><button type="button" class="product-image-nav next" onclick="kasaShowImage(this, 1)" aria-label="${kasaEsc(tKasa('catalog.nextImage'))}">›</button><span class="product-image-count">1/${urls.length}</span>`
-    : '';
-  return `<div class="product-image" data-images="${kasaEsc(JSON.stringify(urls))}" data-index="0"><img src="${kasaEsc(urls[0] || '/image/catalog/product-placeholder.png')}" alt="${kasaEsc(product.display_name || product.name)}" loading="lazy" onerror="this.onerror=null;this.src='/image/catalog/product-placeholder.png'">${nav}</div>`;
-}
-function kasaShowImage(button, step) {
-  const box = button.closest('.product-image');
-  const urls = JSON.parse(box.dataset.images || '[]');
-  if (urls.length < 2) return;
-  const index = ((Number(box.dataset.index) || 0) + step + urls.length) % urls.length;
-  box.dataset.index = index;
-  const img = box.querySelector('img');
-  img.onerror = function () { this.onerror = null; this.src = '/image/catalog/product-placeholder.png'; };
-  img.src = urls[index];
-  box.querySelector('.product-image-count').textContent = `${index + 1}/${urls.length}`;
-}
-function kasaNameHtml(product) {
-  const display = product.display_name || product.name;
-  const model = display !== product.name ? `<p class="product-model">${kasaEsc(product.name)}</p>` : '';
-  return `<h4 title="${kasaEsc(display)}">${kasaEsc(display)}</h4>${model}`;
-}
-function kasaStoreHtml(product) {
-  let html = product.description ? `<p class="product-description" title="${kasaEsc(product.description)}">${kasaEsc(product.description)}</p>` : '';
-  if (product.price == null || !product.currency) return html;
-  const compareAt = product.compare_at_price > product.price ? product.compare_at_price : null;
-  const discount = compareAt ? Math.round((1 - product.price / compareAt) * 100) : 0;
-  html += `<div class="product-price"><strong>${kasaEsc(kasaMoney(product.price, product.currency))}</strong>${compareAt ? `<s>${kasaEsc(kasaMoney(compareAt, product.currency))}</s>` : ''}${discount > 0 ? `<span class="product-discount">-${discount}%</span>` : ''}</div>`;
-  const offers = (product.offers || []).filter(offer => offer.currency === product.currency && offer.price != null);
-  if (offers.length > 1) {
-    html += `<details class="product-offers"><summary>${kasaEsc(tKasa('catalog.offerCount', { count: offers.length }))}</summary><ul>${offers.map(offer => {
-      const label = kasaEsc(offer.offer_name || product.display_name || product.name);
-      const link = /^https?:\/\//i.test(offer.source_url || '') ? `<a href="${kasaEsc(offer.source_url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : label;
-      return `<li>${link}<span>${kasaEsc(kasaMoney(offer.price, offer.currency))}</span></li>`;
-    }).join('')}</ul></details>`;
-  }
-  return html;
-}
 </script>
 {{end}}
-
