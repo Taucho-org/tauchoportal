@@ -47,6 +47,14 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
     for (const [name, value] of Object.entries(values)) text = text.replaceAll(`{${name}}`, String(value));
     return text;
   };
+  const buyNowLabel = {{.I18n.T "catalog.buyNow"}};
+  // The brand's own shop (never Amazon). The API sends offer_url as the shop
+  // page, or as its redirect when only the product row has the link.
+  function storeLinkHtml(product) {
+    const url = product.offer_url || product.purchase_url || '';
+    if (!/^https?:\/\//i.test(url) && !url.startsWith('/api/catalog/products/redirect?')) return '';
+    return `<a class="btn-quick-add unicorn-store-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(buyNowLabel)}</a>`;
+  }
   const actionLabels = {
     color: translate('catalog.actionColor'), set_color: translate('catalog.actionColor'),
     brightness: translate('catalog.actionBrightness'), set_brightness: translate('catalog.actionBrightness'),
@@ -122,7 +130,7 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
         ${imageHtml(product)}
         <div class="product-details">
           <div><h3>${displayName}</h3>${model}${category}${description}${priceLine}${actions ? `<div class="product-actions">${actions}</div>` : ''}</div>
-          <button type="button" class="btn-quick-add" data-catalog-add data-product-id="${escapeHtml(product.id)}" data-product-name="${name}">${escapeHtml(translate('catalog.addDevice'))}</button>
+          <div class="unicorn-card-buttons">${storeLinkHtml(product)}<button type="button" class="btn-quick-add" data-catalog-add data-product-id="${escapeHtml(product.id)}" data-product-name="${name}">${escapeHtml(translate('catalog.addDevice'))}</button></div>
         </div>
       </article>`;
     }).join('');
@@ -190,6 +198,9 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
   .catalog-unicorn .special-product-price { font-weight: 600; }
   .catalog-unicorn .product-actions { margin: 10px 0 0; }
   .catalog-unicorn .btn-quick-add { flex: 0 0 auto; padding: 6px 10px; }
+  .catalog-unicorn .unicorn-card-buttons { display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; }
+  .catalog-unicorn .unicorn-store-link { display: inline-block; text-align: center; text-decoration: none; background: #2e7d32; }
+  .catalog-unicorn .unicorn-store-link:hover { background: #1b5e20; color: white; }
   .catalog-unicorn [data-catalog-loading][hidden],
   .catalog-unicorn [data-catalog-error][hidden],
   .catalog-unicorn [data-catalog-empty][hidden] { display: none; }
