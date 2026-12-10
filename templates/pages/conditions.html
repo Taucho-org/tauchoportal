@@ -79,7 +79,7 @@
           <div class="rule-detail">
             <span class="detail-label">{{$.I18n.T "conditions.triggeringDevice"}}</span>
             <span class="detail-value">
-              {{if .TriggeringDevice}}{{escHtml .TriggeringDevice}}{{else}}<span class="api-not-configured">⚠ {{$.I18n.T "devices.setupIncomplete"}}</span>{{end}}
+              {{if .TriggeringDevice}}{{escHtml .TriggeringDevice}}{{if gt .RevertAfterSeconds 0}} <span class="revert-badge" title="{{$.I18n.T "conditions.revertBadgeTitle" (printf "%d" .RevertAfterSeconds)}}">↩ {{$.I18n.T "conditions.revertBadge" (printf "%d" .RevertAfterSeconds)}}</span>{{end}}{{else}}<span class="api-not-configured">⚠ {{$.I18n.T "devices.setupIncomplete"}}</span>{{end}}
             </span>
           </div>
           <div class="rule-detail">

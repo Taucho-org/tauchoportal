@@ -97,6 +97,25 @@
                 <div id="deviceActionGroupDevices" class="group-devices-list" style="display:none;"
                      data-label="{{.I18n.T "condition.deviceAction.includedDevices"}}"
                      data-empty="{{.I18n.T "condition.deviceAction.noDevices"}}"></div>
+
+                <!-- After the action: keep the new state or change back after N seconds -->
+                <fieldset id="revertSection" class="revert-section" style="display:none;" data-seconds="{{.Condition.RevertAfterSeconds}}">
+                    <legend>{{.I18n.T "condition.revert.title"}}</legend>
+                    <label class="revert-option">
+                        <input type="radio" name="revertMode" value="keep" checked>
+                        <span>{{.I18n.T "condition.revert.keep"}}</span>
+                    </label>
+                    <label class="revert-option">
+                        <input type="radio" name="revertMode" value="revert">
+                        <span>{{.I18n.T "condition.revert.changeBackBefore"}}</span>
+                        <input type="number" id="revertSeconds" class="revert-seconds" min="3" max="600" step="1" value="10" inputmode="numeric" aria-label="{{.I18n.T "condition.revert.secondsLabel"}}">
+                        <span>{{.I18n.T "condition.revert.changeBackAfter"}}</span>
+                    </label>
+                    <div id="revertDetails" class="revert-details" style="display:none;">
+                        <p class="revert-hint">{{.I18n.T "condition.revert.hint"}}</p>
+                        <div id="revertSupport" class="revert-support" aria-live="polite"></div>
+                    </div>
+                </fieldset>
             </div>
         </div>
         

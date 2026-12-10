@@ -235,3 +235,13 @@ func TestEventMetadataResponseSupportsObjectFields(t *testing.T) {
 		t.Fatalf("object-form event fields were not decoded: %#v", metadata.Fields)
 	}
 }
+
+func TestConditionDecodesRevertAfterSeconds(t *testing.T) {
+	var c Condition
+	if err := json.Unmarshal([]byte(`{"id":"c1","template_id":"7","revert_after_seconds":15}`), &c); err != nil {
+		t.Fatal(err)
+	}
+	if c.RevertAfterSeconds != 15 {
+		t.Fatalf("RevertAfterSeconds = %d, want 15", c.RevertAfterSeconds)
+	}
+}

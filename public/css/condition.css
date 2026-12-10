@@ -1275,7 +1275,9 @@ fieldset.item.param>div.icons{
 	overflow: hidden;
 	width: 100%;
 	border: 1px solid orange;
-	height: 12em;
+	/* Grows with the "After the action" choice; JSON mode collapses it (.hide). */
+	height: auto;
+	min-height: 12em;
 	padding: 0px;
     background-color: white;
 }
@@ -1286,6 +1288,7 @@ fieldset.item.param>div.icons{
 }
 #sendingParameterArea.hide{
     height: 0px;
+    min-height: 0;
 }
 #sendingParamJsonArea {
     background-color: #ececec;
@@ -1642,4 +1645,97 @@ fieldset.item.param>div.icons{
 }
 #buttonsContainer .btn {
     margin-bottom: 0.5rem
+}
+/* After the action: keep the new state or change back after N seconds */
+.revert-section {
+    margin: 0.9rem 0 0;
+    padding: 0.75rem 1rem;
+    background-color: #fff;
+    border: 1px solid #e0e7ff;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.revert-section.is-active {
+    border-color: #a5b4fc;
+}
+
+.revert-section legend {
+    padding: 0 0.3rem;
+    font-weight: 600;
+}
+
+.revert-option {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0;
+    cursor: pointer;
+    font-weight: normal;
+}
+
+.revert-section .revert-option input[type="radio"] {
+    width: auto;
+    margin: 0 0.2rem 0 0;
+}
+
+.revert-section .revert-option input.revert-seconds {
+    width: 5.5rem;
+    height: auto;
+    margin: 0;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid #c7d2fe;
+    border-radius: 4px;
+    font-size: 1rem;
+    line-height: 1.4;
+    box-sizing: border-box;
+}
+
+.revert-details {
+    margin-top: 0.5rem;
+    padding-left: 1.4rem;
+}
+
+.revert-hint {
+    margin: 0 0 0.4rem;
+    color: #555;
+}
+
+.revert-support-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.revert-support-list li {
+    display: flex;
+    gap: 0.45rem;
+    padding: 0.15rem 0;
+}
+
+.revert-support-icon {
+    flex: 0 0 1.1rem;
+    text-align: center;
+}
+
+.revert-support-list .revert-ok .revert-support-icon {
+    color: #4f46e5;
+}
+
+.revert-support-list .revert-no {
+    color: #777;
+}
+
+.revert-support-empty {
+    margin: 0;
+    color: #777;
+}
+
+.revert-scene-warning {
+    margin: 0.5rem 0 0;
+    padding: 0.4rem 0.6rem;
+    background-color: #fffbeb;
+    border-left: 3px solid #f59e0b;
+    color: #7c5a00;
 }
