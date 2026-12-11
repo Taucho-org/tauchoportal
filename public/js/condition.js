@@ -793,7 +793,8 @@ class DeviceActionHandler {
                     logicDescriptionArea: null,
                     platform: this.platform,
                     eventType: '',
-                    eventFieldOptions: this.eventFieldOptions
+                    eventFieldOptions: this.eventFieldOptions,
+                    colorSource: isColor
                 });
                 
                 // Store reference
@@ -1371,6 +1372,9 @@ class ConditionEditor {
         this.eventType = options.eventType || '';
         this.eventFieldOptions = Array.isArray(options.eventFieldOptions) ? options.eventFieldOptions : [];
         this.onRefresh = typeof options.onRefresh === 'function' ? options.onRefresh : null;
+        // A device color parameter: the value dialog also offers "color word in
+        // an event field" (COLOR_PICKUP), e.g. "blue" in a chat comment.
+        this.colorSource = options.colorSource === true;
         try{
             const parsedValue = JSON.parse(this.conditionInput.value);
             if (!parsedValue.Operator) {
@@ -1745,10 +1749,13 @@ class ConditionEditor {
                 inputtextbutton.innerText = "+";
                 inputtextbutton.setAttribute("path", path);
                 inputtextbutton.setAttribute("operator", operator);
+                const includeColor = this.colorSource && path.indexOf("/") < 0;
                 inputtextbutton.onclick = function(){this.textDialog.open(null, null, null, null, true, true, function(disp,val,type,exttype,extval){
                     const parentjson = this.getJSON();
                     const currentnode = this._getSubCondition(parentjson, path);
-                    if (type === "env") {
+                    if (type === "color") {
+                        currentnode.SubConditions = [this._colorPickupNode(val, exttype, extval)];
+                    } else if (type === "env") {
                         currentnode.SubConditions = [];
                         currentnode.SubConditions.push({"Operator": this.operatormap[exttype], "Variables": [extval],"SubConditions": [{"Operator": "PARAM", "Variables": [val],"SubConditions": null}]});
                     } else if (type == "variable") {
@@ -1756,7 +1763,7 @@ class ConditionEditor {
                         currentnode.Variables.push(val);
                     }
                     this.setJSON(parentjson);
-                }.bind(this))}.bind(this);
+                }.bind(this), undefined, { includeColor })}.bind(this);
                 area.append(inputtextbutton);
             }
         } else if ((this.extractionoperators.includes(operator) ||
@@ -1783,6 +1790,24 @@ class ConditionEditor {
             }.bind(this))}.bind(this);
             area.append(inputtextbutton);
         }
+    }
+
+    /**
+     * COLOR_PICKUP over an event field: the device gets the color named in it
+     * ("make it blue" -> #0000FF). No language: the API tries all 7.
+     * @private
+     */
+    _colorPickupNode(field, exttype, extval) {
+        const extractor = this.operatormap[exttype] || "WHOLESENTENCE";
+        return {
+            "Operator": "COLOR_PICKUP",
+            "Variables": [],
+            "SubConditions": [{
+                "Operator": extractor,
+                "Variables": [extval ?? ""],
+                "SubConditions": [{"Operator": "PARAM", "Variables": [field], "SubConditions": null}]
+            }]
+        };
     }
 
     /**
@@ -2219,6 +2244,16 @@ class ConditionEditor {
                     return translations["calc-missingvalue"];
                 }
                 break;
+            case "COLOR_PICKUP":
+                const items_colorpickup = [];
+                for (const i in node.SubConditions) {
+                    items_colorpickup.push(this._summarize(node.SubConditions[i]));
+                }
+                if (!items_colorpickup.length) {
+                    return translations["calc-missingvalue"];
+                }
+                return (translations["colorpickup-sentense"] || "Color named in {0}")
+                    .replace("{0}", items_colorpickup.join(translations["valueof-joint"]));
             case "PARAM":
                 const items_param = [];
                 for (const i in node.SubConditions) {
@@ -2981,7 +3016,7 @@ class TextDialogHandler {
         document.getElementById("textExtLast").onchange = this.validate;
 
         document.getElementById("textColorExtArea").onchange = function(e) {
-            document.getElementById('textenvradio').checked=true;
+            document.getElementById('textcolorradio').checked=true;
             document.getElementById('textEnvArea').classList.remove('available');
             document.getElementById('textExtArea').classList.remove('available');
             document.getElementById('textColorArea').classList.add('available');
@@ -2989,12 +3024,14 @@ class TextDialogHandler {
             this.validate();
         }.bind(this);
 
+        document.getElementById("textColorsourceSelect").onchange = this.validate;
         document.getElementById("textColorExtSelect").onchange = function(e) {
             this.validate();
             document.getElementById('textColorExtRegex').style['display']=e.target.value=='regex_extract'?'inline-block':'none';
             document.getElementById('textColorExtSubFrom').style['display']=e.target.value=='substring'?'inline-block':'none';
             document.getElementById('textColorExtSubTo').style['display']=e.target.value=='substring'?'inline-block':'none';
             document.getElementById('textColorExtFirst').style['display']=e.target.value=='first'?'inline-block':'none';
+            document.getElementById('textColorExtLast').style['display']=e.target.value=='last'?'inline-block':'none';
         }.bind(this);
         
         if (document.getElementById("textColorExtSelect").options.length === 0) {
@@ -3020,13 +3057,27 @@ class TextDialogHandler {
     /**
      * Open text dialog for editing text conditions
      */
-    open(currentvalue, currenttype, currentextractor, currentextractorval, includeenv, includeenter, callback, validator){
+    open(currentvalue, currenttype, currentextractor, currentextractorval, includeenv, includeenter, callback, validator, options){
+        const includeColor = options?.includeColor === true;
         document.getElementById("textBody").className = "";
         document.getElementById("textBody").classList.add("modal-body");
         document.getElementById("textBody").classList.add("textselection");
+        if (includeColor) {
+            document.getElementById("textBody").classList.add("includecolor");
+        }
+        document.getElementById("textcolorradio").checked = false;
+        document.getElementById("textcolorradio").style["display"] = includeColor ? "inline-block" : "none";
         document.getElementById("textenvradio").checked = currenttype == "env";
         const defaultEventField = (this.editor.eventFieldOptions.find((field) => field.Name === "message") || this.editor.eventFieldOptions[0])?.Name || "";
         document.getElementById("textEnvSelect").value = currenttype == "env" ? currentvalue : defaultEventField;
+        document.getElementById("textColorsourceSelect").value = defaultEventField;
+        document.getElementById("textColorExtSelect").value = "wholesentence";
+        document.getElementById("textColorExtSelect").disabled = "disabled";
+        for (const id of ["textColorExtRegex", "textColorExtSubFrom", "textColorExtSubTo", "textColorExtFirst", "textColorExtLast"]) {
+            document.getElementById(id).style["display"] = "none";
+            document.getElementById(id).value = "";
+        }
+        document.getElementById('textColorExtArea').classList.remove('available');
         document.getElementById("textenterradio").checked = currenttype == "variable";
         document.getElementById("textEnter").value = currenttype == "variable" ? currentvalue : "";
         document.getElementById("textValidator").value = validator ?? "";
@@ -3073,7 +3124,29 @@ class TextDialogHandler {
         document.getElementById("textModal").style["display"] = "block";
         document.getElementById("textSubmitButton").onclick = function() {
             let dispval,val,type,exttype,extval,env;
-            if (document.getElementById("textenterradio").checked) {
+            if (includeColor && document.getElementById("textcolorradio").checked) {
+                val = document.getElementById("textColorsourceSelect").value;
+                type = "color";
+                exttype = document.getElementById("textColorExtSelect").value || "wholesentence";
+                switch (exttype) {
+                    case "regex_extract":
+                        extval = document.getElementById("textColorExtRegex").value;
+                        break;
+                    case "substring":
+                        extval = `${document.getElementById('textColorExtSubFrom').value}-${document.getElementById('textColorExtSubTo').value}`;
+                        break;
+                    case "first":
+                        extval = document.getElementById("textColorExtFirst").value;
+                        break;
+                    case "last":
+                        extval = document.getElementById("textColorExtLast").value;
+                        break;
+                    default:
+                        exttype = "wholesentence";
+                        extval = "";
+                        break;
+                }
+            } else if (document.getElementById("textenterradio").checked) {
                 dispval = document.getElementById("textEnter").value;
                 val = document.getElementById("textEnter").value;
                 type = "variable";
@@ -3134,6 +3207,20 @@ class TextDialogHandler {
                 valid = parseInt(document.getElementById("textExtFirst").value);
             } else if (document.getElementById("textExtSelect").value=="last") {
                 valid = parseInt(document.getElementById("textExtLast").value);
+            }
+        } else if (document.getElementById("textcolorradio").checked) {
+            valid = document.getElementById("textColorsourceSelect").value;
+            const colorExt = document.getElementById("textColorExtSelect").value;
+            if (colorExt == "regex_extract") {
+                try {
+                    RegExp(document.getElementById("textColorExtRegex").value);
+                } catch {
+                    valid = false;
+                }
+            } else if (colorExt == "first") {
+                valid = parseInt(document.getElementById("textColorExtFirst").value);
+            } else if (colorExt == "last") {
+                valid = parseInt(document.getElementById("textColorExtLast").value);
             }
         } else if (document.getElementById("textenterradio").checked) {
             valid = document.getElementById("textEnter").value;
