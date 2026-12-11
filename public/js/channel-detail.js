@@ -14,7 +14,7 @@
         if (!nameElem) return null;
         return {
             id: getChannelIdFromURL(),
-            name: nameElem.textContent.replace(' ✏️', '').trim(),
+            name: nameElem.textContent.trim(),
             platform: platformElem ? platformElem.className.split(' ')[1] : 'unknown',
             active: toggleCheckbox ? toggleCheckbox.checked : false,
             streamFilter: filterBtn && filterBtn.classList.contains('active') ? {} : null
@@ -59,7 +59,7 @@
         input.focus(); 
         input.select(); 
         const restore = () => { 
-            node.innerHTML = `${escHtml(currentName)} <span class="name-edit-pencil">✏️</span>`; 
+            node.innerHTML = `${escHtml(currentName)} <span class="name-edit-pencil"><span class="ti ti-pencil" aria-hidden="true"></span></span>`; 
         }; 
         const finish = async () => { 
             if (!(await updateDisplayName(channelId, input.value))) restore(); 
@@ -164,7 +164,7 @@
         const container = document.getElementById('testResultsContainer'); 
         const content = document.getElementById('testResultsContent'); 
         container.style.display = 'block'; 
-        content.innerHTML = `<p><strong>${t.totalTested || 'Total tested:'}` + `</strong> ${response.total_conditions}</p><p><strong>${t.matched || 'Matched:'}` + `</strong> ${response.matched}</p><p><strong>${t.wouldTrigger || 'Would trigger:'}` + `</strong> ${response.triggered}</p><p><strong>${t.errors || 'Errors:'}` + `</strong> ${response.errors}</p>${response.results && response.results.length ? `<hr><h5>${t.details || 'Details:'}</h5><div style="max-height:300px; overflow-y:auto;">${response.results.map((result) => `<div style="margin:0.5rem 0; padding:0.5rem; background:${result.matched ? '#e8f5e9' : '#ffebee'}; border-radius:4px;"><strong>${escHtml(result.condition_name)}</strong>: ${result.matched ? t.matched_badge || '✅ Matched' : t.no_match || '❌ No match'}${result.would_trigger ? ' ' + (t.would_trigger || '(would trigger)') : ''}</div>`).join('')}</div>` : ''}`; 
+        content.innerHTML = `<p><strong>${t.totalTested || 'Total tested:'}` + `</strong> ${response.total_conditions}</p><p><strong>${t.matched || 'Matched:'}` + `</strong> ${response.matched}</p><p><strong>${t.wouldTrigger || 'Would trigger:'}` + `</strong> ${response.triggered}</p><p><strong>${t.errors || 'Errors:'}` + `</strong> ${response.errors}</p>${response.results && response.results.length ? `<hr><h5>${t.details || 'Details:'}</h5><div style="max-height:300px; overflow-y:auto;">${response.results.map((result) => `<div style="margin:0.5rem 0; padding:0.5rem; background:${result.matched ? '#e8f5e9' : '#ffebee'}; border-radius:4px;"><strong>${escHtml(result.condition_name)}</strong>: ${result.matched ? t.matched_badge || 'Matched' : t.no_match || 'No match'}${result.would_trigger ? ' ' + (t.would_trigger || '(would trigger)') : ''}</div>`).join('')}</div>` : ''}`; 
     }
     Object.assign(window, { openTestAllConditionsModal, toggleChannel, deleteChannel, updateDisplayName, startEditDisplayName, updateTestEventParams, runConditionTest, displayTestResults });
     route();

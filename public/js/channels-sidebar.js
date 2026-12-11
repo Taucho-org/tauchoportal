@@ -146,7 +146,7 @@
     async function doAccSearch(platformId, query) {
         const results = document.getElementById(`acc-results-${platformId}`); if (!results) return; results.innerHTML = `<div class="result-loading">${t.searching || 'Searching…'}</div>`;
         try { renderMiniChannelResults(results, normalizePagedData(await apiGet(`/platform/${platformId}/search?q=${encodeURIComponent(query)}`)).items, platformId, t.noChannelsFound || 'No channels found.'); }
-        catch (error) { results.innerHTML = error.status === 501 ? `<div class="stub-notice">🚧 ${t.searchComingSoon ? t.searchComingSoon.replace('{0}', esc(PLATFORM_META[platformId]?.label || platformId)) : 'Search for ' + esc(PLATFORM_META[platformId]?.label || platformId) + ' is coming soon.'}</div>` : friendlyError(error, platformId, t.searchError || "Search isn't available right now. Please try again later."); }
+        catch (error) { results.innerHTML = error.status === 501 ? `<div class="stub-notice">${t.searchComingSoon ? t.searchComingSoon.replace('{0}', esc(PLATFORM_META[platformId]?.label || platformId)) : 'Search for ' + esc(PLATFORM_META[platformId]?.label || platformId) + ' is coming soon.'}</div>` : friendlyError(error, platformId, t.searchError || "Search isn't available right now. Please try again later."); }
     }
 
 
@@ -157,7 +157,7 @@
             const normalized = normalizePagedData(await apiGet(`/platform/${platformId}/${endpoint}${suffix}`)); const token = normalized.next_page_token || normalized.cursor || null;
             if (!cursor) renderMiniChannelResults(results, normalized.items || normalized, platformId, t.notFollowingChannels || 'Not following any channels.', token);
             else { const fragment = document.createElement('div'); renderMiniChannelResults(fragment, normalized.items || normalized, platformId, '', token); results.querySelector('.load-more-sm')?.remove(); results.append(...fragment.childNodes); }
-        } catch (error) { results.innerHTML = error.status === 501 ? '<div class="stub-notice">🚧 Not yet available.</div>' : friendlyError(error, platformId, t.loadError || "Couldn't load channels right now. Please try again later."); }
+        } catch (error) { results.innerHTML = error.status === 501 ? '<div class="stub-notice">Not yet available.</div>' : friendlyError(error, platformId, t.loadError || "Couldn't load channels right now. Please try again later."); }
     }
 
     function renderMiniChannelResults(container, items, platformId, emptyMessage, nextToken) {
@@ -169,9 +169,9 @@
             const thumbnail = channel.thumbnail || channel.thumbnail_url || channel.profile_icon_small || '';
             const subtitle = channel.subscriber_count != null ? (t.subscribers || '{0} subscribers').replace("{0}", formatCount(channel.subscriber_count)) : (channel.follower_count != null ? (t.followers || '{0} followers').replace("{0}", formatCount(channel.follower_count)) : '');
             const added = state.existingWatchSet.has(`${platformId}:${channelId}`);
-            // Use platform icon SVG if no thumbnail, fallback to emoji
-            const placeholderIcon = (window.__platformIcons && window.__platformIcons[platformId]) || (PLATFORM_META[platformId]?.icon || '📺');
-            const thumb = thumbnail ? `<img class="mini-thumb-img" src="${esc(thumbnail)}" alt="" loading="lazy">` : `<div class="mini-thumb-placeholder" style="display:flex; align-items:center; justify-content:center; width:100%; height:100%;">${typeof placeholderIcon === 'string' && placeholderIcon.includes('<svg') ? placeholderIcon : `<span>${esc(placeholderIcon)}</span>`}</div>`;
+            // Use platform icon SVG if no thumbnail, fallback to a generic TV icon
+            const placeholderIcon = (window.__platformIcons && window.__platformIcons[platformId]) || (PLATFORM_META[platformId]?.icon || '<span class="ti ti-tv" aria-hidden="true"></span>');
+            const thumb = thumbnail ? `<img class="mini-thumb-img" src="${esc(thumbnail)}" alt="" loading="lazy">` : `<div class="mini-thumb-placeholder" style="display:flex; align-items:center; justify-content:center; width:100%; height:100%;">${typeof placeholderIcon === 'string' && (placeholderIcon.includes('<svg') || placeholderIcon.startsWith('<span class="ti ')) ? placeholderIcon : `<span>${esc(placeholderIcon)}</span>`}</div>`;
             return `<div class="mini-card" data-platform="${esc(platformId)}" data-channel-id="${esc(channelId)}" data-thumb-loaded="${thumbnail ? 'true' : 'false'}"><div class="mini-thumb">${thumb}</div><div class="mini-info"><div class="mini-name">${esc(name)}</div><div class="mini-meta subscriber-count">${subtitle}</div></div>${added ? '<span class="mini-badge-added">' + (t.added || 'Added') + '</span>' : `<button class="mini-add-btn" title="${t.addChannelTitle || 'Add channel'}" onclick='openConfirm(${JSON.stringify({ platform: platformId, channelId, name, thumbnail: thumbnail || null })})'>+</button>`}</div>`;
         }).join('') + (nextToken ? `<button class="load-more-sm" onclick="loadAccSubs('${platformId}', '${esc(nextToken)}')">${t.loadMore || 'Load more…'}</button>` : '');
         
@@ -187,10 +187,10 @@
     }
 
     async function validateAndShowConfirm(channel) {
-        const meta = PLATFORM_META[channel.platform] || { icon: '📺', label: channel.platform };
-        // Use platform icon SVG if no thumbnail, fallback to emoji
+        const meta = PLATFORM_META[channel.platform] || { icon: '', label: channel.platform };
+        // Use platform icon SVG if no thumbnail, fallback to a generic TV icon
         const svgIcon = (window.__platformIcons && window.__platformIcons[channel.platform]) || null;
-        const iconDisplay = svgIcon && svgIcon.includes('<svg') ? svgIcon : (meta.icon ? `<span style="font-size:32px;">${meta.icon}</span>` : '📺');
+        const iconDisplay = svgIcon && svgIcon.includes('<svg') ? svgIcon : (meta.icon ? `<span style="font-size:32px;">${meta.icon}</span>` : '<span class="ti ti-tv" aria-hidden="true"></span>');
         const thumb = channel.thumbnail ? `<img style="width:100%; height:100%; object-fit:cover; border-radius:4px;" src="${esc(channel.thumbnail)}" alt="">` : `<div style="display:flex; align-items:center; justify-content:center; width:100%; height:100%;">${iconDisplay}</div>`;
         
         // Prepare preview
@@ -240,7 +240,7 @@
                 // Build error message with details
                 let errorMsg = validation.error || (t.failedValidateChannel || 'Cannot access this channel');
                 if (validation.suggestion) {
-                    errorMsg += '\n\n💡 ' + validation.suggestion;
+                    errorMsg += '\n\n' + validation.suggestion;
                 }
                 confirmError.textContent = errorMsg;
                 confirmError.style.display = 'block';
@@ -278,7 +278,7 @@
             await apiRequest('POST', '/watches', body);
             state.existingWatchSet.add(`${state.selectedChannel.platform}:${state.selectedChannel.channelId.toString()}`);
             cancelConfirm();
-            showMonToast(`✅ "${name}" added!`);
+            showMonToast(`"${name}" added!`);
             if (typeof state.onChannelsChanged === 'function') await state.onChannelsChanged();
         } catch (error) {
             showConfirmError(error.message || (t.failedAddChannel || 'Failed to add channel.'));
@@ -418,7 +418,7 @@
             // Only update if placeholder is still showing
             const placeholder = thumb.querySelector('.mini-thumb-placeholder');
             if (placeholder) {
-                thumb.innerHTML = `<img class="mini-thumb-img" src="${esc(url)}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'mini-thumb-placeholder\\' style=\\'display:flex;align-items:center;justify-content:center;width:100%;height:100%;\\'>📺</div>'">`;
+                thumb.innerHTML = `<img class="mini-thumb-img" src="${esc(url)}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'mini-thumb-placeholder\\' style=\\'display:flex;align-items:center;justify-content:center;width:100%;height:100%;\\'><span class=\\'ti ti-tv\\'></span></div>'">`;
             }
             
             // Update follower count if available

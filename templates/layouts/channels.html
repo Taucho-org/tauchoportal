@@ -73,16 +73,16 @@
                         
                         <!-- State: OAuth required but not supported -->
                         <div class="acc-stub" style="{{if or $connected (not $hasOAuth) $publicAccess}}display:none{{end}}">
-                            <span>🚫</span>
+                            <span class="ti ti-ban" aria-hidden="true"></span>
                             <p>{{$.I18n.T "channelLayout.notSupported"}}</p>
                         </div>
                         
                         <!-- State: Connected or public access -->
                         <div class="acc-content" style="{{if and (not $connected) (not $publicAccess)}}display:none{{end}}">
-                            {{ if eq $platformId "bilibili" }}<div class="bili-login-notice" hidden>⚠️ {{$.I18n.T "channelLayout.bilibiliMaskedNotice"}} <a href="/account-settings">{{$.I18n.T "channelLayout.bilibiliLinkAccount"}}</a></div>{{ end }}
-                            {{ if eq $platformId "instagram" }}<div class="ig-own-notice">ℹ️ {{$.I18n.T "channelLayout.instagramOwnOnlyNotice"}}</div>{{ end }}
+                            {{ if eq $platformId "bilibili" }}<div class="bili-login-notice" hidden><span class="ti ti-triangle-alert" aria-hidden="true"></span> {{$.I18n.T "channelLayout.bilibiliMaskedNotice"}} <a href="/account-settings">{{$.I18n.T "channelLayout.bilibiliLinkAccount"}}</a></div>{{ end }}
+                            {{ if eq $platformId "instagram" }}<div class="ig-own-notice"><span class="ti ti-info" aria-hidden="true"></span> {{$.I18n.T "channelLayout.instagramOwnOnlyNotice"}}</div>{{ end }}
                             {{ if and (not (eq $platformId "facebook")) (not (eq $platformId "x")) }}
-                                <div class="acc-search-wrap"><span class="acc-search-icon">🔍</span><input class="acc-search" type="text" id="acc-search-{{$platformId}}" placeholder="{{$.I18n.T "channelLayout.searchPlaceholder"}}" oninput="onAccSearch('{{$platformId}}', this.value)"></div><div class="acc-results" id="acc-results-{{$platformId}}"></div>
+                                <div class="acc-search-wrap"><span class="acc-search-icon"><span class="ti ti-search" aria-hidden="true"></span></span><input class="acc-search" type="text" id="acc-search-{{$platformId}}" placeholder="{{$.I18n.T "channelLayout.searchPlaceholder"}}" oninput="onAccSearch('{{$platformId}}', this.value)"></div><div class="acc-results" id="acc-results-{{$platformId}}"></div>
                             {{ else }}
                                 <div class="acc-results" id="acc-results-{{$platformId}}"></div>
                             {{ end }}
@@ -131,7 +131,7 @@
                 <input type="checkbox" id="confirmActive" checked>
                 <span>{{.I18n.T "channelLayout.startWatching"}}</span>
             </label>
-            <div class="bili-login-notice" id="confirmBiliNotice" hidden>⚠️ {{$.I18n.T "channelLayout.bilibiliMaskedNotice"}} <a href="/account-settings">{{$.I18n.T "channelLayout.bilibiliLinkAccount"}}</a></div>
+            <div class="bili-login-notice" id="confirmBiliNotice" hidden><span class="ti ti-triangle-alert" aria-hidden="true"></span> {{$.I18n.T "channelLayout.bilibiliMaskedNotice"}} <a href="/account-settings">{{$.I18n.T "channelLayout.bilibiliLinkAccount"}}</a></div>
             <div class="cf-error" id="confirmError" style="display:none"></div>
             <div class="cf-actions">
                 <button class="btn-cancel" onclick="cancelConfirm()">{{.I18n.T "channelLayout.confirmCancel"}}</button>

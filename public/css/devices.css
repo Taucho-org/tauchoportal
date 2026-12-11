@@ -1626,3 +1626,25 @@ body {
     background: #fef3c7;
     color: #92400e;
 }
+
+/* Add/Edit device dialog: brand badge with the real brand logo */
+.brand-step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.brand-step-logo {
+    height: 20px;
+    width: auto;
+    max-width: 32px;
+    object-fit: contain;
+}
+
+.brand-connected-icon .ti {
+    color: #16a34a;
+}

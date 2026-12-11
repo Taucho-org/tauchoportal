@@ -11,7 +11,7 @@
             </div>
             {{else}}
             <div class="catalog-image placeholder">
-                <span class="catalog-placeholder-icon">{{.Icon}}</span>
+                <span class="catalog-placeholder-icon"><span class="ti ti-plug" aria-hidden="true"></span></span>
             </div>
             {{end}}
             
@@ -51,7 +51,7 @@
             <div class="catalog-actions-bar">
                 {{if .BuyURL}}
                 <a href="{{.BuyURL}}" target="_blank" rel="noopener noreferrer" class="btn btn-buy">
-                    🛍 {{.I18n.T "catalog.buyNow"}}
+                    <span class="ti ti-shopping-bag" aria-hidden="true"></span> {{.I18n.T "catalog.buyNow"}}
                 </a>
                 {{end}}
                 <button type="button" class="btn btn-add-device" onclick="addProductToDevices(event, '{{$.BrandID}}', '{{.ID}}', '{{.Name | js}}')">
@@ -80,7 +80,7 @@
                 {{if .LogoURL}}
                 <img src="{{.LogoURL}}" alt="{{.Name}}" class="brand-list-logo">
                 {{else}}
-                <span class="brand-list-icon">📱</span>
+                <span class="brand-list-icon"><span class="ti ti-plug" aria-hidden="true"></span></span>
                 {{end}}
                 <span class="brand-list-name">{{.Name}}</span>
             </button>

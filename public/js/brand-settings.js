@@ -263,7 +263,7 @@
       await setOAuthModalContent(result, meta);
       openModal('oauthModal');
     } catch (error) {
-      showToast(`❌ ${error.message}`);
+      showToast(`${error.message}`);
     }
   }
 
@@ -290,9 +290,9 @@
         }
       });
       closeModal('apiKeyModal');
-      showToast('✅ ' + (window._i18nMsg?.['brandSettings.status.saved'] || 'Brand authentication saved.') + ' Please refresh to see updated status.');
+      showToast((window._i18nMsg?.['brandSettings.status.saved'] || 'Brand authentication saved.') + ' Please refresh to see updated status.');
     } catch (error) {
-      showToast(`❌ ${error.message}`);
+      showToast(`${error.message}`);
     }
   }
 
@@ -325,9 +325,9 @@
         }
       });
       closeModal('localDeviceModal');
-      showToast('✅ ' + (window._i18nMsg?.['brandSettings.status.saved'] || 'Brand authentication saved.') + ' Please refresh to see updated status.');
+      showToast((window._i18nMsg?.['brandSettings.status.saved'] || 'Brand authentication saved.') + ' Please refresh to see updated status.');
     } catch (error) {
-      showToast(`❌ ${error.message}`);
+      showToast(`${error.message}`);
     }
   }
 
@@ -343,13 +343,13 @@
     try {
       await apiRequest('POST', `/auth/brand/${encodeURIComponent(brandId)}/disconnect`);
       closeModal('disconnectModal');
-      showToast('✅ ' + (window._i18nMsg?.['brandSettings.status.disconnected'] || 'Brand disconnected.'));
+      showToast((window._i18nMsg?.['brandSettings.status.disconnected'] || 'Brand disconnected.'));
       // Reload page to reflect updated status
       setTimeout(() => {
         window.location.reload();
       }, 800);
     } catch (error) {
-      showToast(`❌ ${error.message}`);
+      showToast(`${error.message}`);
     }
   }
 
@@ -594,7 +594,7 @@
     // Heading
     const heading = document.createElement('h3');
     heading.className = 'device-test-heading';
-    heading.textContent = '📋 ' + (window._i18nMsg?.['brandSettings.modal.optionalDeviceTest'] || 'Optional: Test Device Connection');
+    heading.textContent = (window._i18nMsg?.['brandSettings.modal.optionalDeviceTest'] || 'Optional: Test Device Connection');
     section.appendChild(heading);
 
     // Help text
@@ -772,10 +772,10 @@
         successDiv.className = 'device-test-success';
         
         const message = result.message || result.is_connected
-          ? `✅ ${window._i18nMsg?.['brandSettings.modal.connectionSuccess'] || 'Connected successfully!'}`
-          : `✅ ${result.message || 'Credentials verified!'}`;
+          ? `${window._i18nMsg?.['brandSettings.modal.connectionSuccess'] || 'Connected successfully!'}`
+          : `${result.message || 'Credentials verified!'}`;
         
-        successDiv.innerHTML = `<p>${escapeHtml(message)}</p>`;
+        successDiv.innerHTML = `<p><span class="ti ti-circle-check" aria-hidden="true"></span> ${escapeHtml(message)}</p>`;
 
         if (result.device_count !== undefined && result.device_count > 0) {
           const deviceList = document.createElement('ul');
@@ -801,7 +801,7 @@
         const error = result?.error || window._i18nMsg?.['brandSettings.error.testFailed'] || 'Connection test failed';
         const suggestion = result?.suggestion || '';
         
-        errorDiv.innerHTML = `<p>❌ ${escapeHtml(error)}</p>`;
+        errorDiv.innerHTML = `<p><span class="ti ti-circle-x" aria-hidden="true"></span> ${escapeHtml(error)}</p>`;
         if (suggestion) {
           errorDiv.innerHTML += `<p class="test-suggestion">${escapeHtml(suggestion)}</p>`;
         }
@@ -814,7 +814,7 @@
       
       const errorDiv = document.createElement('div');
       errorDiv.className = 'device-test-error';
-      errorDiv.innerHTML = `<p>❌ ${escapeHtml(window._i18nMsg?.['brandSettings.error.testFailed'] || 'Test failed')}: ${escapeHtml(error.message)}</p>`;
+      errorDiv.innerHTML = `<p><span class="ti ti-circle-x" aria-hidden="true"></span> ${escapeHtml(window._i18nMsg?.['brandSettings.error.testFailed'] || 'Test failed')}: ${escapeHtml(error.message)}</p>`;
       
       resultsContainer.appendChild(errorDiv);
     } finally {
@@ -874,8 +874,8 @@
         const successDiv = document.createElement('div');
         successDiv.className = 'device-test-success';
         
-        const message = `✅ ${result.message || 'Device found and reachable'}`;
-        successDiv.innerHTML = `<p style="font-weight: 500; margin-bottom: 8px;">${escapeHtml(message)}</p>`;
+        const message = `${result.message || 'Device found and reachable'}`;
+        successDiv.innerHTML = `<p style="font-weight: 500; margin-bottom: 8px;"><span class="ti ti-circle-check" aria-hidden="true"></span> ${escapeHtml(message)}</p>`;
 
         // Device details
         const details = document.createElement('div');
@@ -915,7 +915,7 @@
         notFoundDiv.className = 'device-test-error';
         
         const message = result.message || 'Device not found';
-        notFoundDiv.innerHTML = `<p style="font-weight: 500; margin-bottom: 8px;">⚠️ ${escapeHtml(message)}</p>`;
+        notFoundDiv.innerHTML = `<p style="font-weight: 500; margin-bottom: 8px;"><span class="ti ti-triangle-alert" aria-hidden="true"></span> ${escapeHtml(message)}</p>`;
         
         if (result.suggestion) {
           notFoundDiv.innerHTML += `<p class="test-suggestion">${escapeHtml(result.suggestion)}</p>`;
@@ -930,7 +930,7 @@
         const error = result?.error || result?.message || window._i18nMsg?.['brandSettings.error.deviceTestFailed'] || 'Device test failed';
         const suggestion = result?.suggestion || '';
         
-        errorDiv.innerHTML = `<p style="font-weight: 500; margin-bottom: 8px;">❌ ${escapeHtml(error)}</p>`;
+        errorDiv.innerHTML = `<p style="font-weight: 500; margin-bottom: 8px;"><span class="ti ti-circle-x" aria-hidden="true"></span> ${escapeHtml(error)}</p>`;
         if (suggestion) {
           errorDiv.innerHTML += `<p class="test-suggestion">${escapeHtml(suggestion)}</p>`;
         }
@@ -943,7 +943,7 @@
       
       const errorDiv = document.createElement('div');
       errorDiv.className = 'device-test-error';
-      errorDiv.innerHTML = `<p style="font-weight: 500; margin-bottom: 8px;">❌ ${escapeHtml(window._i18nMsg?.['brandSettings.error.deviceTestFailed'] || 'Device test failed')}</p>`;
+      errorDiv.innerHTML = `<p style="font-weight: 500; margin-bottom: 8px;"><span class="ti ti-circle-x" aria-hidden="true"></span> ${escapeHtml(window._i18nMsg?.['brandSettings.error.deviceTestFailed'] || 'Device test failed')}</p>`;
       errorDiv.innerHTML += `<p class="test-suggestion">${escapeHtml(error.message || 'Unknown error')}</p>`;
       
       resultsContainer.appendChild(errorDiv);
@@ -1054,17 +1054,17 @@
       }
       if (result && result.is_valid) {
         const deviceCount = result.device_count || 0;
-        const msg = result.message || `✅ Credentials verified! Found ${deviceCount} device(s).`;
+        const msg = result.message || `Credentials verified! Found ${deviceCount} device(s).`;
         showToast(msg);
       } else {
         const error = result?.error || window._i18nMsg?.['brandSettings.error.validationFailed'] || 'Credentials validation failed';
-        showToast(`❌ ${error}`);
+        showToast(`${error}`);
       }
     } catch (error) {
       if (handleLoginTicket(error.payload)) {
         return;
       }
-      showToast(`❌ ${window._i18nMsg?.['brandSettings.error.testFailed'] || 'Test failed'}: ${error.message}`);
+      showToast(`${window._i18nMsg?.['brandSettings.error.testFailed'] || 'Test failed'}: ${error.message}`);
     } finally {
       if (testBtn) {
         testBtn.disabled = false;
@@ -1120,12 +1120,12 @@
       setupWizardCredentialsSaved = true;
       setupWizardState.loginTicket = '';
       closeModal('setupWizardModal');
-      showToast('✅ ' + (window._i18nMsg?.['brandSettings.savedSuccess'] || 'Brand credentials saved successfully!'));
+      showToast((window._i18nMsg?.['brandSettings.savedSuccess'] || 'Brand credentials saved successfully!'));
     } catch (error) {
       if (handleLoginTicket(error.payload)) {
         return;
       }
-      showToast(`❌ ${error.message}`);
+      showToast(`${error.message}`);
     } finally {
       const saveBtn = document.querySelector('[data-wizard-action="save"]');
       if (saveBtn) {
@@ -1168,7 +1168,7 @@
 
       // Case 1: User exists in brand (and we auto-registered them, so registered_with_us will be true)
       if (checkResponse.exists_in_brand && checkResponse.registered_with_us) {
-        showToast(`✅ ${(window._i18nMsg?.['brandSettings.sso.alreadyConnected'] || 'Connected to {brand}!').replace('{brand}', getBrandName(meta.id))}`);
+        showToast(`${(window._i18nMsg?.['brandSettings.sso.alreadyConnected'] || 'Connected to {brand}!').replace('{brand}', getBrandName(meta.id))}`);
         setTimeout(() => window.location.reload(), 1000);
         return;
       }
@@ -1218,15 +1218,15 @@
       });
 
       if (!registerResponse.success) {
-        showToast(`❌ ${registerResponse.message || window._i18nMsg?.['brandSettings.sso.registerError'] || 'Registration failed'}`);
+        showToast(`${registerResponse.message || window._i18nMsg?.['brandSettings.sso.registerError'] || 'Registration failed'}`);
         return;
       }
 
-      showToast(`✅ ${(window._i18nMsg?.['brandSettings.sso.success'] || 'Connected to {brand}!').replace('{brand}', getBrandName(meta.id))}`);
+      showToast(`${(window._i18nMsg?.['brandSettings.sso.success'] || 'Connected to {brand}!').replace('{brand}', getBrandName(meta.id))}`);
       setTimeout(() => window.location.reload(), 1500);
 
     } catch (error) {
-      showToast(`❌ ${window._i18nMsg?.['brandSettings.sso.error'] || 'SSO authentication failed'}: ${error.message}`);
+      showToast(`${window._i18nMsg?.['brandSettings.sso.error'] || 'SSO authentication failed'}: ${error.message}`);
     } finally {
       if (busy) window.TauchoBusy.hide();
     }
@@ -1311,7 +1311,7 @@
       }
 
       closeModal('unicornConnectModal');
-      showToast(`✅ ${(window._i18nMsg?.['brandSettings.sso.success'] || 'Connected to {brand}!').replace('{brand}', getBrandName(brand.id))}`);
+      showToast(`${(window._i18nMsg?.['brandSettings.sso.success'] || 'Connected to {brand}!').replace('{brand}', getBrandName(brand.id))}`);
       setTimeout(() => window.location.reload(), 1500);
     } catch (error) {
       if (error.name !== 'AbortError') {
@@ -1463,7 +1463,7 @@
     const params = new URLSearchParams(window.location.search);
     const connected = params.get('connected');
     if (connected) {
-      showToast(`✅ ${getBrandName(connected)} connected. Please refresh to see updated status.`);
+      showToast(`${getBrandName(connected)} connected. Please refresh to see updated status.`);
       history.replaceState({}, '', '/brand-settings');
     }
   });

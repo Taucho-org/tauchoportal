@@ -952,6 +952,13 @@ transform: scale(0.98);
     line-height: 1;
 }
 
+img.catalog-bridge-banner-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
 .catalog-bridge-banner-body {
     flex: 1;
     min-width: 0;

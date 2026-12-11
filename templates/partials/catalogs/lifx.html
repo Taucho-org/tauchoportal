@@ -46,20 +46,20 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
     
     <!-- Loading State -->
     <div id="lifxLoading" class="loading-state" style="display: none;">
-      <div>⏳</div>
+      <div><span class="ti ti-hourglass" aria-hidden="true"></span></div>
       <div>{{.I18n.T "catalog.loading"}}</div>
     </div>
 
     <!-- Error State -->
     <div id="lifxError" class="error-state" style="display: none;">
-      <div>⚠️</div>
+      <div><span class="ti ti-triangle-alert" aria-hidden="true"></span></div>
       <div id="errorMessage"></div>
       <button type="button" class="retry-btn" onclick="loadLifxProducts()">{{.I18n.T "catalog.retry"}}</button>
     </div>
 
     <!-- Empty State -->
     <div id="lifxEmpty" class="empty-state" style="display: none;">
-      <div>📭</div>
+      <div><span class="ti ti-inbox" aria-hidden="true"></span></div>
       <div>{{.I18n.T "catalog.noResults"}}</div>
     </div>
 

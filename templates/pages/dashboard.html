@@ -56,7 +56,7 @@
                 <div class="stat-value">
                     {{.Dashboard.Stats.Channels.Live}}
                     {{if gt .Dashboard.Stats.Channels.Live 0}}
-                    <span class="stat-change">{{ .I18n.T "dashboard.active" }}</span>
+                    <span class="stat-change"><span class="ti-dot" aria-hidden="true"></span>{{ .I18n.T "dashboard.active" }}</span>
                     {{else}}
                     <span class="stat-change">{{ .I18n.T "dashboard.nostreams" }}</span>
                     {{end}}
@@ -100,7 +100,7 @@
                     <ul class="activity-list">
                         {{range .Dashboard.Activity}}
                         <li class="activity-item">
-                            <span class="activity-icon">{{.Icon}}</span>
+                            <span class="activity-icon">{{/* The API's emoji icon field is ignored; pick a UI icon by event type. */}}<span class="ti ti-{{if or (eq .Type "stream_start") (eq .Type "stream_end")}}tv{{else if eq .Type "condition_triggered"}}zap{{else if eq .Status "online"}}circle-check{{else if eq .Status "warning"}}triangle-alert{{else}}lightbulb{{end}}" aria-hidden="true"></span></span>
                             <div class="activity-content">
                                 <div class="activity-title">{{dashboardActivityTitle . $.I18n}}</div>
                                 <div class="activity-detail">{{dashboardActivityDetail . $.I18n}}</div>
@@ -131,9 +131,9 @@
                         <a href="/channels/{{ .ID }}" class="status-item">
                             {{if .ThumbnailUrl}}
                             <img src="{{.ThumbnailUrl}}" alt="{{.Name}}" class="status-thumbnail" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
-                            <span class="status-thumbnail-placeholder" style="display:none;">📺</span>
+                            <span class="status-thumbnail-placeholder" style="display:none;"><span class="ti ti-tv" aria-hidden="true"></span></span>
                             {{else}}
-                            <span class="status-thumbnail-placeholder">📺</span>
+                            <span class="status-thumbnail-placeholder"><span class="ti ti-tv" aria-hidden="true"></span></span>
                             {{end}}
                             <span class="status-name">{{.Name}}</span>
                             <span class="status-indicator">
@@ -166,9 +166,9 @@
                         <a href="/devices" class="status-item">
                             {{if .ThumbnailUrl}}
                             <img src="{{.ThumbnailUrl}}" alt="{{.Name}}" class="status-thumbnail" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
-                            <span class="status-thumbnail-placeholder" style="display:none;">💡</span>
+                            <span class="status-thumbnail-placeholder" style="display:none;"><span class="ti ti-lightbulb" aria-hidden="true"></span></span>
                             {{else}}
-                            <span class="status-thumbnail-placeholder">💡</span>
+                            <span class="status-thumbnail-placeholder"><span class="ti ti-lightbulb" aria-hidden="true"></span></span>
                             {{end}}
                             <span class="status-name">{{.Name}}</span>
                             <span class="status-indicator">

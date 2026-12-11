@@ -15,9 +15,9 @@ window._i18nMsg = {{i18nJSON .I18n}};
         <!-- Sidebar navigation -->
         <nav class="settings-sidebar">
             <ul>
-                <li><a href="#" class="nav-item active" data-section="profile">👤 {{.I18n.T "loginSettings.profileTab"}}</a></li>
-                <li><a href="#" class="nav-item" data-section="security">🔒 {{.I18n.T "loginSettings.securityTab"}}</a></li>
-                <li><a href="#" class="nav-item danger-nav" data-section="danger">⚠️ {{.I18n.T "loginSettings.dangerTab"}}</a></li>
+                <li><a href="#" class="nav-item active" data-section="profile"><span class="ti ti-user" aria-hidden="true"></span> {{.I18n.T "loginSettings.profileTab"}}</a></li>
+                <li><a href="#" class="nav-item" data-section="security"><span class="ti ti-lock" aria-hidden="true"></span> {{.I18n.T "loginSettings.securityTab"}}</a></li>
+                <li><a href="#" class="nav-item danger-nav" data-section="danger"><span class="ti ti-triangle-alert" aria-hidden="true"></span> {{.I18n.T "loginSettings.dangerTab"}}</a></li>
             </ul>
         </nav>
 
@@ -153,7 +153,7 @@ window._i18nMsg = {{i18nJSON .I18n}};
         try {
             showMsg('profileMsg', window._i18nMsg?.['loginSettings.saving'] || 'Saving…', false);
             await apiRequest('PATCH', '/auth/user', { username, picture });
-            showMsg('profileMsg', window._i18nMsg?.['loginSettings.profileUpdated'] || '✅ Profile updated.', false);
+            showMsg('profileMsg', window._i18nMsg?.['loginSettings.profileUpdated'] || 'Profile updated.', false);
         } catch (e) {
             showMsg('profileMsg', (window._i18nMsg?.['loginSettings.saveFailed'] || 'Failed: ') + e.message, true);
         }
@@ -170,7 +170,7 @@ window._i18nMsg = {{i18nJSON .I18n}};
         try {
             showMsg('securityMsg', window._i18nMsg?.['loginSettings.updating'] || 'Updating…', false);
             await apiRequest('PATCH', '/auth/password', { current_password: current, new_password: newPwd });
-            showMsg('securityMsg', window._i18nMsg?.['loginSettings.passwordChanged'] || '✅ Password changed successfully.', false);
+            showMsg('securityMsg', window._i18nMsg?.['loginSettings.passwordChanged'] || 'Password changed successfully.', false);
             document.getElementById('currentPassword').value = '';
             document.getElementById('newPassword').value = '';
             document.getElementById('confirmPassword').value = '';

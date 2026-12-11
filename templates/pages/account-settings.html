@@ -53,7 +53,7 @@
                     <label for="nicoPass">{{.I18n.T "accountSettings.nicoPasswordLabel"}}</label>
                     <div class="password-field">
                         <input id="nicoPass" type="password" autocomplete="off" placeholder="••••••••">
-                        <button type="button" class="toggle-pw" onclick="toggleNicoPassword()" tabindex="-1" aria-label="{{.I18n.T "accountSettings.togglePasswordAria"}}">👁</button>
+                        <button type="button" class="toggle-pw" onclick="toggleNicoPassword()" tabindex="-1" aria-label="{{.I18n.T "accountSettings.togglePasswordAria"}}"><span class="ti ti-eye" aria-hidden="true"></span></button>
                     </div>
                 </div>
                 <div id="nicoStep1Error" class="nico-error" style="display:none"></div>
@@ -122,7 +122,7 @@
             
             <!-- Error state -->
             <div id="bili-error-display" style="display:none">
-                <div style="text-align: center; margin-bottom: 1rem;">⚠️</div>
+                <div style="text-align: center; margin-bottom: 1rem;"><span class="ti ti-triangle-alert" aria-hidden="true"></span></div>
                 <p id="bili-error-text" class="bilibili-error-text"></p>
             </div>
         </div>
@@ -262,7 +262,7 @@
         connections.forEach(c => { connMap[c.provider] = c; });
 
         const html = PROVIDERS.map(p => {
-            const svgIcon = icons[p.icon] || `<span style="font-size:1.4rem">🔗</span>`;
+            const svgIcon = icons[p.icon] || `<span style="font-size:1.4rem"><span class="ti ti-link" aria-hidden="true"></span></span>`;
 
             // NicoNico uses its own session-proxy flow, not OAuth /auth/connections
             if (p.id === 'niconico') {
@@ -288,7 +288,7 @@
                 const displayName = conn.provider_username     ? esc(conn.provider_username)     : '';
                 const email       = conn.provider_email        ? esc(conn.provider_email)        : '';
                 const since       = formatDate(conn.connected_at, '');
-                if (channelName) subParts.push(`<span class="sub-channel">📺 ${channelName}</span>`);
+                if (channelName) subParts.push(`<span class="sub-channel"><span class="ti ti-tv" aria-hidden="true"></span> ${channelName}</span>`);
                 if (displayName && displayName !== channelName) subParts.push(`<span class="sub-name">@${displayName}</span>`);
                 if (email) subParts.push(`<span class="sub-email">${email}</span>`);
                 if (since) subParts.push(`<span class="sub-since">${esc(formatMessage(t.connectedSince, since))}</span>`);
@@ -730,7 +730,7 @@
                 setTimeout(() => {
                     closeBilibiliModal();
                     renderProviders();
-                    showToast(t.bilibiliConnected || 'Connected via Bilibili! ✅');
+                    showToast(t.bilibiliConnected || 'Connected via Bilibili!');
                 }, 800);
             }
         } catch (error) {

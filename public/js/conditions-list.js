@@ -83,7 +83,7 @@
             node.replaceChildren(document.createTextNode(currentName + ' '));
             const pencil = document.createElement('span');
             pencil.className = 'name-edit-pencil';
-            pencil.textContent = '✏️';
+            pencil.innerHTML = '<span class="ti ti-pencil" aria-hidden="true"></span>';
             node.appendChild(pencil);
         };
         const finish = async () => {
@@ -133,7 +133,7 @@
             }
             const pencil = document.createElement('span');
             pencil.className = 'name-edit-pencil';
-            pencil.textContent = '✏️';
+            pencil.innerHTML = '<span class="ti ti-pencil" aria-hidden="true"></span>';
             node.appendChild(pencil);
         };
         const finish = async () => {
@@ -519,7 +519,7 @@
         const container = document.getElementById('testResultsContainer'); 
         const content = document.getElementById('testResultsContent'); 
         container.style.display = 'block'; 
-        const resultLabel = response.matched ? t.testMatched || '✅ MATCHED' : t.testNoMatch || '❌ NO MATCH';
+        const resultLabel = response.matched ? t.testMatched || 'MATCHED' : t.testNoMatch || 'NO MATCH';
         content.innerHTML = `<p><strong>${resultLabel}</strong></p><p><strong>${t.testWouldTrigger || 'Would trigger device:'}:</strong> ${response.would_trigger ? 'Yes' : 'No'}</p><p><strong>${t.testDevice || 'Device:'}:</strong> ${response.device_id || 'None'}</p><p><strong>${t.testAction || 'Action:'}:</strong> ${response.device_action || 'None'}</p>${response.computed_values && response.computed_values.length ? `<p><strong>${t.testComputedValues || 'Computed values:'}:</strong> ${response.computed_values.map((value) => `<code>${escHtml(value)}</code>`).join(', ')}</p>` : ''}${response.execution_error ? `<p style="color:red"><strong>${t.testError_label || 'Error:'}:</strong> ${escHtml(response.execution_error)}</p>` : ''}${response.execution_result ? `<p style="color:green"><strong>${t.testResult || 'Result:'}:</strong> ${escHtml(response.execution_result)}</p>` : ''}`; 
     }
 

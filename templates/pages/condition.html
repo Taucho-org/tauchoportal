@@ -31,7 +31,7 @@
 
   <div id="upperarea">
     <div class="toolbox">
-      <h3>⚙️ {{.I18n.T "condition.toolbox.title"}}</h3>
+      <h3><span class="ti ti-settings" aria-hidden="true"></span> {{.I18n.T "condition.toolbox.title"}}</h3>
       
       <h4>{{.I18n.T "condition.templates.heading"}}</h4>
       <div id="currentEventType" style="display:none;">{{.Condition.EventType}}</div>
@@ -50,13 +50,13 @@
       <h4 style="margin-top:1rem;">{{.I18n.T "condition.tools.heading"}}</h4>
       <div class="toolutils">
         <!-- Regex Tester Tool -->
-        <button type="button" class="btn btn-secondary" onclick="openRegexTester()" title="{{.I18n.T "condition.tools.regexTesterTitle"}}">{{.I18n.T "condition.tools.regexTester"}}</button>
+        <button type="button" class="btn btn-secondary" onclick="openRegexTester()" title="{{.I18n.T "condition.tools.regexTesterTitle"}}"><span class="ti ti-search" aria-hidden="true"></span> {{.I18n.T "condition.tools.regexTester"}}</button>
         
         <!-- Condition Snippets/Examples Tool -->
-        <button type="button" class="btn btn-secondary" onclick="openConditionExamples()" title="{{.I18n.T "condition.tools.snippetsTitle"}}">{{.I18n.T "condition.tools.snippets"}}</button>
+        <button type="button" class="btn btn-secondary" onclick="openConditionExamples()" title="{{.I18n.T "condition.tools.snippetsTitle"}}"><span class="ti ti-lightbulb" aria-hidden="true"></span> {{.I18n.T "condition.tools.snippets"}}</button>
         
         <!-- Operator Reference Tool -->
-        <button type="button" class="btn btn-secondary" onclick="openOperatorReference()" title="{{.I18n.T "condition.tools.operatorsTitle"}}">{{.I18n.T "condition.tools.operators"}}</button>
+        <button type="button" class="btn btn-secondary" onclick="openOperatorReference()" title="{{.I18n.T "condition.tools.operatorsTitle"}}"><span class="ti ti-book-open" aria-hidden="true"></span> {{.I18n.T "condition.tools.operators"}}</button>
         
         <div class="operatorDesc">
           <strong>{{.I18n.T "condition.tools.quickOperators"}}</strong>

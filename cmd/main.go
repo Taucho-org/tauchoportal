@@ -267,18 +267,18 @@ func main() {
 
 		cookie := r.Header.Get("Cookie")
 		if cookie != "" {
-			fmt.Fprintf(w, "<p>✅ <b>Session cookie present</b> in browser request (%d bytes)</p>", len(cookie))
+			fmt.Fprintf(w, "<p>[OK] <b>Session cookie present</b> in browser request (%d bytes)</p>", len(cookie))
 		} else {
-			fmt.Fprintf(w, "<p>⚠️ <b>No cookie</b> in browser request — you may not be logged in</p>")
+			fmt.Fprintf(w, "<p>[WARN] <b>No cookie</b> in browser request — you may not be logged in</p>")
 		}
 
 		var authHeader string
 		if tokenSource != nil {
 			if tok, err := tokenSource.Token(); err != nil {
-				fmt.Fprintf(w, "<p>❌ <b>Token fetch error:</b> %v</p>", err)
+				fmt.Fprintf(w, "<p>[FAIL] <b>Token fetch error:</b> %v</p>", err)
 			} else {
 				authHeader = "Bearer " + tok.AccessToken
-				fmt.Fprintf(w, "<p>✅ <b>Identity token obtained</b> (expires: %s)</p>", tok.Expiry.Format(time.RFC3339))
+				fmt.Fprintf(w, "<p>[OK] <b>Identity token obtained</b> (expires: %s)</p>", tok.Expiry.Format(time.RFC3339))
 			}
 		}
 
@@ -287,7 +287,7 @@ func main() {
 		for _, ep := range endpoints {
 			req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, apiURL+ep, nil)
 			if err != nil {
-				fmt.Fprintf(w, "<p>❌ <b>%s</b>: failed to build request: %v</p>", htmlEscape(ep), err)
+				fmt.Fprintf(w, "<p>[FAIL] <b>%s</b>: failed to build request: %v</p>", htmlEscape(ep), err)
 				continue
 			}
 			if authHeader != "" {
@@ -296,17 +296,17 @@ func main() {
 			req.Header.Set("Cookie", cookie)
 			resp, err := client.Do(req)
 			if err != nil {
-				fmt.Fprintf(w, "<p>❌ <b>%s</b>: connection error: %v</p>", htmlEscape(ep), err)
+				fmt.Fprintf(w, "<p>[FAIL] <b>%s</b>: connection error: %v</p>", htmlEscape(ep), err)
 				continue
 			}
 			body, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
 			resp.Body.Close()
-			emoji := "✅"
+			mark := "[OK]"
 			if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-				emoji = "❌"
+				mark = "[FAIL]"
 			}
 			fmt.Fprintf(w, "<p>%s <b>%s</b>: HTTP %d — <code>%s</code></p>",
-				emoji, htmlEscape(ep), resp.StatusCode, htmlEscape(string(body)))
+				mark, htmlEscape(ep), resp.StatusCode, htmlEscape(string(body)))
 		}
 	})
 	mux.HandleFunc("/auth/session-ready", func(w http.ResponseWriter, r *http.Request) {
