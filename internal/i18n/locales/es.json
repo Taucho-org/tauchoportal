@@ -2320,5 +2320,7 @@
   "conditions.revertBadge": "{0} s",
   "conditions.revertBadgeTitle": "Vuelve al estado anterior después de {0} segundos",
   "supportedDevices.viewOnAmazon": "Ver en Amazon",
-  "affiliateDisclosure.amazon": "Como Afiliado de Amazon, Taucho obtiene ingresos por las compras adscritas que cumplen los requisitos aplicables."
+  "affiliateDisclosure.amazon": "Como Afiliado de Amazon, Taucho obtiene ingresos por las compras adscritas que cumplen los requisitos aplicables.",
+  "devices.savedCredentialPlaceholder": "Guardado. Déjalo en blanco para conservarlo",
+  "devices.savedCredentialNotice": "Tus claves guardadas se conservan. Para reemplazarlas, escribe valores nuevos en todos los campos."
 }

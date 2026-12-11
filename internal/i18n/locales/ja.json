@@ -2320,5 +2320,7 @@
   "conditions.revertBadge": "{0}秒後に戻す",
   "conditions.revertBadgeTitle": "{0}秒後に元に戻します",
   "supportedDevices.viewOnAmazon": "Amazonで見る",
-  "affiliateDisclosure.amazon": "Amazonのアソシエイトとして、Tauchoは適格販売により収入を得ています。"
+  "affiliateDisclosure.amazon": "Amazonのアソシエイトとして、Tauchoは適格販売により収入を得ています。",
+  "devices.savedCredentialPlaceholder": "保存済み（空欄のままなら変更しません）",
+  "devices.savedCredentialNotice": "保存済みのキーはそのまま使われます。変更する場合は、すべての欄に新しい値を入力してください。"
 }

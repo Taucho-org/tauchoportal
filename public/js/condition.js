@@ -560,10 +560,15 @@ class DeviceActionHandler {
             field.key || field.name,
             field
         ]));
-        const paramPaths = (hasParameterConstraints
-            ? Object.keys(parameterConstraints)
-            : this.extractParameterPaths(templateBody))
-            .filter(path => !this.deviceIdentifyParameters.includes(path));
+        // Template actions use the shared parameter list (template-params.js), the same
+        // one the device Test modal shows.
+        const paramPaths = hasParameterConstraints
+            ? TauchoTemplateParams.actionParameterNames({
+                ...this.selectedTemplate,
+                device_identify_parameters: this.deviceIdentifyParameters
+            })
+            : this.extractParameterPaths(templateBody)
+                .filter(path => !this.deviceIdentifyParameters.includes(path));
         this.parameterEditors = {};
         
         if (paramPaths.length === 0) {
@@ -584,7 +589,7 @@ class DeviceActionHandler {
             const header = document.createElement('div');
             header.className = 'param-header';
             const headerTitle = document.createElement('strong');
-            headerTitle.textContent = uiField?.name || path;
+            headerTitle.textContent = TauchoTemplateParams.fieldLabel(this.selectedTemplate, path);
             header.appendChild(headerTitle);
             const constraint = parameterConstraints[path];
             const details = [];
@@ -906,43 +911,11 @@ class DeviceActionHandler {
     }
 
     formatColorPickerValue(value) {
-        if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) {
-            return value.toLowerCase();
-        }
-        const numericValue = Number(value);
-        if (!Number.isFinite(numericValue)) return '#000000';
-        const packedValue = Math.max(0, Math.min(0xffffff, Math.trunc(numericValue)));
-        return `#${packedValue.toString(16).padStart(6, '0')}`;
+        return TauchoTemplateParams.formatColorPickerValue(value);
     }
 
     readStaticParameterValue(input, parameterName) {
-        const uiField = this.getTemplateUiField(parameterName);
-        const constraint = this.selectedTemplate?.parameter_constraints?.[parameterName];
-        const fieldType = String(uiField?.type || constraint?.type || '').toLowerCase();
-
-        if (fieldType === 'toggle') return input.checked;
-        if (input.tagName === 'SELECT') {
-            const option = input.selectedOptions[0];
-            if (!option || input.value === '') return '';
-            const constraintType = String(constraint?.type || '').toLowerCase();
-            const valueType = ['integer', 'number', 'float', 'boolean'].includes(constraintType)
-                ? constraintType
-                : String(option.dataset.valueType || '').toLowerCase();
-            if (['integer', 'number', 'float'].includes(valueType)) return Number(input.value);
-            if (valueType === 'boolean') return input.value === 'true';
-            return input.value;
-        }
-        if (input.type === 'color') {
-            const format = String(uiField?.format || constraint?.format || '').toLowerCase();
-            return format === 'rgb24' || String(constraint?.type || '').toLowerCase() === 'integer'
-                ? Number.parseInt(input.value.slice(1), 16)
-                : input.value;
-        }
-        if (input.type === 'number' || input.type === 'range') {
-            return input.value === '' ? '' : input.valueAsNumber;
-        }
-        if (uiField?.type === 'text') return input.value;
-        return this.parseStaticValue(input.value);
+        return TauchoTemplateParams.readValue(this.selectedTemplate, parameterName, input);
     }
 
     /**

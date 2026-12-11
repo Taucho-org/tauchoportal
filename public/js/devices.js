@@ -237,50 +237,25 @@ function normalizeTestParameterName(name) {
     return name.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
-function getAutomaticDeviceTestValue(device, parameterName) {
-    const normalizedName = normalizeTestParameterName(parameterName);
-    const isDeviceId = ['id', 'device', 'deviceid'].includes(normalizedName);
-    const isModelId = ['model', 'modelid'].includes(normalizedName);
-    if (!isDeviceId && !isModelId) return { handled: false };
+// Device placeholders (device_id, model_id...) the template needs, taken from the
+// device's own identifiers. The API fills these too; sending them keeps Test
+// working against an API that does not yet.
+const TEST_IDENTIFIER_ALIASES = {
+    device_id: ['device_id', 'deviceId', 'device', 'id'],
+    model_id: ['model_id', 'sku', 'model', 'model_name']
+};
 
-    const identifiers = device.device_identifier || {};
-    const candidates = isModelId
-        ? ['model', 'modelid', 'sku']
-        : ['deviceid', 'id', 'device', 'macaddress', 'ipaddress', 'serialnumber'];
-    for (const candidate of candidates) {
-        const match = Object.keys(identifiers).find(
-            key => normalizeTestParameterName(key) === candidate
-        );
-        if (match && identifiers[match] != null && identifiers[match] !== '') {
-            return { handled: true, value: identifiers[match] };
-        }
-    }
-
-    if (isModelId && (device.product_name || device.product_id)) {
-        return { handled: true, value: device.product_name || device.product_id };
-    }
-    return { handled: true, value: '' };
-}
-
-function getTestSelectOptions(uiField) {
-    const uiOptions = uiField?.options || [];
-
-    return uiOptions.map(option => {
-        if (option && typeof option === 'object' && !Array.isArray(option)) {
-            const value = option.value ?? option.id ?? option.key;
-            const label = option.label ?? option.name ?? value;
-            return {
-                value: value ?? '',
-                label: label ?? ''
-            };
-        }
-
-        const label = String(option);
-        return {
-            value: option,
-            label
-        };
+function deviceTestIdentifierParams(device, template) {
+    const identifiers = device?.device_identifier || {};
+    const actionNames = new Set(TauchoTemplateParams.actionParameterNames(template));
+    const params = {};
+    (template.device_identify_parameters || []).forEach(name => {
+        if (actionNames.has(name)) return;
+        const keys = TEST_IDENTIFIER_ALIASES[name] || [name];
+        const key = keys.find(candidate => identifiers[candidate] != null && String(identifiers[candidate]).trim() !== '');
+        if (key) params[name] = identifiers[key];
     });
+    return params;
 }
 
 function renderTestTemplateFields() {
@@ -290,76 +265,24 @@ function renderTestTemplateFields() {
     const runButton = document.getElementById('runDeviceTestButton');
     fieldsContainer.replaceChildren();
     runButton.disabled = !template;
-    if (!template) return;
+    if (!template || !activeTestDevice) return;
 
-    const device = activeTestDevice;
-    if (!device) return;
-    const uiFields = new Map((template.ui_fields || []).map(field => [field.key || field.name, field]));
-    const parameterNames = [...new Set([
-        ...(template.required_parameters || []),
-        ...(template.optional_parameters || [])
-    ])];
-
-    parameterNames.forEach(name => {
-        const automaticValue = getAutomaticDeviceTestValue(device, name);
-        if (automaticValue.handled) return;
-
-        const uiField = uiFields.get(name);
-        const constraints = template.parameter_constraints?.[name];
-        const required = (template.required_parameters || []).includes(name);
-        const identifierValue = device?.device_identifier?.[name];
-        const defaultValue = template.parameter_defaults?.[name];
-        const initialValue = identifierValue ?? defaultValue ?? '';
+    TauchoTemplateParams.actionParameterNames(template).forEach(name => {
         const group = document.createElement('div');
         group.className = 'form-group';
 
         const label = document.createElement('label');
         label.htmlFor = `testParam_${name}`;
-        label.textContent = uiField?.name || name;
+        label.textContent = TauchoTemplateParams.fieldLabel(template, name);
+        const unit = TauchoTemplateParams.unitOf(template, name);
+        if (unit && TauchoTemplateParams.fieldType(template, name) !== 'slider') {
+            label.textContent += ` (${unit})`;
+        }
         group.append(label);
 
-        let input;
-        const fieldType = (uiField?.type || constraints?.type || 'text').toLowerCase();
-        if (Array.isArray(uiField?.options)) {
-            input = document.createElement('select');
-            const selectOptions = getTestSelectOptions(uiField);
-            selectOptions.forEach(({ value, label: optionLabel }) => {
-                const option = document.createElement('option');
-                option.value = String(value);
-                option.textContent = String(optionLabel);
-                option.dataset.valueType = typeof value;
-                input.append(option);
-            });
-            if (initialValue !== '') {
-                const initialOption = selectOptions.find(option =>
-                    String(option.value) === String(initialValue) ||
-                    String(option.label) === String(initialValue)
-                );
-                if (initialOption) input.value = String(initialOption.value);
-            }
-        } else {
-            input = document.createElement('input');
-            input.type = ['number', 'integer', 'float'].includes(fieldType)
-                ? 'number'
-                : ['range', 'slider'].includes(fieldType)
-                    ? 'range'
-                    : fieldType === 'checkbox' ? 'checkbox' : 'text';
-            if (input.type === 'checkbox') {
-                input.checked = initialValue === true || initialValue === 1 ||
-                    ['true', '1', 'on'].includes(String(initialValue).toLowerCase());
-            } else {
-                input.value = initialValue;
-                const min = uiField?.min ?? constraints?.min;
-                const max = uiField?.max ?? constraints?.max;
-                if (min != null) input.min = min;
-                if (max != null) input.max = max;
-            }
-        }
-
+        const { control, input } = TauchoTemplateParams.createInput(template, name);
         input.id = `testParam_${name}`;
-        input.dataset.parameter = name;
-        input.dataset.valueType = input.type;
-        input.required = required;
+        input.required = !TauchoTemplateParams.isOptional(template, name) && input.type !== 'checkbox';
         input.addEventListener('input', () => {
             input.setCustomValidity('');
             if (!input.validity.valid) input.setCustomValidity(devicesI18n['invalidTestParameter']);
@@ -369,7 +292,15 @@ function renderTestTemplateFields() {
                 ? devicesI18n['requiredTestParameter']
                 : devicesI18n['invalidTestParameter']);
         });
-        group.append(input);
+        group.append(control);
+
+        const help = TauchoTemplateParams.uiField(template, name)?.help;
+        if (help) {
+            const small = document.createElement('small');
+            small.className = 'form-help';
+            small.textContent = help;
+            group.append(small);
+        }
         fieldsContainer.append(group);
     });
 }
@@ -387,44 +318,11 @@ async function runDeviceTest() {
         return;
     }
 
-    const params = {};
-    const missingAutomaticValues = [];
-    [...new Set([
-        ...(template.required_parameters || []),
-        ...(template.optional_parameters || [])
-    ])].forEach(name => {
-        const automaticValue = getAutomaticDeviceTestValue(device, name);
-        if (!automaticValue.handled) return;
-        if (automaticValue.value === '') {
-            if ((template.required_parameters || []).includes(name)) {
-                missingAutomaticValues.push(name);
-            }
-            return;
-        }
-        params[name] = automaticValue.value;
-    });
-    if (missingAutomaticValues.length) {
-        alert(devicesI18n['testMissingDeviceValue'].replace('{0}', missingAutomaticValues.join(', ')));
-        return;
-    }
-
+    const params = deviceTestIdentifierParams(device, template);
     form.querySelectorAll('[data-parameter]').forEach(input => {
-        let value = input.type === 'checkbox'
-            ? input.checked
-            : input.type === 'number' || input.type === 'range'
-                ? input.value === '' ? '' : input.valueAsNumber
-                : input.value;
-        if (input.tagName === 'SELECT' && value !== '') {
-            const constraintType = template.parameter_constraints?.[input.dataset.parameter]?.type;
-            const valueType = constraintType || input.selectedOptions[0]?.dataset.valueType;
-            if (['integer', 'number', 'float'].includes(valueType)) {
-                value = Number(value);
-                if (valueType === 'integer') value = Math.trunc(value);
-            } else if (valueType === 'boolean') {
-                value = value === 'true';
-            }
-        }
-        if (value !== '') params[input.dataset.parameter] = value;
+        const name = input.dataset.parameter;
+        const value = TauchoTemplateParams.readValue(template, name, input);
+        if (value !== '' && value != null && !Number.isNaN(value)) params[name] = value;
     });
 
     button.disabled = true;
@@ -593,11 +491,54 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.catalog-bridge-banner-link').forEach(link => { link.hidden = true; });
 });
 
+// Keys a template placeholder may be stored under in device_identifier (Govee
+// discovery saves the model as sku).
+const IDENTIFIER_FIELD_ALIASES = {
+    device_id: ['device_id', 'deviceId', 'device', 'id'],
+    model_id: ['model_id', 'sku', 'model']
+};
+
+function deviceIdentifierFieldValue(identifier, type) {
+    for (const key of IDENTIFIER_FIELD_ALIASES[type] || [type]) {
+        const value = identifier?.[key];
+        if (value != null && String(value).trim() !== '') return String(value);
+    }
+    return '';
+}
+
+// Whether the user already has keys saved for this brand (typed on a device or
+// copied from Brand settings). The API lists them without the secret values.
+async function hasSavedDeviceCredential(brandId) {
+    if (!brandId || brandId === 'custom' || brandId === 'taucho') return false;
+    try {
+        const credentials = await apiRequest('GET', '/device-credentials');
+        return Array.isArray(credentials) && credentials.some(cred => cred.brand_name === brandId && cred.is_active !== false);
+    } catch (error) {
+        console.warn('Could not load saved device credentials', error);
+        return false;
+    }
+}
+
 async function openEditModal(devId) {
-    editingId = devId;
     const dev = window.MY_DEVICES.find(d => d.id === devId);
     if (!dev) return;
-    
+
+    // The page's device list leaves out device identifiers; load them so the form
+    // shows (and Save keeps) the device ID, model and the rest.
+    let savedCredential = false;
+    try {
+        const [details, savedBrandCredential] = await Promise.all([
+            apiRequest('GET', `/devices/get?id=${encodeURIComponent(devId)}`),
+            hasSavedDeviceCredential(dev.brand)
+        ]);
+        dev.device_identifier = { ...(dev.device_identifier || {}), ...(details?.device_identifier || {}) };
+        savedCredential = savedBrandCredential;
+    } catch (e) {
+        alert(devicesI18n['failedLoadDetails'] + e.message);
+        return;
+    }
+    editingId = devId;
+
     try {
         selectedBrand = dev.brand;
         selectedProduct = dev.product_id;
@@ -614,7 +555,7 @@ async function openEditModal(devId) {
                 document.getElementById('devProductDisplay').value = productName;
                 document.getElementById('devProduct').value = dev.product_id;
             }
-            renderCredFields(dev.brand);
+            renderCredFields(dev.brand, savedCredential);
             syncBrandRequiredFields(dev.brand);
         }
         
@@ -624,24 +565,17 @@ async function openEditModal(devId) {
         filterDeviceFormGroups(dev.brand, dev.group_key || deviceGroupKey(dev.brand, deviceGroupActions(dev)));
         setDeviceFormGroup(dev.device_group_id || '');
         
-        const creds = dev.credentials || {};
+        // Saved keys are never sent back to the page: their fields show a masked
+        // "saved" placeholder and stay as they are unless new keys are typed.
         const brand = BRANDS.find(b => b.id === dev.brand);
-        if (brand && brand.credential_fields) {
-            brand.credential_fields.forEach(f => {
-                if (f.type !== 'info') {
-                    const el = document.getElementById('cred_' + f.id);
-                    if (el) el.value = creds[f.id] || '';
-                }
-            });
-        }
-        
+
         // Populate device identification required fields
         const deviceIdentifier = dev.device_identifier || {};
         if (brand && brand.device_identification_required) {
             brand.device_identification_required.forEach(field => {
                 if (field.type !== 'model') {
                     const el = document.querySelector('[data-brand="' + brand.id + '"][data-type="' + field.type + '"]');
-                    if (el) el.value = deviceIdentifier[field.type] || '';
+                    if (el) el.value = deviceIdentifierFieldValue(deviceIdentifier, field.type);
                 }
             });
         }
@@ -1308,6 +1242,8 @@ const PER_DEVICE_CREDENTIAL_IDS = new Set(['device_id', 'device_ip', 'host_ip', 
 // Brand whose credential fields are currently required in the device form.
 // Empty when the brand is already connected or needs no credentials.
 let requiredCredentialBrand = '';
+// Brand whose keys are already saved for the device being edited (masked in the form).
+let savedCredentialBrand = '';
 
 function brandCredentialFields(brand) {
     if (!brand || !Array.isArray(brand.credential_fields)) return [];
@@ -1322,15 +1258,18 @@ function brandCredentialFields(brand) {
 function missingBrandCredentialField() {
     if (!requiredCredentialBrand || requiredCredentialBrand !== selectedBrand) return null;
     const brand = (window.BRANDS || []).find(candidate => candidate.id === requiredCredentialBrand);
-    return brandCredentialFields(brand).find(field => {
-        if (field.type === 'info') return false;
-        return !(document.getElementById('cred_' + field.id)?.value || '').trim();
-    }) || null;
+    const fields = brandCredentialFields(brand).filter(field => field.type !== 'info');
+    const valueOf = field => (document.getElementById('cred_' + field.id)?.value || '').trim();
+    // Saved keys are replaced as a whole, so new keys need every field; leaving
+    // all of them blank keeps the saved ones.
+    if (savedCredentialBrand === selectedBrand && !fields.some(valueOf)) return null;
+    return fields.find(field => !valueOf(field)) || null;
 }
 
-function renderCredFields(brandId) {
+function renderCredFields(brandId, hasSavedCredential = false) {
     const brand = BRANDS.find(b => b.id === brandId);
     requiredCredentialBrand = '';
+    savedCredentialBrand = hasSavedCredential ? brandId : '';
     const credFieldset = document.getElementById('credFieldset');
     const connectedNotice = document.getElementById('brandCredentialsConnected');
     const myBrand = window.MY_BRANDS ? window.MY_BRANDS[brandId] : null;
@@ -1372,16 +1311,22 @@ function renderCredFields(brandId) {
     requiredCredentialBrand = brandId;
 
     const brandLabel = brand.name || brandId;
-    const notice = (devicesI18n['brandCredentialsRequiredNotice'] || '').replace(/\{0\}/g, brandLabel);
-    document.getElementById('credFields').innerHTML = (notice ? `<p class="cred-required-notice">${notice}</p>` : '') + fields.map(f => {
+    const notice = hasSavedCredential
+        ? (devicesI18n['savedCredentialNotice'] || '')
+        : (devicesI18n['brandCredentialsRequiredNotice'] || '').replace(/\{0\}/g, brandLabel);
+    const savedPlaceholder = escapeHtml(devicesI18n['savedCredentialPlaceholder'] || '••••••••');
+    document.getElementById('credFields').innerHTML = (notice ? `<p class="${hasSavedCredential ? 'cred-saved-notice' : 'cred-required-notice'}">${escapeHtml(notice)}</p>` : '') + fields.map(f => {
         if (f.type === 'info') return `<div class="cred-info"><p>${f.help}</p></div>`;
         const isPwd = f.type === 'password';
+        const placeholder = hasSavedCredential
+            ? `placeholder="${savedPlaceholder}"`
+            : isPwd ? 'placeholder="••••••••••••••••"' : '';
         return `
         <div class="form-group">
-            <label for="cred_${f.id}">${f.label} <span class="required-mark" aria-hidden="true">*</span></label>
+            <label for="cred_${f.id}">${f.label}${hasSavedCredential ? '' : ' <span class="required-mark" aria-hidden="true">*</span>'}</label>
             <div class="cred-input-row">
-                <input type="${isPwd ? 'password' : 'text'}" id="cred_${f.id}"
-                        ${isPwd ? 'placeholder="••••••••••••••••"' : ''} autocomplete="new-password">
+                <input type="${isPwd ? 'password' : 'text'}" id="cred_${f.id}"${hasSavedCredential ? ' class="cred-saved"' : ''}
+                        ${placeholder} autocomplete="new-password" oninput="updateDeviceSaveButtonState()">
                 ${isPwd ? `<button type="button" class="show-hide-btn" onclick="toggleCredVis('cred_${f.id}',this)">${devicesI18n['showPassword']}</button>` : ''}
             </div>
             <small class="form-help">${f.help}</small>
