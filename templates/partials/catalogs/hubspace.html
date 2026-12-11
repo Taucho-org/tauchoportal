@@ -27,9 +27,9 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
     <div class="search-box"><input type="text" id="hubspaceSearch" placeholder="{{.I18n.T "catalog.hubspace.searchPlaceholder"}}" autocomplete="off"><button type="button" class="btn-icon" onclick="clearHubspaceSearch()" aria-label="{{.I18n.T "catalog.hubspace.clearSearch"}}">✕</button></div>
   </div>
   <div class="catalog-products-wrapper hubspace-models">
-    <div id="hubspaceLoading" class="loading-state" style="display: none;"><div>⏳</div><div>{{.I18n.T "catalog.loading"}}</div></div>
-    <div id="hubspaceError" class="error-state" style="display: none;"><div>⚠️</div><div id="hubspaceErrorMessage"></div><button type="button" class="retry-btn" onclick="loadHubspaceProducts()">{{.I18n.T "catalog.retry"}}</button></div>
-    <div id="hubspaceEmpty" class="empty-state" style="display: none;"><div>📭</div><div>{{.I18n.T "catalog.hubspace.noMatch"}}</div></div>
+    <div id="hubspaceLoading" class="loading-state" style="display: none;"><div><span class="ti ti-hourglass" aria-hidden="true"></span></div><div>{{.I18n.T "catalog.loading"}}</div></div>
+    <div id="hubspaceError" class="error-state" style="display: none;"><div><span class="ti ti-triangle-alert" aria-hidden="true"></span></div><div id="hubspaceErrorMessage"></div><button type="button" class="retry-btn" onclick="loadHubspaceProducts()">{{.I18n.T "catalog.retry"}}</button></div>
+    <div id="hubspaceEmpty" class="empty-state" style="display: none;"><div><span class="ti ti-inbox" aria-hidden="true"></span></div><div>{{.I18n.T "catalog.hubspace.noMatch"}}</div></div>
     <div id="hubspaceGroups"></div>
   </div>
   <div class="catalog-footer">
@@ -40,13 +40,13 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
 <script>
 function tHubspace(key, replacements = {}) { let value = window._i18nCatalog[key] || key; Object.keys(replacements).forEach(k => { value = value.replace(`{${k}}`, replacements[k]); }); return value; }
 const HUBSPACE_TYPES = [
-  { id: 'bulbs', icon: '💡', label: 'catalog.hubspace.typeBulbs', categories: ['Bulbs'] },
-  { id: 'fixtures', icon: '🔆', label: 'catalog.hubspace.typeFixtures', categories: ['Ceiling Lights', 'Outdoor Lights', 'Other Lighting'] },
-  { id: 'strips', icon: '🌈', label: 'catalog.hubspace.typeStrips', categories: ['Strip Lights'] },
-  { id: 'switches', icon: '🎚️', label: 'catalog.hubspace.typeSwitches', categories: ['Switches & Dimmers'] },
-  { id: 'plugs', icon: '🔌', label: 'catalog.hubspace.typePlugs', categories: ['Smart Plugs'] },
+  { id: 'bulbs', icon: 'lightbulb', label: 'catalog.hubspace.typeBulbs', categories: ['Bulbs'] },
+  { id: 'fixtures', icon: 'lamp-ceiling', label: 'catalog.hubspace.typeFixtures', categories: ['Ceiling Lights', 'Outdoor Lights', 'Other Lighting'] },
+  { id: 'strips', icon: 'rainbow', label: 'catalog.hubspace.typeStrips', categories: ['Strip Lights'] },
+  { id: 'switches', icon: 'toggle-right', label: 'catalog.hubspace.typeSwitches', categories: ['Switches & Dimmers'] },
+  { id: 'plugs', icon: 'plug', label: 'catalog.hubspace.typePlugs', categories: ['Smart Plugs'] },
 ];
-const HUBSPACE_OTHER_TYPE = { id: 'other', icon: '✨', label: 'catalog.hubspace.typeOther', categories: [] };
+const HUBSPACE_OTHER_TYPE = { id: 'other', icon: 'sparkles', label: 'catalog.hubspace.typeOther', categories: [] };
 const HUBSPACE_CAPABILITY_LABELS = [
   ['power', 'catalog.hubspace.capPower'],
   ['brightness', 'catalog.hubspace.capBrightness'],
@@ -89,7 +89,7 @@ function renderHubspaceCatalog() {
     .map(type => ({ ...type, products: matching.filter(product => hubspaceTypeOf(product).id === type.id) }))
     .filter(type => type.products.length);
   document.getElementById('hubspaceEmpty').style.display = groups.length ? 'none' : 'block';
-  document.getElementById('hubspaceGroups').innerHTML = groups.map(type => `<section class="hubspace-group" data-type="${type.id}"><h4 class="hubspace-group-title"><span aria-hidden="true">${type.icon}</span> ${hubspaceEsc(tHubspace(type.label))} <span class="hubspace-group-count">${type.products.length}</span></h4><ul class="hubspace-model-list">${type.products.map(product => hubspaceModelRow(product, type)).join('')}</ul></section>`).join('');
+  document.getElementById('hubspaceGroups').innerHTML = groups.map(type => `<section class="hubspace-group" data-type="${type.id}"><h4 class="hubspace-group-title"><span class="ti ti-${type.icon}" aria-hidden="true"></span> ${hubspaceEsc(tHubspace(type.label))} <span class="hubspace-group-count">${type.products.length}</span></h4><ul class="hubspace-model-list">${type.products.map(product => hubspaceModelRow(product, type)).join('')}</ul></section>`).join('');
   document.getElementById('hubspaceResultCount').textContent = tHubspace('catalog.hubspace.modelCount', { count: matching.length });
 }
 function hubspaceModelRow(product, type) {
@@ -100,7 +100,7 @@ function hubspaceModelRow(product, type) {
   // Real model numbers are in the name in brackets; ids like "smart-stake-timer" are not, and say nothing a user can match on a label.
   const codeLine = code && display.includes(`(${code})`) ? `<span class="hubspace-model-code">${hubspaceEsc(code)}</span>` : '';
   const description = product.description ? `<p class="hubspace-model-description">${hubspaceEsc(product.description)}</p>` : '';
-  return `<li class="hubspace-model-row" data-product-id="${hubspaceEsc(product.id)}" data-product-name="${hubspaceEsc(product.name)}" data-category="${hubspaceEsc(product.category)}"><span class="hubspace-model-icon" aria-hidden="true">${type.icon}</span><div class="hubspace-model-body"><div class="hubspace-model-heading"><h5 title="${hubspaceEsc(display)}">${hubspaceEsc(shortName)}</h5>${codeLine}</div><div class="hubspace-capabilities">${hubspaceCapabilityChips(product)}</div>${description}</div><button type="button" class="btn-quick-add hubspace-own-btn" onclick="addHubspaceProduct(event, this)">${hubspaceEsc(tHubspace('catalog.addDevice'))}</button></li>`;
+  return `<li class="hubspace-model-row" data-product-id="${hubspaceEsc(product.id)}" data-product-name="${hubspaceEsc(product.name)}" data-category="${hubspaceEsc(product.category)}"><span class="hubspace-model-icon" aria-hidden="true"><span class="ti ti-${type.icon}"></span></span><div class="hubspace-model-body"><div class="hubspace-model-heading"><h5 title="${hubspaceEsc(display)}">${hubspaceEsc(shortName)}</h5>${codeLine}</div><div class="hubspace-capabilities">${hubspaceCapabilityChips(product)}</div>${description}</div><button type="button" class="btn-quick-add hubspace-own-btn" onclick="addHubspaceProduct(event, this)">${hubspaceEsc(tHubspace('catalog.addDevice'))}</button></li>`;
 }
 function hubspaceCapabilityChips(product) {
   const capabilities = product.capabilities || [];

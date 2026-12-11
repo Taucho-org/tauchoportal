@@ -9,12 +9,12 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common"}});
     <img src="/image/logo_dwango.png" alt="DWANGO Logo" class="catalog-logo">
   </div>
   <div class="catalog-products-wrapper">
-    <div class="loading-state" data-catalog-loading><div>⏳</div><div>{{.I18n.T "catalog.loading"}}</div></div>
+    <div class="loading-state" data-catalog-loading><div><span class="ti ti-hourglass" aria-hidden="true"></span></div><div>{{.I18n.T "catalog.loading"}}</div></div>
     <div class="error-state" data-catalog-error hidden>
-      <div>⚠️</div><div>{{.I18n.T "catalog.noResults"}}</div>
+      <div><span class="ti ti-triangle-alert" aria-hidden="true"></span></div><div>{{.I18n.T "catalog.noResults"}}</div>
       <button type="button" class="retry-btn" data-catalog-retry>{{.I18n.T "catalog.retry"}}</button>
     </div>
-    <div class="empty-state" data-catalog-empty hidden><div>📭</div><div>{{.I18n.T "catalog.noResults"}}</div></div>
+    <div class="empty-state" data-catalog-empty hidden><div><span class="ti ti-inbox" aria-hidden="true"></span></div><div>{{.I18n.T "catalog.noResults"}}</div></div>
     <div class="catalog-products" data-catalog-products></div>
   </div>
   <div class="catalog-footer"><span data-catalog-count></span></div>

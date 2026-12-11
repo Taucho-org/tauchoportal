@@ -1568,7 +1568,7 @@ class ConditionEditor {
 
         const edittag = document.createElement("a");
         edittag.classList.add("edit");
-        edittag.innerText = "✏️";
+        edittag.classList.add("ti", "ti-pencil");
         edittag.setAttribute("path", path);
         edittag.setAttribute("operator", jsonnode.Operator);
         edittag.onclick = (e) => this._editItem(e);
@@ -1576,7 +1576,7 @@ class ConditionEditor {
 
         const removetag = document.createElement("a");
         removetag.classList.add("remove");
-        removetag.innerText = "🗑️";
+        removetag.classList.add("ti", "ti-trash-2");
         removetag.setAttribute("path", path);
         removetag.setAttribute("operator", jsonnode.Operator);
         removetag.onclick = (e) => this._deleteItem(e);

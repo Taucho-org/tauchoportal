@@ -73,6 +73,9 @@
         return url;
     }
 
+    // Icon (icons.css name) shown before an outcome line, by kind.
+    const OUTCOME_ICONS = { triggered: 'zap', failed: 'triangle-alert' };
+
     // Lines describing what happened for one event. Each line is
     // { kind: 'triggered'|'failed'|'checking'|'nomatch', text, detail? }.
     function outcomeLines(ev, results, now) {
@@ -143,7 +146,8 @@
         box.dataset.key = key;
         box.replaceChildren();
         for (const line of lines) {
-            const row = el('div', 'live-feed-outcome ' + line.kind, line.text);
+            const icon = OUTCOME_ICONS[line.kind];
+            const row = el('div', 'live-feed-outcome ' + line.kind + (icon ? ' ti-' + icon : ''), line.text);
             if (line.detail) row.appendChild(el('span', 'live-feed-outcome-detail', ' ' + line.detail));
             box.appendChild(row);
         }

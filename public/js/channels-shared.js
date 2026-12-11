@@ -377,7 +377,7 @@
         const msgEl = document.getElementById('bodyValidationMsg');
         if (msgEl) {
             const foundMsg = window._i18nMsg?.['channelLayout.parametersFound'] || 'parameter(s) found';
-            const invalidMsg = window._i18nMsg?.['channelLayout.invalidJsonOrNoParams'] || '⚠️ Invalid JSON or no parameters';
+            const invalidMsg = window._i18nMsg?.['channelLayout.invalidJsonOrNoParams'] || 'Invalid JSON or no parameters';
             msgEl.textContent = paramNames.length > 0 
                 ? `${paramNames.length} ${foundMsg}`
                 : invalidMsg;
@@ -409,7 +409,7 @@
         const parsed = parseJSON(bodyText);
         if (!parsed) {
             preview.style.display = 'block';
-            previewContent.textContent = window._i18nMsg?.['channelLayout.invalidJsonInBody'] || '⚠️ Invalid JSON in body template';
+            previewContent.textContent = window._i18nMsg?.['channelLayout.invalidJsonInBody'] || 'Invalid JSON in body template';
             return;
         }
         

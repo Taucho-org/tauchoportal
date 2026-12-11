@@ -33,7 +33,7 @@
         input.select();
 
         const restore = () => {
-            node.innerHTML = `${currentName} <span class="name-edit-pencil">✏️</span>`;
+            node.innerHTML = `${currentName} <span class="name-edit-pencil"><span class="ti ti-pencil" aria-hidden="true"></span></span>`;
         };
 
         const finish = async () => {

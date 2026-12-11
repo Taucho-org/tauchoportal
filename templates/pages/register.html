@@ -159,7 +159,7 @@
                         <label for="nicoPassword">{{.I18n.T "register.nicoPasswordLabel"}}</label>
                         <div class="nico-pw-field">
                             <input type="password" id="nicoPassword" autocomplete="current-password" placeholder="••••••••">
-                            <button type="button" class="nico-toggle-pw" onclick="toggleNicoPw()">👁</button>
+                            <button type="button" class="nico-toggle-pw" onclick="toggleNicoPw()"><span class="ti ti-eye" aria-hidden="true"></span></button>
                         </div>
                     </div>
                     <div id="nicoErr1" class="nico-err" style="display:none"></div>
@@ -430,7 +430,7 @@
                     document.getElementById('nicoOtp').focus();
                 } else if (data.status === 'logged_in') {
                     closeNicoModal();
-                    showNicoToast(rt('nicoLoggedIn', 'Logged in via NicoNico! ✅'));
+                    showNicoToast(rt('nicoLoggedIn', 'Logged in via NicoNico!'));
                     setTimeout(function () { window.location.href = '/dashboard'; }, 1200);
                 } else {
                     throw new Error(rt('unexpectedResponse', 'Unexpected response from server.'));
@@ -463,7 +463,7 @@
 
                 clearTimer();
                 closeNicoModal();
-                showNicoToast(rt('nicoLoggedIn', 'Logged in via NicoNico! ✅'));
+                showNicoToast(rt('nicoLoggedIn', 'Logged in via NicoNico!'));
                 setTimeout(function () { window.location.href = '/dashboard'; }, 1200);
             } catch (e) {
                 clearTimer();

@@ -1251,9 +1251,12 @@ function goToStep1() {
 function setStep2Brand(brand) {
     // Update step 2 header with brand info
     const brandColor = brand.brand_color || '#888';
-    const brandIcon = brand.icon || '🔌';
+    // Use the brand's real logo (same as the brand list), never the brands.icon emoji.
+    const brandLogo = brand.logo_url
+        ? `<img class="brand-step-logo" src="${escapeHtml(brand.logo_url)}" alt="">`
+        : '<span class="ti ti-plug" aria-hidden="true"></span>';
     document.getElementById('step2BrandBadge').innerHTML =
-        `<span class="brand-step-badge" style="background:${brandColor}18;border-color:${brandColor};color:${brandColor}">${brandIcon} ${brand.name}</span>`;
+        `<span class="brand-step-badge" style="background:${brandColor}18;border-color:${brandColor};color:${brandColor}">${brandLogo}<span>${escapeHtml(brand.name)}</span></span>`;
     const actionWord = editingId ? devicesI18n['editDevice'] : devicesI18n['configureDevice'];
     document.getElementById('step2Title').textContent = devicesI18n['brandDeviceTitle']
         .replace('{0}', actionWord)
@@ -1270,7 +1273,7 @@ function setStep2Brand(brand) {
 function setStep2Custom() {
     // Update step 2 header for custom device
     document.getElementById('step2BrandBadge').innerHTML =
-        `<span class="brand-step-badge" style="background:#FF573318;border-color:#FF5733;color:#FF5733">✏️ ${devicesI18n['customDeviceTitle']}</span>`;
+        `<span class="brand-step-badge" style="background:#FF573318;border-color:#FF5733;color:#FF5733"><span class="ti ti-pencil" aria-hidden="true"></span><span>${escapeHtml(devicesI18n['customDeviceTitle'])}</span></span>`;
     const actionWord = editingId ? devicesI18n['editCustomDevice'] : devicesI18n['configureCustomDevice'];
     document.getElementById('step2Title').textContent = actionWord;
     document.getElementById('step2Desc').textContent = devicesI18n['customDeviceDesc'];
@@ -1387,7 +1390,7 @@ function renderCredFields(brandId) {
 
     // Render docs link if available
     document.getElementById('credDocsLink').innerHTML = brand.docs_url
-        ? `<a href="${brand.docs_url}" target="_blank" rel="noopener" class="docs-link">📖 ${brand.docs_label} ↗</a>`
+        ? `<a href="${brand.docs_url}" target="_blank" rel="noopener" class="docs-link"><span class="ti ti-book-open" aria-hidden="true"></span> ${brand.docs_label} ↗</a>`
         : '';
 }
 

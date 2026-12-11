@@ -1983,6 +1983,7 @@ input[type="range"] {
 .live-feed-outcome { font-size: 0.8rem; }
 .live-feed-outcome.triggered { color: #2e7d32; font-weight: 600; }
 .live-feed-outcome.failed { color: #c62828; font-weight: 600; }
+.live-feed-outcome[class*=" ti-"]::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: 0.3em; vertical-align: -0.15em; background-color: currentColor; -webkit-mask: var(--ti) center/contain no-repeat; mask: var(--ti) center/contain no-repeat; }
 .live-feed-outcome.checking,
 .live-feed-outcome.nomatch { color: #999; }
 .live-feed-outcome-detail { font-weight: 400; color: #8d6e63; }

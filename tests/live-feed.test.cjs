@@ -3,8 +3,8 @@ const path = require('node:path');
 const { test } = require('node:test');
 
 global.window = { _i18nMsg: {
-    'liveFeed.triggered': '⚡ {name}: device triggered',
-    'liveFeed.failed': '⚠️ {name}: device call failed',
+    'liveFeed.triggered': '{name}: device triggered',
+    'liveFeed.failed': '{name}: device call failed',
     'liveFeed.noMatch': 'No condition matched',
     'liveFeed.checking': 'Checking conditions…',
     'liveFeed.waiting': 'waiting',
@@ -30,7 +30,7 @@ test('outcomeLines shows triggered and failed results', () => {
         { live_event_id: 'e1', status: 'failed', condition_name: 'Lamp', error: 'timeout' },
     ], Date.now());
     assert.deepEqual(lines.map(l => l.kind), ['triggered', 'failed']);
-    assert.equal(lines[0].text, '⚡ Big gift: device triggered');
+    assert.equal(lines[0].text, 'Big gift: device triggered');
     assert.equal(lines[1].detail, 'timeout');
 });
 

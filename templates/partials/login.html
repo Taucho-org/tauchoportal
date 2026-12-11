@@ -97,7 +97,7 @@
                     <label for="nicoPassword">{{.I18n.T "login.nicoPassword"}}</label>
                     <div class="nico-pw-field">
                         <input type="password" id="nicoPassword" autocomplete="off" placeholder="{{.I18n.T "login.nicoPasswordPlaceholder"}}">
-                        <button type="button" class="nico-toggle-pw" onclick="toggleNicoPw()">👁</button>
+                        <button type="button" class="nico-toggle-pw" onclick="toggleNicoPw()"><span class="ti ti-eye" aria-hidden="true"></span></button>
                     </div>
                 </div>
                 <div id="nicoErr1" class="nico-err" style="display:none"></div>
@@ -159,7 +159,7 @@
             
             <!-- Error state -->
             <div id="bili-error-display" style="display:none">
-                <div class="bilibili-error-icon">⚠️</div>
+                <div class="bilibili-error-icon"><span class="ti ti-triangle-alert" aria-hidden="true"></span></div>
                 <p id="bili-error-text" class="bilibili-error-text"></p>
             </div>
         </div>
@@ -289,7 +289,7 @@
                     document.getElementById('nicoOtp').focus();
                 } else if (data.status === 'logged_in') {
                     closeNicoModal();
-                    showNicoToast(window._i18nMsg?.['login.nicoLoginSuccess'] || 'Logged in via NicoNico! ✅');
+                    showNicoToast(window._i18nMsg?.['login.nicoLoginSuccess'] || 'Logged in via NicoNico!');
                     setTimeout(function () { window.location.href = '/dashboard'; }, 1200);
                 } else {
                     throw new Error('Unexpected response from server.');
@@ -336,7 +336,7 @@
 
                 clearTimer();
                 closeNicoModal();
-                showNicoToast(window._i18nMsg?.['login.nicoLoginSuccess'] || 'Logged in via NicoNico! ✅');
+                showNicoToast(window._i18nMsg?.['login.nicoLoginSuccess'] || 'Logged in via NicoNico!');
                 setTimeout(function () { window.location.href = '/dashboard'; }, 1200);
             } catch (e) {
                 clearTimer();
@@ -546,7 +546,7 @@
 
                 if (result.status === 'authenticated' || result.status === 'linked') {
                     setBilibiliStatus(window._i18nMsg?.['login.bilibiliLoginSuccess'] || 'Login successful! Redirecting...', 'success');
-                    showBilibiliToast(window._i18nMsg?.['login.bilibiliLoginSuccess'] || 'Logged in via Bilibili! ✅');
+                    showBilibiliToast(window._i18nMsg?.['login.bilibiliLoginSuccess'] || 'Logged in via Bilibili!');
                     
                     setTimeout(() => {
                         window.location.href = result.redirect || '/dashboard';

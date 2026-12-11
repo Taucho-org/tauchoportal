@@ -42,7 +42,7 @@
   <div class="conditions-list" id="conditionsList">
     {{if eq (len .Conditions) 0}}
     <div id="empty-state" class="empty-state">
-      <div class="empty-icon">⚙️</div>
+      <div class="empty-icon"><span class="ti ti-settings" aria-hidden="true"></span></div>
       <h2>{{.I18n.T "conditions.noConditions"}}</h2>
       <p>{{.I18n.T "conditions.noConditionsDesc"}}{{.CurrentChannel.Name}}.</p>
       <button class="btn btn-primary" onclick="openAddConditionModal()">{{.I18n.T "conditions.addFirstCondition"}}</button>
@@ -55,7 +55,7 @@
           {{$badgeClass := index $.EventBadgeClass .EventType}}
           <span class="event-badge {{if $badgeClass}}{{$badgeClass}}{{else}}stream{{end}}">{{getEventLabel .EventType $.CurrentChannel.Platform $.I18n}}</span>
           <h3 class="rule-name editable-name" onclick="startEditConditionName(event, '{{.ID}}', decodeURIComponent('{{.Name | urlEscape}}'))">
-            {{escHtml .Name}} <span class="name-edit-pencil">✏️</span>
+            {{escHtml .Name}} <span class="name-edit-pencil"><span class="ti ti-pencil" aria-hidden="true"></span></span>
           </h3>
           <span class="rule-status {{if .IsEnabled}}enabled{{else}}disabled{{end}}">{{if .IsEnabled}}{{$.I18n.T "conditions.enabled"}}{{else}}{{$.I18n.T "conditions.disabled"}}{{end}}</span>
         </div>
@@ -64,8 +64,8 @@
             <input type="checkbox" {{if .IsEnabled}}checked{{end}} onchange="event.stopPropagation(); toggleCondition('{{.ID}}', this)">
             <span class="toggle-slider"></span>
           </label>
-          <button class="action-btn test" onclick="event.stopPropagation(); openTestConditionModal('{{.ID}}')">{{$.I18n.T "conditions.testButton"}}</button>
-          <button class="action-btn delete" onclick="event.stopPropagation(); deleteCondition('{{.ID}}')">{{$.I18n.T "conditions.deleteButton"}}</button>
+          <button class="action-btn test" onclick="event.stopPropagation(); openTestConditionModal('{{.ID}}')"><span class="ti ti-flask-conical" aria-hidden="true"></span> {{$.I18n.T "conditions.testButton"}}</button>
+          <button class="action-btn delete" onclick="event.stopPropagation(); deleteCondition('{{.ID}}')" title="{{$.I18n.T "conditions.deleteButton"}}" aria-label="{{$.I18n.T "conditions.deleteButton"}}"><span class="ti ti-trash-2" aria-hidden="true"></span></button>
         </div>
       </div>
       <div class="rule-body">
@@ -79,7 +79,7 @@
           <div class="rule-detail">
             <span class="detail-label">{{$.I18n.T "conditions.triggeringDevice"}}</span>
             <span class="detail-value">
-              {{if .TriggeringDevice}}{{escHtml .TriggeringDevice}}{{if gt .RevertAfterSeconds 0}} <span class="revert-badge" title="{{$.I18n.T "conditions.revertBadgeTitle" (printf "%d" .RevertAfterSeconds)}}">↩ {{$.I18n.T "conditions.revertBadge" (printf "%d" .RevertAfterSeconds)}}</span>{{end}}{{else}}<span class="api-not-configured">⚠ {{$.I18n.T "devices.setupIncomplete"}}</span>{{end}}
+              {{if .TriggeringDevice}}{{escHtml .TriggeringDevice}}{{if gt .RevertAfterSeconds 0}} <span class="revert-badge" title="{{$.I18n.T "conditions.revertBadgeTitle" (printf "%d" .RevertAfterSeconds)}}">↩ {{$.I18n.T "conditions.revertBadge" (printf "%d" .RevertAfterSeconds)}}</span>{{end}}{{else}}<span class="api-not-configured"><span class="ti ti-triangle-alert" aria-hidden="true"></span> {{$.I18n.T "devices.setupIncomplete"}}</span>{{end}}
             </span>
           </div>
           <div class="rule-detail">

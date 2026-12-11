@@ -39,7 +39,7 @@
                                     {{if .LogoURL}}
                                         <img src="{{.LogoURL}}" alt="{{.Name}}" title="{{.Name}}">
                                     {{else}}
-                                        <span>📱</span>
+                                        <span class="ti ti-plug" aria-hidden="true"></span>
                                     {{end}}
                                     <span>{{.Name}}</span>
                                     <span class="brand-pill-status">✓</span>
@@ -51,7 +51,7 @@
                         {{end}}
                     </div>
                     <div class="brand-status-actions">
-                        <button class="manage-brands-link" onclick="goToBrandSettings()" title='{{.I18n.T "devices.manageBrands"}}'>⚙️</button>
+                        <button class="manage-brands-link" onclick="goToBrandSettings()" title='{{.I18n.T "devices.manageBrands"}}' aria-label='{{.I18n.T "devices.manageBrands"}}'><span class="ti ti-settings" aria-hidden="true"></span></button>
                     </div>
                 </div>
 
@@ -86,7 +86,7 @@
         <!-- Quick Connect: import unregistered devices from connected brands -->
          {{ if $hasQuickConnect }}
         <div class="quick-connect">
-            <h3>🚀 {{.I18n.T "devices.quickConnect" }}</h3>
+            <h3><span class="ti ti-zap" aria-hidden="true"></span> {{.I18n.T "devices.quickConnect" }}</h3>
             <p class="quick-connect-description">{{.I18n.T "devices.quickConnectDescription"}}</p>
             <div class="quick-connect-buttons">
                 {{range .Devices.BrandsSorted}}
@@ -106,7 +106,7 @@
             <section class="device-group" data-group-id="{{$group.ID}}">
                 <div class="device-group-header">
                     <div class="device-group-title">
-                        <h3>📦 {{$group.Name}}</h3>
+                        <h3><span class="ti ti-layers" aria-hidden="true"></span> {{$group.Name}}</h3>
                         {{if eq $group.DeviceTargeting "ALL"}}
                         <span class="group-option-badge targeting" title="{{$.I18n.T "devices.groupTargetingAllDesc"}}">{{$.I18n.T "devices.groupTargetingAll"}}</span>
                         {{else if eq $group.DeviceTargeting "ROUND_ROBIN"}}
@@ -122,7 +122,7 @@
                         <span class="group-count">{{replace ($.I18n.T "devices.groupDeviceCount") "{0}" (tostring (len $group.Devices))}}</span>
                     </div>
                     <div class="device-group-actions">
-                        <button class="action-btn" onclick="openGroupModal('{{$group.ID}}')">{{$.I18n.T "devices.manageGroup"}}</button>
+                        <button class="action-btn" onclick="openGroupModal('{{$group.ID}}')"><span class="ti ti-settings" aria-hidden="true"></span> {{$.I18n.T "devices.manageGroup"}}</button>
                         <button class="action-btn delete" onclick="ungroupGroup('{{$group.ID}}')">{{$.I18n.T "devices.ungroup"}}</button>
                     </div>
                 </div>
@@ -162,7 +162,7 @@
                         {{$catalogBrand := index $brands 0}}
                         <div class="catalog-injection-row">
                             <div class="catalog-injection-header">
-                                <h3>💡 {{$.I18n.T "devices.discoverMore"}} {{if $catalogBrand}}{{$catalogBrand.Name}}{{else}}{{$.I18n.T "devices.smartDevices"}}{{end}}</h3>
+                                <h3><span class="ti ti-lightbulb" aria-hidden="true"></span> {{$.I18n.T "devices.discoverMore"}} {{if $catalogBrand}}{{$catalogBrand.Name}}{{else}}{{$.I18n.T "devices.smartDevices"}}{{end}}</h3>
                                 <a href="#" onclick="openAddModalForBrand('{{$catalogBrand.ID}}'); return false;">{{$.I18n.T "devices.viewAll"}}</a>
                             </div>
                             <!-- The brand's catalog partial is rendered once, in the Add Device modal.
@@ -178,7 +178,7 @@
                         {{$catalogBrand := index $brands 1}}
                         <div class="catalog-injection-row">
                             <div class="catalog-injection-header">
-                                <h3>💡 {{$.I18n.T "devices.discoverMore"}} {{if $catalogBrand}}{{$catalogBrand.Name}}{{else}}{{$.I18n.T "devices.smartDevices"}}{{end}}</h3>
+                                <h3><span class="ti ti-lightbulb" aria-hidden="true"></span> {{$.I18n.T "devices.discoverMore"}} {{if $catalogBrand}}{{$catalogBrand.Name}}{{else}}{{$.I18n.T "devices.smartDevices"}}{{end}}</h3>
                                 <a href="#" onclick="openAddModalForBrand('{{$catalogBrand.ID}}'); return false;">{{$.I18n.T "devices.viewAll"}}</a>
                             </div>
                             <!-- The brand's catalog partial is rendered once, in the Add Device modal.
@@ -194,7 +194,7 @@
                         {{$catalogBrand := index $brands 2}}
                         <div class="catalog-injection-row">
                             <div class="catalog-injection-header">
-                                <h3>💡 {{$.I18n.T "devices.discoverMore"}} {{if $catalogBrand}}{{$catalogBrand.Name}}{{else}}{{$.I18n.T "devices.smartDevices"}}{{end}}</h3>
+                                <h3><span class="ti ti-lightbulb" aria-hidden="true"></span> {{$.I18n.T "devices.discoverMore"}} {{if $catalogBrand}}{{$catalogBrand.Name}}{{else}}{{$.I18n.T "devices.smartDevices"}}{{end}}</h3>
                                 <a href="#" onclick="openAddModalForBrand('{{$catalogBrand.ID}}'); return false;">{{$.I18n.T "devices.viewAll"}}</a>
                             </div>
                             <!-- The brand's catalog partial is rendered once, in the Add Device modal.
@@ -254,7 +254,7 @@
             <span class="status-badge offline">{{.I18n.T "devices.statOffline"}}</span>
             {{end}}
             {{if $device.Room}}
-            <span class="device-room">🏠 {{$device.Room}}</span>
+            <span class="device-room"><span class="ti ti-house" aria-hidden="true"></span> {{$device.Room}}</span>
             {{end}}
         </div>
         <div class="device-action-chips">
@@ -274,18 +274,18 @@
         {{end}}
         <div class="device-ctrl">
             {{if and $device.RequiresBridge (not $device.BridgeID)}}
-            <button class="action-btn test" disabled title="{{.I18n.T "devices.needsBridgeHint"}}">{{.I18n.T "devices.testButton"}}</button>
+            <button class="action-btn test" disabled title="{{.I18n.T "devices.needsBridgeHint"}}"><span class="ti ti-zap" aria-hidden="true"></span> {{.I18n.T "devices.testButton"}}</button>
             {{else}}
-            <button class="action-btn test" onclick="openDeviceTestModal('{{$device.ID}}')">{{.I18n.T "devices.testButton"}}</button>
+            <button class="action-btn test" onclick="openDeviceTestModal('{{$device.ID}}')"><span class="ti ti-zap" aria-hidden="true"></span> {{.I18n.T "devices.testButton"}}</button>
             {{end}}
-            <button class="action-btn edit" onclick="openEditModal('{{$device.ID}}')">{{.I18n.T "devices.editButton"}}</button>
+            <button class="action-btn edit" onclick="openEditModal('{{$device.ID}}')"><span class="ti ti-pencil" aria-hidden="true"></span> {{.I18n.T "devices.editButton"}}</button>
             {{if .CanGroup}}
-            <button class="action-btn group" onclick="openGroupModal('', '{{$device.ID}}')" title="{{.I18n.T "devices.groupButtonTitle"}}">{{.I18n.T "devices.groupButton"}}</button>
+            <button class="action-btn group" onclick="openGroupModal('', '{{$device.ID}}')" title="{{.I18n.T "devices.groupButtonTitle"}}"><span class="ti ti-layers" aria-hidden="true"></span> {{.I18n.T "devices.groupButton"}}</button>
             {{end}}
             {{if .InGroup}}
             <button class="action-btn ungroup" onclick="removeFromGroup('{{$device.ID}}')" title="{{.I18n.T "devices.removeFromGroupTitle"}}">{{.I18n.T "devices.removeFromGroup"}}</button>
             {{end}}
-            <button class="action-btn delete" onclick="deleteDevice('{{$device.ID}}')">{{.I18n.T "devices.deleteButton"}}</button>
+            <button class="action-btn delete" onclick="deleteDevice('{{$device.ID}}')" title="{{.I18n.T "devices.deleteButton"}}" aria-label="{{.I18n.T "devices.deleteButton"}}"><span class="ti ti-trash-2" aria-hidden="true"></span></button>
         </div>
     </div>
 </div>
@@ -326,7 +326,7 @@
                                 {{if $brandLogo}}
                                     <img src="{{$brandLogo}}" alt="{{$brandName}}" class="accordion-brand-logo">
                                 {{else}}
-                                    <div class="accordion-brand-icon">📱</div>
+                                    <div class="accordion-brand-icon"><span class="ti ti-plug" aria-hidden="true"></span></div>
                                 {{end}}
                                 <span class="accordion-brand-name">{{$brandName}}</span>
                                 <span class="accordion-count">{{$.I18n.T "devices.browseCatalog"}}</span>
@@ -346,7 +346,7 @@
                     <div class="accordion-item">
                         <button type="button" class="accordion-header" onclick="toggleAccordion(this)">
                             <span class="accordion-toggle-icon">▶</span>
-                            <div class="accordion-brand-icon">✏️</div>
+                            <div class="accordion-brand-icon"><span class="ti ti-pencil" aria-hidden="true"></span></div>
                             <span class="accordion-brand-name">{{$.I18n.T "devices.customDeviceTitle"}}</span>
                             <span class="accordion-count">{{$.I18n.T "devices.customDeviceSubtitle"}}</span>
                         </button>
@@ -396,7 +396,7 @@
                         <select id="devGroup">
                             <option value="">{{.I18n.T "devices.noGroupStandalone"}}</option>
                             {{range .MultiDeviceGroups}}
-                            <option value="{{.ID}}" data-group-key="{{.GroupKey}}">📦 {{.Name}}</option>
+                            <option value="{{.ID}}" data-group-key="{{.GroupKey}}">{{.Name}}</option>
                             {{end}}
                         </select>
                         <small class="form-help">{{.I18n.T "devices.addToGroupHelp"}}</small>
@@ -434,7 +434,7 @@
                     <!-- Brand Credentials Already Connected Notice -->
                     <div id="brandCredentialsConnected" class="brand-connected-notice" style="display:none;">
                         <div class="brand-connected-info">
-                            <span class="brand-connected-icon">✅</span>
+                            <span class="brand-connected-icon"><span class="ti ti-circle-check" aria-hidden="true"></span></span>
                             <div>
                                 <h4 id="brandConnectedTitle" class="brand-connected-heading"></h4>
                                 <p id="brandConnectedDesc" class="brand-connected-desc"></p>
@@ -488,13 +488,13 @@
 
             <!-- Loading State -->
             <div id="qcLoading" style="text-align: center; display: none;">
-                <div style="font-size: 2rem; margin: 2rem 0;">⏳</div>
+                <div style="font-size: 2rem; margin: 2rem 0;"><span class="ti ti-hourglass" aria-hidden="true"></span></div>
                 <p>{{.I18n.T "devices.quickConnectLoading"}}</p>
             </div>
 
             <!-- Empty State -->
             <div id="qcEmpty" style="text-align: center; display: none;">
-                <div style="font-size: 2rem; margin: 2rem 0;">📭</div>
+                <div style="font-size: 2rem; margin: 2rem 0;"><span class="ti ti-inbox" aria-hidden="true"></span></div>
                 <p>{{.I18n.T "devices.quickConnectEmpty"}}</p>
             </div>
         </div>
@@ -574,7 +574,8 @@
                     <input type="text" id="groupDeviceSearch" class="group-device-search" placeholder="{{.I18n.T "devices.groupDeviceSearch"}}" oninput="filterGroupDeviceList(this.value)">
                     <div id="groupDeviceList" class="group-device-list"></div>
                     <small class="form-help">{{.I18n.T "devices.groupCompatibleHelp"}} {{.I18n.T "devices.groupMembersHelp"}}</small>
-                    <p class="group-move-note">⚠️ {{.I18n.T "devices.groupMoveNote"}}</p>
+                    <p class="group-move-note"><span class="ti ti-triangle-alert" aria-hidden="true"></span> {{.I18n.T "devices.groupMoveNote"}}</p>
+
                 </fieldset>
             </form>
         </div>

@@ -22,7 +22,7 @@
 
     <div class="channel-detail-info">
       <h1 class="editable-name" onclick="startEditDisplayName(event, '{{.ChannelDetail.ID}}', decodeURIComponent('{{.ChannelDetail.Name | urlEscape}}'))">
-        {{escHtml .ChannelDetail.Name}} <span class="name-edit-pencil">✏️</span>
+        {{escHtml .ChannelDetail.Name}} <span class="name-edit-pencil"><span class="ti ti-pencil" aria-hidden="true"></span></span>
       </h1>
       <div class="channel-meta">
         {{$platformMeta := index .PlatformMeta .ChannelDetail.Platform}}
@@ -42,12 +42,12 @@
     </div>
 
     {{if eq .ChannelDetail.Platform "bilibili"}}
-    <div class="bili-login-notice" hidden>⚠️ {{$.I18n.T "channelLayout.bilibiliMaskedNotice"}} <a href="/account-settings">{{$.I18n.T "channelLayout.bilibiliLinkAccount"}}</a></div>
+    <div class="bili-login-notice" hidden><span class="ti ti-triangle-alert" aria-hidden="true"></span> {{$.I18n.T "channelLayout.bilibiliMaskedNotice"}} <a href="/account-settings">{{$.I18n.T "channelLayout.bilibiliLinkAccount"}}</a></div>
     {{end}}
 
     <div class="channel-status-group">
       {{if eq .ChannelDetail.Status "live"}}
-        <span class="live-badge">{{.I18n.T "channel.live"}}</span>
+        <span class="live-badge"><span class="ti-dot" aria-hidden="true"></span>{{.I18n.T "channel.live"}}</span>
       {{else if .ChannelDetail.IsActive}}
         <span class="offline-badge">{{.I18n.T "channel.offline"}}</span>
       {{else}}
@@ -71,7 +71,7 @@
             <path fill="#ffffff" stroke="black" stroke-width="6%" d="M296,464a23.88,23.88,0,0,1-7.55-1.23l-80.15-26.67A23.92,23.92,0,0,1,192,413.32V294.11a.44.44,0,0,0-.09-.13L23.26,97.54A30,30,0,0,1,46.05,48H466a30,30,0,0,1,22.79,49.54L320.09,294a.77.77,0,0,0-.09.13V440a23.93,23.93,0,0,1-24,24Z"></path>
           </svg> {{.I18n.T "channel.filter"}}
         </button>
-        <button class="action-btn delete" onclick="deleteChannel('{{.ChannelDetail.ID}}')">🗑{{.I18n.T "channel.removeButton"}}</button>
+        <button class="action-btn delete" onclick="deleteChannel('{{.ChannelDetail.ID}}')"><span class="ti ti-trash-2" aria-hidden="true"></span> {{.I18n.T "channel.removeButton"}}</button>
       </div>
     </div>
     
@@ -86,7 +86,7 @@
 
   <div style="display:flex; gap:0.5rem;">
     <a class="btn btn-primary" href="/channels/{{.ChannelDetail.ID}}/conditions?add=1">{{.I18n.T "conditions.addCondition"}}</a>
-    <button class="btn btn-secondary" onclick="openTestAllConditionsModal()">{{.I18n.T "channel.testConditions"}}</button>
+    <button class="btn btn-secondary" onclick="openTestAllConditionsModal()"><span class="ti ti-flask-conical" aria-hidden="true"></span> {{.I18n.T "channel.testConditions"}}</button>
   </div>
 
   <div class="detail-section">

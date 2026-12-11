@@ -15,13 +15,13 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
 </script>
 <div class="catalog-kasa brand-catalog" data-brand="kasa">
   <div class="catalog-header-section"><h2>{{.I18n.T "catalog.kasa.title"}}</h2><div class="search-box"><input type="text" id="kasaSearch" placeholder="{{.I18n.T "catalog.kasa.searchPlaceholder"}}" autocomplete="off"><button type="button" class="btn-icon" onclick="clearKasaSearch()" aria-label="{{.I18n.T "catalog.kasa.clearSearch"}}">✕</button></div></div>
-  <p class="kasa-model-hint"><span aria-hidden="true">🏷️</span> {{.I18n.T "catalog.kasa.modelHint"}}</p>
-  <div class="catalog-bridge-banner kasa-bridge-banner" role="note"><span class="catalog-bridge-banner-icon" aria-hidden="true">📡</span><div class="catalog-bridge-banner-body"><strong>{{.I18n.T "catalog.bridgeBannerTitle"}}</strong><p>{{replace (.I18n.T "catalog.bridgeBannerSome") "{brand}" "Kasa"}}</p></div><button type="button" class="catalog-bridge-banner-link" onclick="showTauchoBridgeCard()">{{.I18n.T "catalog.bridgeBannerLink"}}</button></div>
+  <p class="kasa-model-hint"><span class="ti ti-tag" aria-hidden="true"></span> {{.I18n.T "catalog.kasa.modelHint"}}</p>
+  <div class="catalog-bridge-banner kasa-bridge-banner" role="note"><img class="catalog-bridge-banner-icon" src="/image/catalog/taucho-bridge.svg" alt="" aria-hidden="true"><div class="catalog-bridge-banner-body"><strong>{{.I18n.T "catalog.bridgeBannerTitle"}}</strong><p>{{replace (.I18n.T "catalog.bridgeBannerSome") "{brand}" "Kasa"}}</p></div><button type="button" class="catalog-bridge-banner-link" onclick="showTauchoBridgeCard()">{{.I18n.T "catalog.bridgeBannerLink"}}</button></div>
   <div class="kasa-type-chips" id="kasaTypeChips" role="tablist"></div>
   <div class="catalog-products-wrapper kasa-finder">
-    <div id="kasaLoading" class="loading-state" style="display: none;"><div>⏳</div><div>{{.I18n.T "catalog.loading"}}</div></div>
-    <div id="kasaError" class="error-state" style="display: none;"><div>⚠️</div><div id="kasaErrorMessage"></div><button type="button" class="retry-btn" onclick="loadKasaProducts()">{{.I18n.T "catalog.retry"}}</button></div>
-    <div id="kasaEmpty" class="empty-state" style="display: none;"><div>📭</div><div>{{.I18n.T "catalog.kasa.noMatch"}}</div></div>
+    <div id="kasaLoading" class="loading-state" style="display: none;"><div><span class="ti ti-hourglass" aria-hidden="true"></span></div><div>{{.I18n.T "catalog.loading"}}</div></div>
+    <div id="kasaError" class="error-state" style="display: none;"><div><span class="ti ti-triangle-alert" aria-hidden="true"></span></div><div id="kasaErrorMessage"></div><button type="button" class="retry-btn" onclick="loadKasaProducts()">{{.I18n.T "catalog.retry"}}</button></div>
+    <div id="kasaEmpty" class="empty-state" style="display: none;"><div><span class="ti ti-inbox" aria-hidden="true"></span></div><div>{{.I18n.T "catalog.kasa.noMatch"}}</div></div>
     <div id="kasaGroups"></div>
   </div>
   <p class="kasa-unsupported-note">{{.I18n.T "catalog.kasa.unsupportedNote"}}</p>
@@ -34,12 +34,12 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
 function tKasa(key, replacements = {}) { let value = window._i18nCatalog[key] || key; Object.keys(replacements).forEach(k => { value = value.replace(`{${k}}`, replacements[k]); }); return value; }
 // Device types, in the order a streamer is most likely to own them.
 const KASA_TYPES = [
-  { id: 'plugs', icon: '🔌', label: 'catalog.kasa.typePlugs', categories: ['Smart Plugs'] },
-  { id: 'switches', icon: '🎚️', label: 'catalog.kasa.typeSwitches', categories: ['Switches & Dimmers'] },
-  { id: 'bulbs', icon: '💡', label: 'catalog.kasa.typeBulbs', categories: ['Bulbs'] },
-  { id: 'strips', icon: '🌈', label: 'catalog.kasa.typeStrips', categories: ['Strip Lights'] },
+  { id: 'plugs', icon: 'plug', label: 'catalog.kasa.typePlugs', categories: ['Smart Plugs'] },
+  { id: 'switches', icon: 'toggle-right', label: 'catalog.kasa.typeSwitches', categories: ['Switches & Dimmers'] },
+  { id: 'bulbs', icon: 'lightbulb', label: 'catalog.kasa.typeBulbs', categories: ['Bulbs'] },
+  { id: 'strips', icon: 'rainbow', label: 'catalog.kasa.typeStrips', categories: ['Strip Lights'] },
 ];
-const KASA_OTHER_TYPE = { id: 'other', icon: '✨', label: 'catalog.kasa.typeOther', categories: [] };
+const KASA_OTHER_TYPE = { id: 'other', icon: 'sparkles', label: 'catalog.kasa.typeOther', categories: [] };
 // Template capability names (power, relay_power, strip_color, ...) to the four things a user cares about.
 const KASA_CAPABILITY_LABELS = [
   ['power', 'catalog.kasa.capPower'],
@@ -87,14 +87,14 @@ function renderKasaCatalog() {
   const shown = types.filter(type => type.products.length && (!state.type || state.type === type.id));
   const groups = document.getElementById('kasaGroups');
   document.getElementById('kasaEmpty').style.display = shown.length ? 'none' : 'block';
-  groups.innerHTML = shown.map(type => `<section class="kasa-group" data-type="${type.id}"><h3 class="kasa-group-title"><span aria-hidden="true">${type.icon}</span> ${kasaEsc(tKasa(type.label))} <span class="kasa-group-count">${type.products.length}</span></h3><div class="kasa-model-grid">${type.products.map(product => kasaModelCard(product, type)).join('')}</div></section>`).join('');
+  groups.innerHTML = shown.map(type => `<section class="kasa-group" data-type="${type.id}"><h3 class="kasa-group-title"><span class="ti ti-${type.icon}" aria-hidden="true"></span> ${kasaEsc(tKasa(type.label))} <span class="kasa-group-count">${type.products.length}</span></h3><div class="kasa-model-grid">${type.products.map(product => kasaModelCard(product, type)).join('')}</div></section>`).join('');
   const total = shown.reduce((sum, type) => sum + type.products.length, 0);
   document.getElementById('kasaResultCount').textContent = tKasa('catalog.kasa.modelCount', { count: total });
 }
 function renderKasaTypeChips(types, total) {
   const chips = [{ id: '', icon: '', label: 'catalog.kasa.typeAll', count: total }]
     .concat(types.filter(type => type.products.length).map(type => ({ id: type.id, icon: type.icon, label: type.label, count: type.products.length })));
-  document.getElementById('kasaTypeChips').innerHTML = chips.map(chip => `<button type="button" role="tab" class="kasa-type-chip${kasaCatalogState.type === chip.id ? ' active' : ''}" aria-selected="${kasaCatalogState.type === chip.id}" onclick="switchKasaType('${chip.id}')">${chip.icon ? `<span aria-hidden="true">${chip.icon}</span> ` : ''}${kasaEsc(tKasa(chip.label))} <span class="kasa-chip-count">${chip.count}</span></button>`).join('');
+  document.getElementById('kasaTypeChips').innerHTML = chips.map(chip => `<button type="button" role="tab" class="kasa-type-chip${kasaCatalogState.type === chip.id ? ' active' : ''}" aria-selected="${kasaCatalogState.type === chip.id}" onclick="switchKasaType('${chip.id}')">${chip.icon ? `<span class="ti ti-${chip.icon}" aria-hidden="true"></span> ` : ''}${kasaEsc(tKasa(chip.label))} <span class="kasa-chip-count">${chip.count}</span></button>`).join('');
 }
 function kasaModelCard(product, type) {
   const display = product.display_name || product.name;
@@ -105,7 +105,7 @@ function kasaModelCard(product, type) {
   const image = kasaFirstImage(product);
   const picture = image
     ? `<img src="${kasaEsc(image)}" alt="${kasaEsc(display)}" loading="lazy" onerror="kasaImageFailed(this)">`
-    : `<span class="kasa-model-icon" aria-hidden="true">${type.icon}</span>`;
+    : `<span class="kasa-model-icon" aria-hidden="true"><span class="ti ti-${type.icon}"></span></span>`;
   const description = product.description ? `<p class="kasa-model-description" title="${kasaEsc(product.description)}">${kasaEsc(product.description)}</p>` : '';
   return `<article class="kasa-model-card" data-product-id="${kasaEsc(product.id)}" data-product-name="${kasaEsc(product.name)}" data-category="${kasaEsc(product.category)}"><div class="kasa-model-picture" data-icon="${type.icon}">${picture}</div><div class="kasa-model-body">${code ? `<span class="kasa-model-code">${kasaEsc(code)}</span>` : ''}<h4 class="kasa-model-name" title="${kasaEsc(display)}">${kasaEsc(shortName)}</h4><div class="kasa-capabilities">${kasaCapabilityChips(product)}</div>${description}</div><button type="button" class="btn-quick-add kasa-own-btn" onclick="addKasaProduct(event, this)">${kasaEsc(tKasa('catalog.addDevice'))}</button></article>`;
 }
@@ -125,7 +125,7 @@ function switchKasaType(type) { kasaCatalogState.type = type; renderKasaCatalog(
 function showKasaLoading(show) { document.getElementById('kasaLoading').style.display = show ? 'block' : 'none'; document.getElementById('kasaGroups').style.display = show ? 'none' : 'block'; }
 function showKasaError(message) { document.getElementById('kasaErrorMessage').textContent = message; document.getElementById('kasaError').style.display = 'block'; document.getElementById('kasaGroups').style.display = 'none'; }
 function hideKasaError() { document.getElementById('kasaError').style.display = 'none'; }
-function kasaImageFailed(img) { const icon = document.createElement('span'); icon.className = 'kasa-model-icon'; icon.textContent = img.parentElement.dataset.icon || '✨'; img.replaceWith(icon); }
+function kasaImageFailed(img) { const icon = document.createElement('span'); icon.className = 'kasa-model-icon'; const span = document.createElement('span'); span.className = 'ti ti-' + (img.parentElement.dataset.icon || 'sparkles'); icon.appendChild(span); img.replaceWith(icon); }
 function addKasaProduct(event, button) { const card = button.closest('.kasa-model-card'); const productId = card.dataset.productId; const productName = card.dataset.productName; if (window.selectProduct) { window.selectProduct('kasa', productId, productName); } else if (window.addProductToDevices) { window.addProductToDevices({ currentTarget: event.target }, 'kasa', productId, productName); } else { console.warn('No device selection handler found'); } }
 function kasaCatalogLanguage() { return (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(); }
 function kasaCatalogCurrency() { return ({ ja: 'JPY', de: 'EUR', fr: 'EUR', es: 'EUR', ko: 'KRW', zh: 'TWD' })[kasaCatalogLanguage()] || 'USD'; }

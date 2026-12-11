@@ -14,12 +14,12 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
     <button class="tab-btn active" onclick="switchAmazonTab(event, '')">{{.I18n.T "catalog.allProducts"}}</button>
     <button class="tab-btn" onclick="switchAmazonTab(event, 'lights')">{{.I18n.T "catalog.lights"}}</button>
     <button class="tab-btn" onclick="switchAmazonTab(event, 'plugs')">{{.I18n.T "catalog.plugs"}}</button>
-    <button class="tab-btn" onclick="switchAmazonTab(event, 'devices')">🔌 Devices</button>
+    <button class="tab-btn" onclick="switchAmazonTab(event, 'devices')"><span class="ti ti-plug" aria-hidden="true"></span> Devices</button>
   </div>
   <div class="catalog-products-wrapper">
-    <div id="amazonLoading" class="loading-state" style="display: none;"><div>⏳</div><div>{{.I18n.T "catalog.loading"}}</div></div>
-    <div id="amazonError" class="error-state" style="display: none;"><div>⚠️</div><div id="errorMessage"></div><button type="button" class="retry-btn" onclick="loadAmazonProducts()">{{.I18n.T "catalog.retry"}}</button></div>
-    <div id="amazonEmpty" class="empty-state" style="display: none;"><div>📭</div><div>{{.I18n.T "catalog.noResults"}}</div></div>
+    <div id="amazonLoading" class="loading-state" style="display: none;"><div><span class="ti ti-hourglass" aria-hidden="true"></span></div><div>{{.I18n.T "catalog.loading"}}</div></div>
+    <div id="amazonError" class="error-state" style="display: none;"><div><span class="ti ti-triangle-alert" aria-hidden="true"></span></div><div id="errorMessage"></div><button type="button" class="retry-btn" onclick="loadAmazonProducts()">{{.I18n.T "catalog.retry"}}</button></div>
+    <div id="amazonEmpty" class="empty-state" style="display: none;"><div><span class="ti ti-inbox" aria-hidden="true"></span></div><div>{{.I18n.T "catalog.noResults"}}</div></div>
     <div id="amazonProductsGrid" class="catalog-products"></div>
   </div>
   <div id="amazonPagination" class="pagination-controls" style="display: none;">
