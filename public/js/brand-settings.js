@@ -429,7 +429,11 @@
     }
     
     // Show save button if this step requires credentials (can save on any step that needs them)
-    if (saveBtn) saveBtn.style.display = step.requires_credentials ? 'block' : 'none';
+    if (saveBtn) {
+      saveBtn.style.display = step.requires_credentials ? 'block' : 'none';
+      saveBtn.disabled = false;
+      saveBtn.textContent = wizardSaveLabel(step);
+    }
 
     // Render credentials form if this step requires credentials
     if (step.requires_credentials && credentialsSection) {
@@ -522,9 +526,37 @@
     return (meta && Array.isArray(meta.credential_fields)) ? meta.credential_fields : [];
   }
 
+  // Sign-in brands with an emailed code (Hubspace) split the form over two
+  // steps: 'sign_in' shows every field except the code, 'verification_code'
+  // shows only the code, which is required there.
+  const VERIFICATION_CODE_FIELD = 'verification_code';
+
   function getStepCredentialFields(step, meta = getBrandMeta(setupWizardState.brandId)) {
     const stepFields = Array.isArray(step?.credential_fields) ? step.credential_fields : [];
-    return stepFields.length ? stepFields : getCredentialFieldDefs(meta);
+    const fields = stepFields.length ? stepFields : getCredentialFieldDefs(meta);
+    if (step?.step_type === 'sign_in') {
+      return fields.filter(field => field.id !== VERIFICATION_CODE_FIELD);
+    }
+    if (step?.step_type === 'verification_code') {
+      return fields
+        .filter(field => field.id === VERIFICATION_CODE_FIELD)
+        .map(field => ({ ...field, required: true }));
+    }
+    return fields;
+  }
+
+  function isSignInStepType(step) {
+    return step?.step_type === 'sign_in' || step?.step_type === 'verification_code';
+  }
+
+  // Labels for the sign-in steps come from the portal's translations; other
+  // brands keep the labels and help from their credential_fields.
+  function credentialFieldLabel(field, step) {
+    if (isSignInStepType(step)) {
+      const translated = window._i18nMsg?.[`brandSettings.signIn.field.${field.id}`];
+      if (translated) return translated;
+    }
+    return field.label || field.id.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   }
 
   function renderCredentialsForm(step, container) {
@@ -554,7 +586,7 @@
       // Label
       const label = document.createElement('label');
       label.htmlFor = fieldId;
-      label.textContent = field.label || fieldId.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+      label.textContent = credentialFieldLabel(field, step);
 
       // Input
       const input = document.createElement('input');
@@ -564,6 +596,11 @@
       input.autocomplete = 'new-password';
       input.required = field.required !== false;
       input.placeholder = field.placeholder || fieldId.replace(/_/g, ' ');
+      input.value = setupWizardState.credentials[fieldId] || '';
+      if (fieldId === VERIFICATION_CODE_FIELD) {
+        input.autocomplete = 'one-time-code';
+        input.inputMode = 'numeric';
+      }
       input.addEventListener('input', (e) => {
         setupWizardState.credentials[field.id] = e.target.value;
         if (field.id === 'email' || field.id === 'username' || field.id === 'password') {
@@ -571,9 +608,12 @@
         }
       });
 
+      // The sign-in steps have no field help, so they show the labels.
+      if (isSignInStepType(step)) group.appendChild(label);
       group.appendChild(input);
 
-      if (field.help || guide?.helpFields?.[fieldId]) {
+      // The sign-in steps explain the fields in the step text.
+      if (!isSignInStepType(step) && (field.help || guide?.helpFields?.[fieldId])) {
         const hint = document.createElement('span');
         hint.className = 'field-hint';
         hint.textContent = field.help || guide?.helpFields?.[fieldId];
@@ -959,7 +999,9 @@
   // login_ticket the API returned.
   function buildCredentialsPayload(meta, step) {
     const payload = {};
-    getStepCredentialFields(step, meta).forEach(field => {
+    // The code step sends the email and password from the sign-in step too.
+    const fields = isSignInStepType(step) ? getCredentialFieldDefs(meta) : getStepCredentialFields(step, meta);
+    fields.forEach(field => {
       if (!field.id || field.type === 'info') return;
       payload[field.id] = setupWizardState.credentials[field.id] || '';
     });
@@ -1104,7 +1146,7 @@
     );
 
     if (missingFields.length > 0) {
-      const fieldNames = missingFields.map(f => f.label || f.id).join(', ');
+      const fieldNames = missingFields.map(f => credentialFieldLabel(f, currentStep)).join(', ');
       showToast((window._i18nMsg?.['brandSettings.validation.fillAllFields'] || 'Please fill in: ') + fieldNames);
       return;
     }
@@ -1130,9 +1172,76 @@
       const saveBtn = document.querySelector('[data-wizard-action="save"]');
       if (saveBtn) {
         saveBtn.disabled = false;
-        saveBtn.textContent = window._i18nMsg?.['brandSettings.wizard.saveConnect'] || 'Save & Connect';
+        saveBtn.textContent = wizardSaveLabel(guide.steps[setupWizardState.currentStep]);
       }
     }
+  }
+
+  function wizardSaveLabel(step) {
+    if (step?.step_type === 'sign_in') {
+      return window._i18nMsg?.['brandSettings.wizard.signIn'] || 'Sign In';
+    }
+    return window._i18nMsg?.['brandSettings.wizard.saveConnect'] || 'Save & Connect';
+  }
+
+  // 'sign_in' step: signs in with email + password. When the brand emails a
+  // verification code, moves on to the 'verification_code' step; when it
+  // does not, the sign-in is already done and the connection is saved.
+  async function signInWizardStep(brandId) {
+    const meta = getBrandMeta(brandId);
+    const guide = setupGuidesCache.get(normalizeBrandId(brandId));
+    const step = guide?.steps?.[setupWizardState.currentStep];
+    if (!meta || !step) return;
+
+    const missingFields = getStepCredentialFields(step, meta).filter(field => isMissingCredential(field));
+    if (missingFields.length > 0) {
+      const fieldNames = missingFields.map(f => credentialFieldLabel(f, step)).join(', ');
+      showToast((window._i18nMsg?.['brandSettings.validation.fillAllFields'] || 'Please fill in: ') + fieldNames);
+      return;
+    }
+
+    // Every press starts a new sign-in, so going back to get a new code works.
+    setupWizardState.loginTicket = '';
+    setupWizardState.credentials[VERIFICATION_CODE_FIELD] = '';
+
+    const saveBtn = document.querySelector('[data-wizard-action="save"]');
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = window._i18nMsg?.['brandSettings.wizard.signingIn'] || 'Signing in...';
+    }
+
+    let answer = null;
+    try {
+      answer = await apiRequest('POST', `/auth/brand/${encodeURIComponent(brandId)}/test`, {
+        auth_type: getConnectionAuthType(brandId, meta),
+        credentials: buildCredentialsPayload(meta, step)
+      });
+    } catch (error) {
+      answer = error.payload || { error: error.message };
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = wizardSaveLabel(step);
+      }
+    }
+
+    const result = answer?.validation || answer || {};
+    if (result.login_ticket) {
+      setupWizardState.loginTicket = result.login_ticket;
+    }
+    if (result.needs_verification_code) {
+      const codeStep = guide.steps.findIndex(s => s.step_type === 'verification_code');
+      if (codeStep >= 0) {
+        showSetupWizardStep(brandId, codeStep, guide);
+        document.getElementById(VERIFICATION_CODE_FIELD)?.focus();
+        return;
+      }
+    }
+    if (result.is_valid) {
+      await saveWizardCredentials(brandId);
+      return;
+    }
+    showToast(result.error || result.message || window._i18nMsg?.['brandSettings.error.validationFailed'] || 'Credentials validation failed');
   }
 
   // Handle SSO (Single Sign-On) authentication
@@ -1452,7 +1561,12 @@
       } else if (wizardAction === 'test') {
         testWizardCredentials(brandId);
       } else if (wizardAction === 'save') {
-        saveWizardCredentials(brandId);
+        const step = guide.steps[setupWizardState.currentStep];
+        if (step?.step_type === 'sign_in') {
+          signInWizardStep(brandId);
+        } else {
+          saveWizardCredentials(brandId);
+        }
       }
     });
   }
