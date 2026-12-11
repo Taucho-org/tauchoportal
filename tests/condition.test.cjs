@@ -7,6 +7,7 @@ const { test } = require('node:test');
 const source = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'condition.js'), 'utf8');
 const classSource = source.slice(0, source.indexOf('/**\n * ConditionEditor class'));
 const context = vm.createContext({ console: { error() {}, warn() {} }, alert() {} });
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'template-params.js'), 'utf8'), context);
 vm.runInContext(classSource + '\nglobalThis.Handler = DeviceActionHandler;', context);
 
 const evaluator = {

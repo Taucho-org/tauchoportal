@@ -2320,5 +2320,7 @@
   "conditions.revertBadge": "{0}s",
   "conditions.revertBadgeTitle": "Changes back after {0} seconds",
   "supportedDevices.viewOnAmazon": "View on Amazon",
-  "affiliateDisclosure.amazon": "As an Amazon Associate, Taucho earns from qualifying purchases."
+  "affiliateDisclosure.amazon": "As an Amazon Associate, Taucho earns from qualifying purchases.",
+  "devices.savedCredentialPlaceholder": "Saved. Leave blank to keep it",
+  "devices.savedCredentialNotice": "Your saved keys are kept. To replace them, type new values in every field."
 }

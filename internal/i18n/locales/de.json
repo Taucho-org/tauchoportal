@@ -2319,5 +2319,7 @@
   "conditions.revertBadge": "{0} s",
   "conditions.revertBadgeTitle": "Wird nach {0} Sekunden zurückgesetzt",
   "supportedDevices.viewOnAmazon": "Bei Amazon ansehen",
-  "affiliateDisclosure.amazon": "Als Amazon-Partner verdient Taucho an qualifizierten Verkäufen."
+  "affiliateDisclosure.amazon": "Als Amazon-Partner verdient Taucho an qualifizierten Verkäufen.",
+  "devices.savedCredentialPlaceholder": "Gespeichert. Leer lassen, um ihn zu behalten",
+  "devices.savedCredentialNotice": "Deine gespeicherten Schlüssel bleiben erhalten. Um sie zu ersetzen, gib in jedes Feld neue Werte ein."
 }

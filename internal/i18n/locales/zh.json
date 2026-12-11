@@ -2320,5 +2320,7 @@
   "conditions.revertBadge": "{0} 秒後恢復",
   "conditions.revertBadgeTitle": "{0} 秒後恢復原狀",
   "supportedDevices.viewOnAmazon": "在 Amazon 查看",
-  "affiliateDisclosure.amazon": "作為 Amazon 聯盟會員，Taucho 會從符合資格的購買中賺取收入。"
+  "affiliateDisclosure.amazon": "作為 Amazon 聯盟會員，Taucho 會從符合資格的購買中賺取收入。",
+  "devices.savedCredentialPlaceholder": "已儲存。留空即保留",
+  "devices.savedCredentialNotice": "已儲存的金鑰會保留。若要更換，請在每個欄位輸入新值。"
 }

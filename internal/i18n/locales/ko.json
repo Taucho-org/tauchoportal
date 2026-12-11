@@ -2320,5 +2320,7 @@
   "conditions.revertBadge": "{0}초 후 복귀",
   "conditions.revertBadgeTitle": "{0}초 후 원래대로 되돌립니다",
   "supportedDevices.viewOnAmazon": "Amazon에서 보기",
-  "affiliateDisclosure.amazon": "Taucho는 Amazon 어소시에이트로서 적격 구매에 대해 수익을 얻습니다."
+  "affiliateDisclosure.amazon": "Taucho는 Amazon 어소시에이트로서 적격 구매에 대해 수익을 얻습니다.",
+  "devices.savedCredentialPlaceholder": "저장됨. 비워 두면 그대로 유지됩니다",
+  "devices.savedCredentialNotice": "저장된 키는 그대로 유지됩니다. 바꾸려면 모든 칸에 새 값을 입력하세요."
 }
