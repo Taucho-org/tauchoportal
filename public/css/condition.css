@@ -899,6 +899,14 @@ div#logictotaldescription span.or .or .and:hover::after {
 .textrangeselection .colorselection {
 	display: none;
 }
+/* Device color parameters: "color word in an event field" */
+.textselection.includecolor .colorselection {
+	display: block;
+}
+.textselection.includecolor .colorselection > div {
+	display: inline-block;
+	vertical-align: top;
+}
 .textselection .entervalue,
 .textrangeselection .entervalue {
 	display: none;

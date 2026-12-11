@@ -39,3 +39,19 @@ test('integer sliders read back as integers', () => {
     const input = { type: 'range', value: '4000', valueAsNumber: 4000, tagName: 'INPUT' };
     assert.equal(P.readValue(template, 'temperature_kelvin', input), 4000);
 });
+
+// After docs/color_picker_templates.sql (tauchoapis): every color action has one
+// "color" parameter; the API turns "#RRGGBB" into R/G/B, hue/saturation or hex.
+test('color templates show one picker and send #RRGGBB', () => {
+    for (const format of ['hex', 'rgb', 'hsv']) {
+        const template = {
+            device_identify_parameters: ['device_id'],
+            parameter_constraints: { color: { type: 'color', format } },
+            ui_fields: [{ name: 'color', type: 'color', label: 'Color' }]
+        };
+        assert.deepEqual(P.actionParameterNames(template), ['color']);
+        assert.equal(P.fieldType(template, 'color'), 'color');
+        const input = { type: 'color', value: '#0000ff', tagName: 'INPUT' };
+        assert.equal(P.readValue(template, 'color', input), '#0000ff');
+    }
+});
