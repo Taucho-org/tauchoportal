@@ -16,8 +16,9 @@
     // A matched condition is recorded after its device call returns, so give
     // recent events a moment before saying nothing matched.
     const CHECKING_WINDOW_MS = 15000;
-    // Platforms whose live events are not ingested yet.
-    const UNSUPPORTED_PLATFORMS = new Set(['facebook', 'instagram', 'x', 'twitter']);
+    // Platforms whose listener can't read live events yet. Instagram reads
+    // comments on the owner's own live (tauchoapis#121).
+    const UNSUPPORTED_PLATFORMS = new Set(['facebook', 'x', 'twitter']);
 
     function msg(key, fallback) {
         const all = (typeof window !== 'undefined' && window._i18nMsg) || {};
