@@ -932,6 +932,7 @@
   "conditionsList.editCondition": "Modifier la condition",
   "conditionsList.updateThisCondition": "Mettez à jour cette condition pour",
   "conditionsList.saveChanges": "Enregistrer les modifications",
+  "conditionsList.noActionsForDevice": "Aucune action disponible pour cet appareil",
   "channel.breadcrumb": "Canaux surveillés",
   "channel.lastStream": "Dernier stream",
   "channel.platformId": "ID de la plateforme",

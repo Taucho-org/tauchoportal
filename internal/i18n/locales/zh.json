@@ -932,6 +932,7 @@
   "conditionsList.editCondition": "編輯條件",
   "conditionsList.updateThisCondition": "狀態更新：",
   "conditionsList.saveChanges": "儲存更改",
+  "conditionsList.noActionsForDevice": "此设备没有可用的操作",
   "channel.breadcrumb": "目標頻道",
   "channel.lastStream": "最後交貨日期",
   "channel.platformId": "平台ID",

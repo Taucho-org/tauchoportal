@@ -932,6 +932,7 @@
   "conditionsList.editCondition": "条件の編集",
   "conditionsList.updateThisCondition": "条件更新：",
   "conditionsList.saveChanges": "変更の保存",
+  "conditionsList.noActionsForDevice": "このデバイスで使えるアクションがありません",
   "channel.breadcrumb": "対象チャンネル",
   "channel.lastStream": "最終配信日",
   "channel.platformId": "プラットホームID",

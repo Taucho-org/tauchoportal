@@ -932,6 +932,7 @@
   "conditionsList.editCondition": "조건 편집",
   "conditionsList.updateThisCondition": "조건 업데이트:",
   "conditionsList.saveChanges": "변경사항 저장",
+  "conditionsList.noActionsForDevice": "이 기기에서 사용할 수 있는 동작이 없습니다",
   "channel.breadcrumb": "대상 채널",
   "channel.lastStream": "최종 배달일",
   "channel.platformId": "플랫폼 ID",

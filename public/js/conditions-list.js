@@ -378,14 +378,12 @@
                 return;
             }
 
-            const deviceActionParams = {}; 
-            
-            // Handle legacy color/brightness params
-            if (deviceAction === 'color') { 
-                const selected = document.querySelector('.color-preset.selected'); 
-                if (selected) deviceActionParams.color = selected.dataset.color; 
-            } 
-            if (deviceAction === 'brightness') deviceActionParams.brightness = parseInt(document.getElementById('condBrightness').value, 10); 
+            const actionTemplate = deviceAction ? selectedCondTemplate() : null;
+            if (triggerDevice && !actionTemplate) {
+                alert(window._i18nMsg?.['validation.deviceActionRequired'] || 'Please select a device and device action.');
+                return;
+            }
+            const deviceActionParams = readCondTemplateParams(actionTemplate);
             
             // Handle new device action body/params
             const deviceActionBodyText = document.getElementById('condDeviceActionBody')?.value || '';
@@ -404,7 +402,8 @@
 
             if (triggerDevice) {
                 body.device_id = deviceId;
-                body.device_action = deviceAction;
+                body.device_action = actionTemplate.template_name || actionTemplate.TemplateName || deviceAction;
+                body.template_id = String(actionTemplate.id ?? actionTemplate.ID);
                 body.device_action_params = Object.keys(deviceActionParams).length ? deviceActionParams : null;
                 body.device_action_body = deviceActionBody;
                 body.device_action_param_name = deviceActionParamName || null;
@@ -563,57 +562,119 @@
         } 
     }
 
+    // Action templates for a device: its model's templates, or the brand's when
+    // the model is not in the catalog (404). Same lookup as device Test and the
+    // condition page, so all three offer the same actions.
+    const condTemplateCache = {};
+    let condTemplates = [];
+
+    async function fetchCondDeviceTemplates(device) {
+        const key = `${device.brand || ''}|${device.product_id || ''}`;
+        if (condTemplateCache[key]) return condTemplateCache[key];
+        let templates = null;
+        if (device.product_id) {
+            const response = await fetch(`/api/device-templates?product_id=${encodeURIComponent(device.product_id)}`, { credentials: 'include' });
+            if (response.ok) templates = (await response.json()) || [];
+            else if (response.status !== 404) throw new Error(await response.text() || String(response.status));
+        }
+        if (templates === null) {
+            if (!device.brand) return [];
+            const response = await fetch(`/api/device-templates?brand=${encodeURIComponent(device.brand)}`, { credentials: 'include' });
+            if (!response.ok) throw new Error(await response.text() || String(response.status));
+            templates = (await response.json()) || [];
+        }
+        condTemplateCache[key] = templates;
+        return templates;
+    }
+
+    function selectedCondTemplate() {
+        const id = document.getElementById('condActionSelect').value;
+        return condTemplates.find((template) => String(template.id ?? template.ID) === id) || null;
+    }
+
+    let condActionRequest = 0;
     async function updateCondActionSelect() { 
         const select = document.getElementById('condDeviceSelect'); 
         const device = (deviceCache || []).find((item) => item.id === select.value); 
         const group = document.getElementById('condActionSelectGroup'); 
         const actionSelect = document.getElementById('condActionSelect'); 
-        const sendingParamsSection = document.getElementById('sendingParamsSection');
-        
-        if (!device || !device.supported_actions || !device.supported_actions.length) { 
-            group.style.display = 'none'; 
-            actionSelect.value = ''; 
-            actionSelect.required = false;
-            actionSelect.disabled = true;
-            if (sendingParamsSection) sendingParamsSection.style.display = 'none';
-            updateCondActionParams(); 
-            return; 
+        const request = ++condActionRequest;
+
+        // A new device always starts with its own action list.
+        condTemplates = [];
+        while (actionSelect.options.length > 1) actionSelect.remove(1); 
+        actionSelect.value = '';
+        group.style.display = 'none';
+        actionSelect.required = false;
+        actionSelect.disabled = true;
+        updateCondActionParams();
+        if (!device) return;
+
+        let templates = [];
+        try {
+            templates = await fetchCondDeviceTemplates(device);
+        } catch (error) {
+            console.error('Failed to load device action templates:', error);
         }
-        
-        const currentValue = actionSelect.value; 
-        group.style.display = 'block'; 
+        if (request !== condActionRequest) return;
+        condTemplates = templates;
+        group.style.display = 'block';
+        const placeholder = actionSelect.options[0];
+        if (!placeholder.dataset.defaultText) placeholder.dataset.defaultText = placeholder.textContent;
+        if (!templates.length) {
+            placeholder.textContent = t.noActionsForDevice || 'No actions available for this device';
+            return;
+        }
+        placeholder.textContent = placeholder.dataset.defaultText;
+        templates.forEach((template) => actionSelect.add(new Option(
+            template.template_name || template.TemplateName || String(template.id ?? template.ID),
+            String(template.id ?? template.ID))));
         actionSelect.disabled = false;
         actionSelect.required = true;
-        while (actionSelect.options.length > 1) actionSelect.remove(1); 
-        const labels = { 
-            on: t['deviceAction.on'] || 'Turn On', 
-            off: t['deviceAction.off'] || 'Turn Off', 
-            toggle: t['deviceAction.toggle'] || 'Toggle On/Off', 
-            color: t['deviceAction.color'] || 'Set Color', 
-            brightness: t['deviceAction.brightness'] || 'Set Brightness', 
-            color_temp: t['deviceAction.color_temp'] || 'Set Color Temperature', 
-            scene: t['deviceAction.scene'] || 'Scene Mode', 
-            flash: t['deviceAction.flash'] || 'Flash Alert' 
-        }; 
-        device.supported_actions.forEach((action) => actionSelect.add(new Option(labels[action] || action, action))); 
-        if (currentValue && device.supported_actions.includes(currentValue)) actionSelect.value = currentValue; 
-        
-        // Load device templates for sending parameters
-        if (sendingParamsSection && device.brand) {
-            try {
-                await loadDeviceTemplates(device.brand);
-            } catch (err) {
-                console.warn('[updateCondActionSelect] Failed to load device templates:', err);
-            }
-        }
-        
         updateCondActionParams(); 
     }
 
+    // Shows the picked action's options (color picker, sliders, selects) with the
+    // shared template parameter helpers used by device Test and the condition page.
     function updateCondActionParams() { 
-        const action = document.getElementById('condActionSelect').value; 
-        document.getElementById('condColorGroup').style.display = action === 'color' ? 'block' : 'none'; 
-        document.getElementById('condBrightnessGroup').style.display = action === 'brightness' ? 'block' : 'none'; 
+        document.getElementById('condColorGroup').style.display = 'none'; 
+        document.getElementById('condBrightnessGroup').style.display = 'none'; 
+        const container = document.getElementById('condTemplateParams');
+        if (!container) return;
+        container.innerHTML = '';
+        const template = selectedCondTemplate();
+        const params = window.TauchoTemplateParams;
+        if (!template || !params) {
+            container.style.display = 'none';
+            return;
+        }
+        params.actionParameterNames(template).forEach((name) => {
+            const row = document.createElement('div');
+            row.className = 'form-group';
+            const label = document.createElement('label');
+            label.textContent = params.fieldLabel(template, name);
+            const { control, input } = params.createInput(template, name);
+            input.id = `condParam_${name}`;
+            label.htmlFor = input.id;
+            row.appendChild(label);
+            row.appendChild(control);
+            container.appendChild(row);
+        });
+        container.style.display = container.children.length ? 'block' : 'none';
+    }
+
+    function readCondTemplateParams(template) {
+        const params = window.TauchoTemplateParams;
+        const values = {};
+        if (!template || !params) return values;
+        params.actionParameterNames(template).forEach((name) => {
+            const input = document.getElementById(`condParam_${name}`);
+            if (!input) return;
+            const value = params.readValue(template, name, input);
+            if (value === '' && params.isOptional(template, name)) return;
+            values[name] = value;
+        });
+        return values;
     }
 
     function selectCondColor(button) { 
