@@ -2318,6 +2318,8 @@
   "catalog.switchbot.hubBannerTitle": "Les appareils Bluetooth nécessitent un SwitchBot Hub",
   "catalog.switchbot.hubBannerText": "SwitchBot Bot, Curtain, Lock, Blind Tilt et Roller Shade se connectent en Bluetooth. Associez-les à un SwitchBot Hub dans l’application SwitchBot et activez les services cloud pour chaque appareil, sinon Taucho ne peut pas les contrôler. Les appareils Wi-Fi comme les prises, ampoules et rubans lumineux fonctionnent sans Hub.",
   "catalog.switchbot.hubBannerLink": "Voir les SwitchBot Hubs",
+  "catalog.switchbot.hubsIntro": "Le Hub lui-même ne s’ajoute pas à Taucho. C’est lui qui permet à Taucho d’atteindre vos appareils SwitchBot Bluetooth (Bot, Curtain, Lock, Blind Tilt, Roller Shade). Après l’association, activez les services cloud de chaque appareil dans l’application SwitchBot.",
+  "catalog.switchbot.hubsAll": "Voir tous les SwitchBot Hubs →",
   "catalog.switchbot.coupon": "Code promo pour la boutique SwitchBot US :",
   "catalog.switchbot.couponCopy": "Copier",
   "catalog.switchbot.couponCopied": "Copié",

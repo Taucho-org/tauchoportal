@@ -2318,6 +2318,8 @@
   "catalog.switchbot.hubBannerTitle": "Bluetooth devices need a SwitchBot Hub",
   "catalog.switchbot.hubBannerText": "SwitchBot Bot, Curtain, Lock, Blind Tilt and Roller Shade connect by Bluetooth. Pair them with a SwitchBot Hub in the SwitchBot app and turn on Cloud Services for each device, or Taucho cannot control them. Wi-Fi devices such as plugs, bulbs and light strips work without a Hub.",
   "catalog.switchbot.hubBannerLink": "See SwitchBot Hubs",
+  "catalog.switchbot.hubsIntro": "You don't add a Hub to Taucho. It is what lets Taucho reach your Bluetooth SwitchBot devices (Bot, Curtain, Lock, Blind Tilt, Roller Shade). After pairing, turn on Cloud Services for each device in the SwitchBot app.",
+  "catalog.switchbot.hubsAll": "See all SwitchBot Hubs →",
   "catalog.switchbot.coupon": "Coupon for the SwitchBot US store:",
   "catalog.switchbot.couponCopy": "Copy",
   "catalog.switchbot.couponCopied": "Copied",
