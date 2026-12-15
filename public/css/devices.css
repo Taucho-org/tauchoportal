@@ -440,6 +440,8 @@ body {
     font-weight: 600;
     font-size: 1.05rem;
     margin: 0;
+    /* long names without spaces wrap instead of running off the card */
+    overflow-wrap: anywhere;
 }
 
 .device-header-brand {
@@ -1159,6 +1161,26 @@ body {
 
     .brand-status-actions > * {
         width: 100%;
+    }
+
+    /* Phones: put the brand pills on their own row under "Connected
+       Brands" so they aren't squeezed into a sliver next to the title. */
+    .brand-status-header {
+        flex-wrap: wrap;
+    }
+
+    .brand-status-header h3 {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .brand-status-header .brand-status-actions {
+        width: auto;
+    }
+
+    .brand-status-pills {
+        order: 3;
+        flex-basis: 100%;
     }
 }
 

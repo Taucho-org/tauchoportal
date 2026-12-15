@@ -231,7 +231,9 @@
 /* ========== CONTENT GRID ========== */
 .content-grid {
     display: grid;
-    grid-template-columns: 1fr 350px;
+    /* minmax(0, …): a plain 1fr column grows to fit a long channel or
+       device name and pushes the panels past the screen on phones. */
+    grid-template-columns: minmax(0, 1fr) 350px;
     gap: 2rem;
     padding: 2rem;
     flex: 1;
@@ -240,7 +242,7 @@
 
 @media (max-width: 1024px) {
     .content-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -407,6 +409,7 @@ a.status-item {
     color: var(--text-primary);
     font-size: 0.9rem;
     flex: 1;
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -549,7 +552,7 @@ a.status-item {
     }
 
     .content-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         padding: 1rem;
         gap: 1rem;
     }
@@ -576,5 +579,14 @@ a.status-item {
     .stat-value {
         margin-left: 1rem;
         font-size: 1.5rem;
+    }
+}
+
+/* Narrow phones: the four tabs were a few px wider than the screen, so
+   "Settings" was cut off. Trim the side padding only. */
+@media (max-width: 420px) {
+    .sidebar-nav a {
+        padding-left: 0.6rem;
+        padding-right: 0.6rem;
     }
 }
