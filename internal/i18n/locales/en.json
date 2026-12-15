@@ -951,6 +951,7 @@
   "conditionsList.editCondition": "Edit Condition",
   "conditionsList.updateThisCondition": "Update this condition for",
   "conditionsList.saveChanges": "Save Changes",
+  "conditionsList.noActionsForDevice": "No actions available for this device",
   "channel.breadcrumb": "Watched Channels",
   "channel.lastStream": "Last stream",
   "channel.platformId": "Platform ID",
