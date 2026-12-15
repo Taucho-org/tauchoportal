@@ -197,6 +197,9 @@ body {
     font-size: 0.8rem;
     color: #999;
     font-family: monospace;
+    /* long IDs (e.g. YouTube UC…) wrap instead of running off the card */
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 /* Status + Toggle */
@@ -507,6 +510,17 @@ body {
 
 .breadcrumb-sep {
     color: #bbb;
+}
+
+/* Channel and condition names, emails and platform IDs can be long with no
+   spaces (e.g. "g:107566582093474197809"). Let them wrap instead of
+   widening the page on phones. */
+.breadcrumb a,
+.page-header h1,
+.editable-name,
+.meta-value {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 /* =============================================
@@ -1122,6 +1136,9 @@ input[type="range"] {
 @media (max-width: 768px) {
     .channels-container { padding: 1rem; }
     .page-header-top { flex-direction: column; }
+    /* titles with long channel/condition names wrap on phones; the desktop
+       1.5rem line-height made the wrapped lines overlap */
+    .page-header h1 { line-height: 1.25; }
     .channel-card { flex-wrap: wrap; }
     .stats-row { gap: 0.5rem; }
     .stat-card { min-width: 80px; padding: 0.75rem 1rem; }
