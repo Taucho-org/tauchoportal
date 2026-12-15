@@ -17,6 +17,7 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common"}});
   </div>
   <div class="catalog-footer"><span data-catalog-count></span></div>
 </div>
+<script src="/js/catalog-description-html.js"></script>
 <script>
 (() => {
   const root = document.querySelector('.catalog-taucho');
@@ -30,6 +31,7 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common"}});
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[character]);
+  const descriptionHtml = value => (window.TauchoCatalogDescription ? window.TauchoCatalogDescription.sanitize(value) : escapeHtml(value));
   const translate = (key, values = {}) => {
     let text = window._i18nCatalog[key] || key;
     for (const [name, value] of Object.entries(values)) text = text.replaceAll(`{${name}}`, String(value));
@@ -101,7 +103,9 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common"}});
       const category = product.category
         ? `<p class="special-product-category">${escapeHtml(translate('catalog.productCategory', { category: product.category }))}</p>`
         : '';
-      const description = product.description ? `<p class="special-product-description">${escapeHtml(product.description)}</p>` : '';
+      // Taucho descriptions are hand-written with a few HTML tags; render them
+      // through the allowlist sanitizer (other brands keep escaping).
+      const description = product.description ? `<div class="special-product-description">${descriptionHtml(product.description)}</div>` : '';
       const priceLine = priceHtml(product);
       const actions = (product.supported_actions || []).map(action =>
         `<span class="action-tag-pill">${escapeHtml(actionLabels[action] || action)}</span>`
@@ -170,6 +174,13 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common"}});
   .catalog-taucho .special-product-description,
   .catalog-taucho .special-product-price { margin: 0 0 8px; color: #555; font-size: 14px; line-height: 1.5; }
   .catalog-taucho .special-product-price { font-weight: 600; }
+  .catalog-taucho .special-product-description > :first-child { margin-top: 0; }
+  .catalog-taucho .special-product-description > :last-child { margin-bottom: 0; }
+  .catalog-taucho .special-product-description p,
+  .catalog-taucho .special-product-description ul,
+  .catalog-taucho .special-product-description ol { margin: 0 0 6px; }
+  .catalog-taucho .special-product-description ul,
+  .catalog-taucho .special-product-description ol { padding-left: 20px; }
   .catalog-taucho .product-actions { margin: 10px 0 0; }
   .catalog-taucho .btn-quick-add { flex: 0 0 auto; padding: 6px 10px; }
   .catalog-taucho [data-catalog-loading][hidden],
