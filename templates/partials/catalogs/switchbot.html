@@ -39,6 +39,9 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
     </div>
   </div>
 
+  <!-- Bluetooth devices need a SwitchBot Hub (like the Taucho Bridge banner in LAN brand catalogs) -->
+  <div class="catalog-bridge-banner switchbot-hub-banner" role="note"><span class="catalog-bridge-banner-icon ti ti-radio-tower" aria-hidden="true"></span><div class="catalog-bridge-banner-body"><strong>{{.I18n.T "catalog.switchbot.hubBannerTitle"}}</strong><p>{{.I18n.T "catalog.switchbot.hubBannerText"}}</p></div><button type="button" class="catalog-bridge-banner-link" onclick="document.querySelector('.catalog-switchbot .tab-btn[data-tab=hubs]').click()">{{.I18n.T "catalog.switchbot.hubBannerLink"}}</button></div>
+
   <!-- Tab Navigation -->
   <div class="catalog-tabs">
     <button class="tab-btn active" data-tab="all" onclick="switchSwitchbotTab(event, '')">
