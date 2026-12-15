@@ -1909,8 +1909,8 @@ class ConditionEditor {
                     node.Operator=="LESS_OR_EQUAL"?"lessorequal-sentense":"";
                 if (node.SubConditions.length>0) {
                     target_compare = this._summarize(node.SubConditions[0]);
-                    for (const i in node.SubConditions.slice(1)) {
-                        items_compare.push(this._summarize(node.SubConditions.slice(1)[i]));
+                    for (const sub of node.SubConditions.slice(1)) {
+                        items_compare.push(this._summarize(sub));
                     }
                 } else {
                     target_compare = "<span class='novalue'>" + translations["compare-missingvalue"] + "</span>";
@@ -1953,8 +1953,8 @@ class ConditionEditor {
                 const items_includes = [];
                 if (node.SubConditions && node.SubConditions.length > 0) {
                     target_includes = this._summarize(node.SubConditions[0]);
-                    for (const i in node.SubConditions.slice(1)) {
-                        items_includes.push(translations["staticvalue"].replace("{0}", this._summarize(node.SubConditions[i])));
+                    for (const sub of node.SubConditions.slice(1)) {
+                        items_includes.push(translations["staticvalue"].replace("{0}", this._summarize(sub)));
                     }
                 } else {
                     target_includes = "<span class='novalue'>" + translations["includes-novalue"] + "</span>";
@@ -2051,8 +2051,8 @@ class ConditionEditor {
                 const items_substring = [];
                 if (node.SubConditions&&node.SubConditions.length>0) {
                     target_substring = this._summarize(node.SubConditions[0]);
-                    for (const i in node.SubConditions.slice(1)) {
-                        items_substring.push(this._summarize(node.SubConditions[i]));
+                    for (const sub of node.SubConditions.slice(1)) {
+                        items_substring.push(this._summarize(sub));
                     }
                 } else {
                     target_substring = "<span class='novalue'>" + translations["textextract-sub_missingvalue"] + "</span>";
@@ -2084,8 +2084,8 @@ class ConditionEditor {
                 let length_first;
                 if (node.SubConditions.length>0) {
                     target_first = this._summarize(node.SubConditions[0]);
-                    for (const i in node.SubConditions.slice(1)) {
-                        items_first.push(this._summarize(node.SubConditions[i]));
+                    for (const sub of node.SubConditions.slice(1)) {
+                        items_first.push(this._summarize(sub));
                     }
                 } else {
                     target_first = "<span class='novalue'>" + translations["textextract-sub_missingvalue"] + "</span>";
@@ -2106,8 +2106,8 @@ class ConditionEditor {
                 let length_last;
                 if (node.SubConditions.length>0) {
                     target_last = this._summarize(node.SubConditions[0]);
-                    for (const i in node.SubConditions.slice(1)) {
-                        items_last.push(this._summarize(node.SubConditions[i]));
+                    for (const sub of node.SubConditions.slice(1)) {
+                        items_last.push(this._summarize(sub));
                     }
                 } else {
                     target_last = "<span class='novalue'>" + translations["textextract-sub_missingvalue"] + "</span>";
@@ -2141,8 +2141,8 @@ class ConditionEditor {
                 const items_subtract = [];
                 if (node.SubConditions.length>0) {
                     orig_subtract = this._summarize(node.SubConditions[0]);
-                    for (const i in node.SubConditions.slice(1)) {
-                        items_subtract.push(this._summarize(node.SubConditions[i]));
+                    for (const sub of node.SubConditions.slice(1)) {
+                        items_subtract.push(this._summarize(sub));
                     }
                 } else {
                     orig_subtract = translations["calc-missingvalue"];
@@ -2175,8 +2175,8 @@ class ConditionEditor {
                 const items_divide = [];
                 if (node.SubConditions.length>0) {
                     orig_divide = this._summarize(node.SubConditions[0]);
-                    for (const i in node.SubConditions.slice(1)) {
-                        items_divide.push(this._summarize(node.SubConditions[i]));
+                    for (const sub of node.SubConditions.slice(1)) {
+                        items_divide.push(this._summarize(sub));
                     }
                 } else {
                     orig_divide = translations["calc-missingvalue"];
@@ -2185,7 +2185,7 @@ class ConditionEditor {
                     items_divide.push(node.Variables[i]);
                 }
                 if (items_divide.length) {
-                    return orig_divide + translations["divide-joint"] + items_divide.join(translations["subtract-joint"]);
+                    return orig_divide + translations["divide-joint"] + items_divide.join(translations["divide-joint"]);
                 } else {
                     return orig_divide + translations["divide-joint"] + translations["calc-missingvalue"];
                 }
@@ -2195,8 +2195,8 @@ class ConditionEditor {
                 const items_modulo = [];
                 if (node.SubConditions.length>0) {
                     orig_modulo = this._summarize(node.SubConditions[0]);
-                    for (const i in node.SubConditions.slice(1)) {
-                        items_modulo.push(this._summarize(node.SubConditions[i]));
+                    for (const sub of node.SubConditions.slice(1)) {
+                        items_modulo.push(this._summarize(sub));
                     }
                 } else {
                     orig_modulo = translations["calc-missingvalue"];
@@ -2205,7 +2205,8 @@ class ConditionEditor {
                     items_modulo.push(node.Variables[i]);
                 }
                 if (items_modulo.length) {
-                    return translations["modulo-sentense"].replace("{0}", orig_modulo).replace("{1}", items_modulo.join(translations["subtract-joint"]));
+                    // The API computes A % B % C..., so each divisor wraps the sentence again.
+                    return items_modulo.reduce((acc, divisor) => translations["modulo-sentense"].replace("{0}", acc).replace("{1}", divisor), orig_modulo);
                 } else {
                     return translations["modulo-sentense"].replace("{0}", orig_modulo).replace("{1}", translations["calc-missingvalue"]);
                 }
