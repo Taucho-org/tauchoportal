@@ -188,7 +188,11 @@ func main() {
 			// A link failure redirects to Account Settings with link_error=...;
 			// keep that destination so the error is shown instead of a stale
 			// success redirect from the cookie.
-			linkFailed := strings.Contains(resp.Header.Get("Location"), "link_error=")
+			// A password re-auth returns to Login Settings through
+			// /auth/password-reauth; never replace that with a stale
+			// connect destination either.
+			linkFailed := strings.Contains(resp.Header.Get("Location"), "link_error=") ||
+				strings.Contains(resp.Header.Get("Location"), "/auth/password-reauth?")
 			if cookie, err := resp.Request.Cookie("oauth_return"); err == nil && cookie.Value != "" {
 				returnURL := cookie.Value
 				if linkFailed {
@@ -308,6 +312,23 @@ func main() {
 			fmt.Fprintf(w, "<p>%s <b>%s</b>: HTTP %d — <code>%s</code></p>",
 				mark, htmlEscape(ep), resp.StatusCode, htmlEscape(string(body)))
 		}
+	})
+	// /auth/password-reauth: the API sends the browser here after a password
+	// re-auth sign-in (Login Settings > Password & Security). The provider's
+	// redirect is cross-site, so the SameSite=Strict session cookie is not sent
+	// on it; this page hops to Login Settings from our own origin so the
+	// cookie is sent again.
+	mux.HandleFunc("/auth/password-reauth", func(w http.ResponseWriter, r *http.Request) {
+		result := r.URL.Query().Get("result")
+		switch result {
+		case "ok", "not_linked", "expired", "failed":
+		default:
+			result = "failed"
+		}
+		target := "/login-settings?password_reauth=" + result
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		fmt.Fprintf(w, `<html><head><meta http-equiv="refresh" content="0; url=%s"><title>Taucho</title></head><body></body></html>`, target)
 	})
 	mux.HandleFunc("/auth/session-ready", func(w http.ResponseWriter, r *http.Request) {
 		// This endpoint validates the session cookie was stored

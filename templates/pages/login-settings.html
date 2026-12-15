@@ -55,7 +55,26 @@ window._i18nMsg = {{i18nJSON .I18n}};
                     <p>{{.I18n.T "loginSettings.securityDesc"}}</p>
                 </div>
                 <div id="securityMsg" class="status-msg" style="display:none"></div>
-                <div class="settings-card">
+                <!-- No password yet (OAuth-only): sign in again with a linked account, then set one. -->
+                <div id="setPasswordCard" class="settings-card" style="display:none">
+                    <p class="set-password-desc">{{.I18n.T "loginSettings.setPasswordDesc"}}</p>
+                    <div id="reauthStep">
+                        <p class="set-password-desc">{{.I18n.T "loginSettings.reauthIntro"}}</p>
+                        <div id="reauthProviders" class="reauth-providers"></div>
+                    </div>
+                    <div id="setPasswordStep" style="display:none">
+                        <div class="form-row">
+                            <label>{{.I18n.T "loginSettings.newPasswordLabel"}}</label>
+                            <input id="setNewPassword" type="password" placeholder="••••••••" autocomplete="new-password">
+                        </div>
+                        <div class="form-row">
+                            <label>{{.I18n.T "loginSettings.confirmPasswordLabel"}}</label>
+                            <input id="setConfirmPassword" type="password" placeholder="••••••••" autocomplete="new-password">
+                        </div>
+                        <button type="button" class="btn-primary" onclick="setFirstPassword()">{{.I18n.T "loginSettings.setPasswordBtn"}}</button>
+                    </div>
+                </div>
+                <div id="changePasswordCard" class="settings-card">
                     <div class="form-row">
                         <label>{{.I18n.T "loginSettings.currentPasswordLabel"}}</label>
                         <input id="currentPassword" type="password" placeholder="••••••••">
@@ -181,6 +200,120 @@ window._i18nMsg = {{i18nJSON .I18n}};
             showMsg('securityMsg', msg, true);
         }
     }
+
+    // ── First password for OAuth-only accounts ────────────────────────────
+    // Providers that can confirm the user with a fresh OAuth sign-in
+    // (GET /oauth/login?purpose=password_reauth). NicoNico and Bilibili use
+    // their own login flows, so they cannot be used here.
+    const REAUTH_PROVIDERS = [
+        { id: 'google',      name: 'Google' },
+        { id: 'twitch',      name: 'Twitch' },
+        { id: 'twitcasting', name: 'TwitCasting' },
+        { id: 'instagram',   name: 'Instagram' },
+        { id: 'facebook',    name: 'Facebook' },
+        { id: 'tiktok',      name: 'TikTok' },
+        { id: 'kick',        name: 'Kick' },
+        { id: 'x',           name: 'X (Twitter)' },
+    ];
+    const REAUTH_RESULTS = {
+        not_linked: ['loginSettings.reauthNotLinked', 'That account is not linked to your Taucho account. Sign in with one of the accounts below.'],
+        expired:    ['loginSettings.reauthExpired', 'Your sign-in check expired. Please sign in again.'],
+        failed:     ['loginSettings.reauthFailed', 'Could not confirm your sign-in. Please try again.'],
+    };
+    function msgT(key, fallback) { return window._i18nMsg?.[key] || fallback; }
+
+    function showSecuritySection() {
+        const nav = document.querySelector('.nav-item[data-section="security"]');
+        if (nav) nav.click();
+    }
+
+    function showReauthStep(linked) {
+        document.getElementById('reauthStep').style.display = '';
+        document.getElementById('setPasswordStep').style.display = 'none';
+        const box = document.getElementById('reauthProviders');
+        const usable = REAUTH_PROVIDERS.filter(p => linked.has(p.id));
+        if (!usable.length) {
+            box.innerHTML = '<p class="set-password-desc">' + esc(msgT('loginSettings.reauthNoProviders',
+                'None of your linked accounts can confirm your identity here. Connect Google, Twitch, TwitCasting, Instagram, Facebook, TikTok, Kick or X in Account Settings first.')) + '</p>';
+            return;
+        }
+        const label = msgT('loginSettings.reauthWith', 'Sign in with {0}');
+        box.innerHTML = usable.map(p =>
+            `<button type="button" class="btn-connect reauth-btn" data-provider="${esc(p.id)}">${esc(label.replace('{0}', p.name))}</button>`
+        ).join('');
+        box.querySelectorAll('.reauth-btn').forEach(b => b.addEventListener('click', () => startPasswordReauth(b.dataset.provider)));
+    }
+
+    async function startPasswordReauth(provider) {
+        try {
+            const data = await apiRequest('GET', '/oauth/login?provider=' + encodeURIComponent(provider) + '&purpose=password_reauth');
+            if (data && data.auth_url) window.location.href = data.auth_url;
+        } catch (e) {
+            showMsg('securityMsg', msgT('loginSettings.reauthStartFailed', 'Could not start sign-in: ') + e.message, true);
+        }
+    }
+
+    async function setFirstPassword() {
+        const newPwd  = document.getElementById('setNewPassword').value;
+        const confirm = document.getElementById('setConfirmPassword').value;
+        if (!newPwd)            { showMsg('securityMsg', msgT('loginSettings.allFieldsRequired', 'All fields are required.'), true); return; }
+        if (newPwd !== confirm) { showMsg('securityMsg', msgT('loginSettings.passwordMismatch', 'New passwords do not match.'), true); return; }
+        if (newPwd.length < 8)  { showMsg('securityMsg', msgT('loginSettings.passwordMinLength', 'New password must be at least 8 characters.'), true); return; }
+        try {
+            showMsg('securityMsg', msgT('loginSettings.updating', 'Updating…'), false);
+            await apiRequest('PATCH', '/auth/password', { new_password: newPwd });
+            document.getElementById('setNewPassword').value = '';
+            document.getElementById('setConfirmPassword').value = '';
+            document.getElementById('setPasswordCard').style.display = 'none';
+            document.getElementById('changePasswordCard').style.display = '';
+            showMsg('securityMsg', msgT('loginSettings.passwordSet', 'Password set. You can now also sign in with your email and password.'), false);
+        } catch (e) {
+            if (e.message.includes('reauth_required')) {
+                showReauthStep(linkedProviders);
+                showMsg('securityMsg', msgT('loginSettings.reauthExpired', 'Your sign-in check expired. Please sign in again.'), true);
+                return;
+            }
+            showMsg('securityMsg', msgT('loginSettings.passwordChangeFailed', 'Failed: ') + e.message, true);
+        }
+    }
+
+    let linkedProviders = new Set();
+
+    // Shows "set a password" instead of "change password" when the account has
+    // none, and picks up the result of a re-auth sign-in (?password_reauth=).
+    async function initPasswordSection() {
+        const params = new URLSearchParams(window.location.search);
+        const reauth = params.get('password_reauth');
+        if (reauth) {
+            params.delete('password_reauth');
+            const qs = params.toString();
+            history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+            showSecuritySection();
+        }
+        let user;
+        try {
+            user = await apiRequest('GET', '/auth/user');
+        } catch (e) {
+            return; // keep the change-password form
+        }
+        if (!user || user.has_password) return;
+
+        linkedProviders = new Set((user.connections || []).map(c => c.provider));
+        document.getElementById('changePasswordCard').style.display = 'none';
+        document.getElementById('setPasswordCard').style.display = '';
+        if (reauth === 'ok') {
+            document.getElementById('reauthStep').style.display = 'none';
+            document.getElementById('setPasswordStep').style.display = '';
+            showMsg('securityMsg', msgT('loginSettings.reauthConfirmed', 'Confirmed. Set your new password within 10 minutes.'), false);
+            document.getElementById('setNewPassword').focus();
+            return;
+        }
+        showReauthStep(linkedProviders);
+        if (REAUTH_RESULTS[reauth]) {
+            showMsg('securityMsg', msgT(...REAUTH_RESULTS[reauth]), true);
+        }
+    }
+    initPasswordSection();
 
     // ── Delete account ────────────────────────────────────────────────────
     async function deleteAccount() {
