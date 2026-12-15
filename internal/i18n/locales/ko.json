@@ -2318,6 +2318,8 @@
   "catalog.switchbot.hubBannerTitle": "Bluetooth 기기에는 SwitchBot 허브가 필요합니다",
   "catalog.switchbot.hubBannerText": "SwitchBot 봇, 커튼, 락, 블라인드 틸트, 롤러 셰이드는 Bluetooth로 연결됩니다. SwitchBot 앱에서 SwitchBot 허브와 페어링하고 각 기기의 클라우드 서비스를 켜세요. 그렇지 않으면 Taucho에서 제어할 수 없습니다. 플러그, 전구, 라이트 스트립 같은 Wi-Fi 기기는 허브 없이 작동합니다.",
   "catalog.switchbot.hubBannerLink": "SwitchBot 허브 보기",
+  "catalog.switchbot.hubsIntro": "허브 자체는 Taucho에 추가하지 않습니다. 허브가 있어야 Taucho가 Bluetooth SwitchBot 기기(봇, 커튼, 락, 블라인드 틸트, 롤러 셰이드)를 제어할 수 있습니다. 페어링한 후 SwitchBot 앱에서 각 기기의 클라우드 서비스를 켜세요.",
+  "catalog.switchbot.hubsAll": "모든 SwitchBot 허브 보기 →",
   "catalog.switchbot.coupon": "SwitchBot 미국 스토어 쿠폰 코드:",
   "catalog.switchbot.couponCopy": "복사",
   "catalog.switchbot.couponCopied": "복사됨",

@@ -23,6 +23,15 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
   <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('10UPHLQH0UJTWS').then(() => { this.textContent = tSwitchbot('catalog.switchbot.couponCopied'); })">{{.I18n.T "catalog.switchbot.couponCopy"}}</button>
   <a href="/affiliate-disclosure">{{.I18n.T "affiliateDisclosure.heading"}}</a>
 </div>
+<style>
+.switchbot-hubs { padding: 16px; }
+.switchbot-hubs-intro { margin: 0 0 12px; font-size: 14px; color: #444; line-height: 1.5; }
+.switchbot-hubs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.switchbot-hub-link { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px solid #e5e7eb; border-radius: 10px; color: #222; text-decoration: none; background: #fff; }
+.switchbot-hub-link:hover { border-color: #1976d2; color: #1976d2; }
+.switchbot-hub-link .ti { font-size: 22px; color: #E85A5B; }
+.switchbot-hubs-all { display: inline-block; margin-top: 12px; font-size: 13px; color: #1976d2; }
+</style>
 <div class="catalog-switchbot brand-catalog" data-brand="switchbot">
   
   <!-- Header with Search -->
@@ -83,6 +92,18 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
       <div>{{.I18n.T "catalog.noResults"}}</div>
     </div>
 
+    <!-- Hubs tab: fixed list, not from the catalog. The batch keeps only
+         devices Taucho controls, and a Hub is not one, so the tab would be
+         empty. A Hub is what lets Taucho reach Bluetooth devices. -->
+    <div id="switchbotHubs" class="switchbot-hubs" style="display: none;">
+      <p class="switchbot-hubs-intro">{{.I18n.T "catalog.switchbot.hubsIntro"}}</p>
+      <div class="switchbot-hubs-list">
+        <a class="switchbot-hub-link" href="https://www.switch-bot.com/products/switchbot-hub-mini?sca_ref=12012531.HlQh0ujtWs&amp;utm_source=uppromote&amp;utm_medium=affiliate&amp;utm_campaign=12012531" target="_blank" rel="sponsored noopener noreferrer"><span class="ti ti-radio-tower" aria-hidden="true"></span><strong>SwitchBot Hub Mini</strong></a>
+        <a class="switchbot-hub-link" href="https://www.switch-bot.com/products/switchbot-hub-3?sca_ref=12012531.HlQh0ujtWs&amp;utm_source=uppromote&amp;utm_medium=affiliate&amp;utm_campaign=12012531" target="_blank" rel="sponsored noopener noreferrer"><span class="ti ti-radio-tower" aria-hidden="true"></span><strong>SwitchBot Hub 3</strong></a>
+      </div>
+      <a class="switchbot-hubs-all" href="https://www.switch-bot.com/collections/smart-hubs?sca_ref=12012531.HlQh0ujtWs&amp;utm_source=uppromote&amp;utm_medium=affiliate&amp;utm_campaign=12012531" target="_blank" rel="sponsored noopener noreferrer">{{.I18n.T "catalog.switchbot.hubsAll"}}</a>
+    </div>
+
     <!-- Products Grid -->
     <div id="switchbotProductsGrid" class="catalog-products"></div>
   </div>
@@ -126,6 +147,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function loadSwitchbotProducts() {
   if (switchbotCatalogState.isLoading) return;
+  // Hubs tab shows the fixed Hub list instead of catalog products.
+  const showHubs = switchbotCatalogState.category === 'hubs';
+  document.getElementById('switchbotHubs').style.display = showHubs ? 'block' : 'none';
+  if (showHubs) {
+    document.getElementById('switchbotProductsGrid').innerHTML = '';
+    document.getElementById('switchbotEmpty').style.display = 'none';
+    document.getElementById('switchbotPagination').style.display = 'none';
+    hideSwitchbotError();
+    return;
+  }
   
   switchbotCatalogState.isLoading = true;
   showSwitchbotLoading(true);
