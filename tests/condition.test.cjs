@@ -562,7 +562,7 @@ test('calculation summaries list every operand once with the right joining word'
     const start = source.indexOf('class ConditionEditor');
     const end = source.indexOf('\n}\n', start) + 2;
     const editorContext = vm.createContext({
-        translations: new Proxy({}, { get: (_, key) => String(key).endsWith('-sentense') ? `${String(key)}({0})` : `<${String(key)}>` })
+        translations: new Proxy({}, { get: (_, key) => String(key).endsWith('-sentense') ? `${String(key)}({0}, {1})` : `<${String(key)}>` })
     });
     vm.runInContext(source.slice(start, end) + '\nglobalThis.Editor = ConditionEditor;', editorContext);
     const editor = Object.create(editorContext.Editor.prototype);
