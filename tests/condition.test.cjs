@@ -101,40 +101,20 @@ test('optional evaluator arrays accept null and undefined but reject other non-a
 });
 
 test('device test numeric bounds omit null and undefined while preserving zero', () => {
-    const devicesSource = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'devices.js'), 'utf8');
-    const renderSource = devicesSource.slice(
-        devicesSource.indexOf('function normalizeTestParameterName'),
-        devicesSource.indexOf('async function runDeviceTest')
-    );
+    // The device Test modal builds its inputs with TauchoTemplateParams.createInput.
+    const P = require('../public/js/template-params.js');
+    const doc = { createElement: tag => ({ tagName: tag.toUpperCase(), dataset: {}, appendChild() {}, append() {} }) };
     for (const bound of [undefined, null, 0, 100]) {
-        const inputs = [];
-        const elements = {
-            testTemplateSelect: { value: '1' },
-            testTemplateFields: { replaceChildren() {}, append() {} },
-            runDeviceTestButton: {}
+        const template = {
+            optional_parameters: ['brightness'],
+            ui_fields: [{ key: 'brightness', type: 'number', min: bound, max: bound }],
+            parameter_constraints: { brightness: { min: bound, max: bound } }
         };
-        const deviceContext = vm.createContext({
-            activeTestDevice: {},
-            activeTestTemplates: [{
-                id: 1,
-                optional_parameters: ['brightness'],
-                ui_fields: [{ key: 'brightness', type: 'number', min: bound, max: bound }],
-                parameter_constraints: { brightness: { min: bound, max: bound } }
-            }],
-            document: {
-                getElementById: id => elements[id],
-                createElement: tag => {
-                    const element = { dataset: {}, append() {} };
-                    if (tag === 'input') inputs.push(element);
-                    return element;
-                }
-            }
-        });
-        vm.runInContext(renderSource + '\nrenderTestTemplateFields();', deviceContext);
-        assert.equal(inputs.length, 1);
+        const { input } = P.createInput(template, 'brightness', undefined, doc);
+        assert.equal(input.type, 'number');
         for (const key of ['min', 'max']) {
-            assert.equal(Object.hasOwn(inputs[0], key), bound != null);
-            if (bound != null) assert.equal(inputs[0][key], bound);
+            assert.equal(Object.hasOwn(input, key), bound != null, `${key} for bound ${bound}`);
+            if (bound != null) assert.equal(Number(input[key]), bound);
         }
     }
 });
@@ -437,9 +417,12 @@ test('page Save and Test send the same current top-level action configuration', 
         }
     });
 
-    test('device test flow sends string template IDs with numeric or string catalog IDs', async () => {
+    // The API's TestDeviceRequest.TemplateID is a number; catalog IDs arrive as
+    // numbers or strings, and either must reach the API as that template's ID.
+    test('device test flow sends the template ID as a number for numeric or string catalog IDs', async () => {
         const devicesSource = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'devices.js'), 'utf8');
-        const runSource = devicesSource.slice(devicesSource.indexOf('async function runDeviceTest'), devicesSource.indexOf('async function loadProductsForBrand'));
+        const runSource = devicesSource.slice(devicesSource.indexOf('const TEST_IDENTIFIER_ALIASES'), devicesSource.indexOf('function renderTestTemplateFields')) +
+            devicesSource.slice(devicesSource.indexOf('async function runDeviceTest'), devicesSource.indexOf('async function loadProductsForBrand'));
         for (const id of [188, '188']) {
             const sent = [];
             const device = { id: 'device-1', name: 'Device', is_configured: true, supported_actions: ['on'] };
@@ -461,9 +444,11 @@ test('page Save and Test send the same current top-level action configuration', 
                 brandDisplayName: brandId => brandId,
                 apiRequest: async (method, url, body) => { sent.push(body); return { message: 'Sent' }; }
             });
+            vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'template-params.js'), 'utf8'), deviceContext);
+            vm.runInContext('var TauchoTemplateParams = window.TauchoTemplateParams;', deviceContext);
             vm.runInContext(runSource, deviceContext);
             await vm.runInContext('runDeviceTest()', deviceContext);
-            assert.equal(sent[0].template_id, '188');
+            assert.equal(sent[0].template_id, 188);
             assert.equal(sent.length, 1);
         }
     });
@@ -569,4 +554,31 @@ test('group action templates are only those every device model in the group supp
     assert.deepEqual(calls, ['strip'], 'each model is fetched once');
     assert.deepEqual(plain(await instance.fetchTemplatesForGroup([strip, plug])).map(t => t.id), [9]);
     assert.deepEqual(plain(await instance.fetchTemplatesForGroup([])), []);
+});
+
+// The condition list shows each calculation as a sentence. Every operand must
+// appear once, in order, joined by that operation's own word.
+test('calculation summaries list every operand once with the right joining word', () => {
+    const start = source.indexOf('class ConditionEditor');
+    const end = source.indexOf('\n}\n', start) + 2;
+    const editorContext = vm.createContext({
+        translations: new Proxy({}, { get: (_, key) => String(key).endsWith('-sentense') ? `${String(key)}({0})` : `<${String(key)}>` })
+    });
+    vm.runInContext(source.slice(start, end) + '\nglobalThis.Editor = ConditionEditor;', editorContext);
+    const editor = Object.create(editorContext.Editor.prototype);
+    editor._getEventName = name => name;
+    const param = name => ({ Operator: 'PARAM', Variables: [name], SubConditions: [] });
+
+    // MODULO reads as one sentence ("{0} mod {1}"), so it has no joining word of its own.
+    for (const [operator, joint] of [['SUBTRACT', 'subtract-joint'], ['DIVIDE', 'divide-joint'], ['MODULO', null]]) {
+        const text = editor._summarize({ Operator: operator, SubConditions: [param('first'), param('second')], Variables: ['5'] });
+        assert.equal((text.match(/first/g) || []).length, 1, `${operator}: ${text}`);
+        assert.equal((text.match(/second/g) || []).length, 1, `${operator}: ${text}`);
+        assert.ok(text.indexOf('first') < text.indexOf('second') && text.indexOf('second') < text.indexOf('5'), `${operator}: ${text}`);
+        if (!joint) continue;
+        const otherJoints = ['subtract-joint', 'divide-joint'].filter(other => other !== joint);
+        for (const other of otherJoints) {
+            assert.ok(!text.includes(`<${other}>`), `${operator} uses ${other}: ${text}`);
+        }
+    }
 });

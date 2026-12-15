@@ -21,7 +21,8 @@ function loadPage(devices, groups = [], brands = [{ id: 'brand-a', name: 'Brand 
     const context = vm.createContext({
         console,
         alert(message) { throw new Error(message); },
-        location: { reload() {} },
+        location: { search: '', reload() {} },
+        URLSearchParams,
         allBrands: brands,
         myBrands: [],
         devicesI18n: new Proxy({}, { get: (_, key) => `${key}: {0}` }),
@@ -490,7 +491,8 @@ test('Discover more opens the Add Device modal with that brand expanded', () => 
     assert.deepEqual(toggled, ['lifx']);
     assert.equal(items[1].scrolled, true);
     assert.equal(items[0].scrolled, false);
-  
+});
+
 test('group compatibility uses product capabilities, not the legacy supported_actions', () => {
     // The catalog batch gives every product the same supported_actions, so a
     // plug and a color strip of one brand must still not be grouped.
@@ -505,5 +507,4 @@ test('group compatibility uses product capabilities, not the legacy supported_ac
     assert.match(html, /value="strip-2"/);
     assert.doesNotMatch(html, /value="(?:plug|legacy)"/);
     assert.equal(context.deviceGroupKey('brand-a', context.deviceGroupActions({ supported_actions: ['on', 'off'] })), 'brand-a|off,on');
-  
 });
