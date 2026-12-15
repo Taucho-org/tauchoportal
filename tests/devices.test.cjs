@@ -9,6 +9,7 @@ const template = fs.readFileSync(path.join(__dirname, '..', 'templates', 'pages'
 
 function loadPage(devices, groups = [], brands = [{ id: 'brand-a', name: 'Brand A' }]) {
     const elements = {};
+    const listeners = [];
     const radios = Array.from(template.matchAll(/<input type="radio" name="(groupDeviceTargeting|groupConcurrencyMode)" value="([^"]+)"([^>]*)>/g),
         ([, name, value, attributes]) => ({ name, value, defaultChecked: attributes.includes('checked'), checked: attributes.includes('checked') }));
     const element = id => elements[id] ||= {
@@ -28,7 +29,7 @@ function loadPage(devices, groups = [], brands = [{ id: 'brand-a', name: 'Brand 
         devicesI18n: new Proxy({}, { get: (_, key) => `${key}: {0}` }),
         document: {
             body: { style: {} },
-            addEventListener() {},
+            addEventListener(type, listener) { listeners.push({ type, listener }); },
             getElementById: element,
             querySelector: selector => {
                 const match = selector.match(/^input\[name="([^"]+)"\](?:\[value="([^"]+)"\]|(:checked))$/);
@@ -58,7 +59,7 @@ function loadPage(devices, groups = [], brands = [{ id: 'brand-a', name: 'Brand 
     function select(name, value) {
         radios.filter(radio => radio.name === name).forEach(radio => { radio.checked = radio.value === value; });
     }
-    return { context, elements, radios, select };
+    return { context, elements, radios, select, listeners };
 }
 
 function device(id, overrides = {}) {
@@ -507,4 +508,221 @@ test('group compatibility uses product capabilities, not the legacy supported_ac
     assert.match(html, /value="strip-2"/);
     assert.doesNotMatch(html, /value="(?:plug|legacy)"/);
     assert.equal(context.deviceGroupKey('brand-a', context.deviceGroupActions({ supported_actions: ['on', 'off'] })), 'brand-a|off,on');
+});
+
+// ---------------------------------------------------------------------------
+// Online status on the devices page, shared with Quick Connect.
+// Requirement (Don, 2026-12-15): device cards must not show "offline" for every
+// device. Status is checked by script only after the page has loaded, one
+// discovery (+ one status) call per brand, and Quick Connect reuses that same
+// result (or the call in flight) instead of calling again. Brands that cannot
+// report status show no badge at all.
+// ---------------------------------------------------------------------------
+
+function statusPage({ devices, brands, connected }) {
+    const page = loadPage(devices, [], brands);
+    page.context.MY_BRANDS = Object.fromEntries(connected.map(id => [id, { id, is_connected: true }]));
+    const cards = devices.map(d => {
+        const badge = {
+            hidden: true,
+            textContent: '',
+            classes: new Set(),
+            classList: {
+                add: (...names) => names.forEach(name => badge.classes.add(name)),
+                remove: (...names) => names.forEach(name => badge.classes.delete(name))
+            }
+        };
+        badge.classList.contains = name => badge.classes.has(name);
+        return {
+            dataset: { id: d.id, brand: d.brand },
+            badge,
+            querySelector: selector => selector === '.device-online-status' ? badge : null
+        };
+    });
+    const originalQueryAll = page.context.document.querySelectorAll;
+    page.context.document.querySelectorAll = selector =>
+        selector === '.device-card' ? cards : originalQueryAll(selector);
+    page.calls = [];
+    page.replies = {};
+    page.context.apiRequest = async (method, url, body) => {
+        page.calls.push({ method, url, body });
+        const reply = page.replies[url];
+        if (!reply) throw new Error(`unexpected request ${method} ${url}`);
+        return typeof reply === 'function' ? reply(body) : JSON.parse(JSON.stringify(reply));
+    };
+    page.cards = Object.fromEntries(cards.map(card => [card.dataset.id, card]));
+    // Runs the page-load hook for status only; the other DOMContentLoaded
+    // handlers need DOM pieces this fake document does not have.
+    page.fireLoad = () => {
+        const hooks = page.listeners.filter(entry => entry.type === 'DOMContentLoaded' &&
+            String(entry.listener).includes('loadRegisteredDeviceStatuses'));
+        assert.equal(hooks.length, 1, 'devices.js must check status from a DOMContentLoaded handler');
+        hooks[0].listener();
+    };
+    page.settle = () => new Promise(resolve => setTimeout(resolve, 0));
+    return page;
+}
+
+const goveeDiscover = '/devices/discover?brand=govee';
+const goveeStatus = '/devices/discover/status?brand=govee';
+
+function goveeReplies(page) {
+    page.replies[goveeDiscover] = {
+        brand: 'govee',
+        online_status: 'lazy',
+        discovered_devices: [
+            { brand_device_id: 'AA:01', brand_device_model: 'H6076', brand_device_name: 'Lamp', already_registered: true, local_device_id: 'lamp' },
+            { brand_device_id: 'AA:02', brand_device_model: 'H6008', brand_device_name: 'Bulb', already_registered: true },
+            { brand_device_id: 'AA:03', brand_device_model: 'H6008', brand_device_name: 'New strip' }
+        ]
+    };
+    page.replies[goveeStatus] = body => ({
+        brand: 'govee',
+        online_status: 'lazy',
+        statuses: body.devices.map(d => ({
+            brand_device_id: d.brand_device_id,
+            online: { 'AA:01': true, 'AA:02': false, 'AA:03': null }[d.brand_device_id]
+        }))
+    });
+}
+
+const goveeDevices = [
+    device('lamp', { brand: 'govee' }),
+    device('bulb', { brand: 'govee', device_identifier: { device_id: 'AA:02', sku: 'H6008' } })
+];
+const goveeBrands = [{ id: 'govee', name: 'Govee' }];
+
+test('the devices page template renders no online/offline status on the server', () => {
+    const body = template.slice(template.indexOf('{{define "deviceCard"}}'));
+    assert.doesNotMatch(body.slice(0, body.indexOf('device-action-chips')), /devices\.statOffline|devices\.statOnline/);
+    assert.match(body, /class="status-badge device-online-status" hidden/);
+});
+
+test('online status is not requested during page initialization, only after load', async () => {
+    const page = statusPage({ devices: goveeDevices, brands: goveeBrands, connected: ['govee'] });
+    goveeReplies(page);
+    await page.settle();
+    assert.deepEqual(page.calls, []);
+
+    page.fireLoad();
+    await page.settle();
+    await page.settle();
+    assert.deepEqual(page.calls.map(call => call.url), [goveeDiscover, goveeStatus]);
+});
+
+test('device cards show the real online/offline status after the page loads', async () => {
+    const page = statusPage({ devices: goveeDevices, brands: goveeBrands, connected: ['govee'] });
+    goveeReplies(page);
+    page.fireLoad();
+    assert.equal(page.cards.lamp.badge.hidden, false);
+    assert.equal(page.cards.lamp.badge.textContent, page.context.devicesI18n.discoverDeviceChecking);
+
+    await page.context.loadRegisteredDeviceStatuses();
+    assert.equal(page.cards.lamp.badge.hidden, false);
+    assert.equal(page.cards.lamp.badge.classList.contains('online'), true);
+    assert.equal(page.cards.lamp.badge.textContent, page.context.devicesI18n.statOnline);
+    assert.equal(page.cards.bulb.badge.hidden, false);
+    assert.equal(page.cards.bulb.badge.classList.contains('offline'), true);
+    assert.equal(page.cards.bulb.badge.textContent, page.context.devicesI18n.statOffline);
+});
+
+test('opening Quick Connect while the page check is in flight reuses the same calls', async () => {
+    const page = statusPage({ devices: goveeDevices, brands: goveeBrands, connected: ['govee'] });
+    goveeReplies(page);
+    page.fireLoad();
+    page.context.openQuickConnectModal('govee');
+    await page.context.loadRegisteredDeviceStatuses();
+    await page.settle();
+    await page.settle();
+
+    assert.equal(page.calls.filter(call => call.url === goveeDiscover).length, 1);
+    assert.equal(page.calls.filter(call => call.url === goveeStatus).length, 1);
+    // Quick Connect lists only the unregistered device.
+    assert.match(page.elements.qcDeviceList.innerHTML, /New strip/);
+    assert.doesNotMatch(page.elements.qcDeviceList.innerHTML, /Lamp|Bulb/);
+});
+
+test('Quick Connect opened first starts the check; the device cards then reuse it', async () => {
+    const page = statusPage({ devices: goveeDevices, brands: goveeBrands, connected: ['govee'] });
+    goveeReplies(page);
+    page.context.openQuickConnectModal('govee');
+    await page.settle();
+    await page.settle();
+    await page.context.loadRegisteredDeviceStatuses();
+
+    assert.equal(page.calls.filter(call => call.url === goveeDiscover).length, 1);
+    assert.equal(page.calls.filter(call => call.url === goveeStatus).length, 1);
+    assert.equal(page.cards.lamp.badge.textContent, page.context.devicesI18n.statOnline);
+});
+
+test('the status call covers registered and unregistered devices of the brand in one request', async () => {
+    const page = statusPage({ devices: goveeDevices, brands: goveeBrands, connected: ['govee'] });
+    goveeReplies(page);
+    await page.context.loadRegisteredDeviceStatuses();
+    const statusCalls = page.calls.filter(call => call.url === goveeStatus);
+    assert.equal(statusCalls.length, 1);
+    assert.deepEqual(statusCalls[0].body.devices.map(d => d.brand_device_id).sort(), ['AA:01', 'AA:02', 'AA:03']);
+    assert.equal(statusCalls[0].body.devices.find(d => d.brand_device_id === 'AA:01').brand_device_model, 'H6076');
+});
+
+test('brands that cannot report status show no badge instead of "offline"', async () => {
+    const devices = [
+        device('plug', { brand: 'meross' }),
+        device('light', { brand: 'lifx', device_identifier: { id: 'L1' } }),
+        device('cold', { brand: 'nanoleaf' })
+    ];
+    const page = statusPage({
+        devices,
+        brands: [{ id: 'meross' }, { id: 'lifx' }, { id: 'nanoleaf' }],
+        connected: ['meross', 'lifx']
+    });
+    page.replies['/devices/discover?brand=meross'] = () => { throw Object.assign(new Error('not supported'), { status: 501 }); };
+    // "included" brand that left this device's online value out (unknown).
+    page.replies['/devices/discover?brand=lifx'] = {
+        brand: 'lifx', online_status: 'included',
+        discovered_devices: [{ brand_device_id: 'L1', brand_device_name: 'Light' }]
+    };
+    await page.context.loadRegisteredDeviceStatuses();
+
+    for (const id of ['plug', 'light', 'cold']) {
+        assert.equal(page.cards[id].badge.hidden, true, `${id} badge must be hidden`);
+        assert.equal(page.cards[id].badge.classList.contains('offline'), false, `${id} must not say offline`);
+    }
+    // A brand that is not connected is never called.
+    assert.equal(page.calls.some(call => call.url.includes('nanoleaf')), false);
+});
+
+test('an "included" brand uses the online value from discovery with no extra status call', async () => {
+    const page = statusPage({
+        devices: [device('light', { brand: 'lifx', device_identifier: { id: 'L1' } })],
+        brands: [{ id: 'lifx', name: 'LIFX' }],
+        connected: ['lifx']
+    });
+    page.replies['/devices/discover?brand=lifx'] = {
+        brand: 'lifx', online_status: 'included',
+        discovered_devices: [{ brand_device_id: 'L1', brand_device_name: 'Light', online: false }]
+    };
+    await page.context.loadRegisteredDeviceStatuses();
+    assert.deepEqual(page.calls.map(call => call.url), ['/devices/discover?brand=lifx']);
+    assert.equal(page.cards.light.badge.textContent, page.context.devicesI18n.statOffline);
+});
+
+test('a failed page-load check is retried when Quick Connect opens', async () => {
+    const page = statusPage({ devices: goveeDevices, brands: goveeBrands, connected: ['govee'] });
+    let attempts = 0;
+    goveeReplies(page);
+    const good = page.replies[goveeDiscover];
+    page.replies[goveeDiscover] = () => {
+        attempts += 1;
+        if (attempts === 1) throw new Error('provider timeout');
+        return JSON.parse(JSON.stringify(good));
+    };
+    await page.context.loadRegisteredDeviceStatuses();
+    assert.equal(page.cards.lamp.badge.hidden, true);
+
+    page.context.openQuickConnectModal('govee');
+    await page.settle();
+    await page.settle();
+    assert.equal(attempts, 2);
+    assert.match(page.elements.qcDeviceList.innerHTML, /New strip/);
 });
