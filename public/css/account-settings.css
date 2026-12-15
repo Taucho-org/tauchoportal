@@ -456,3 +456,7 @@
     cursor: pointer;
     padding: 0;
 }
+
+/* ── First password (OAuth-only accounts) ─────────────────────────── */
+.set-password-desc { color: #555; font-size: 0.9rem; margin: 0 0 0.9rem; }
+.reauth-providers { display: flex; flex-wrap: wrap; gap: 0.5rem; }
