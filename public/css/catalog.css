@@ -993,6 +993,13 @@ img.catalog-bridge-banner-icon {
     background: #fef3c7;
 }
 
+/* Two choices side by side (Hue: Hue account or Taucho Bridge). */
+.catalog-bridge-banner-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 6px;
+}
+
 @media (max-width: 600px) {
     .catalog-bridge-banner {
         flex-wrap: wrap;
@@ -1000,6 +1007,11 @@ img.catalog-bridge-banner-icon {
 
     .catalog-bridge-banner-link {
         width: 100%;
+    }
+
+    .catalog-bridge-banner-actions {
+        width: 100%;
+        flex-direction: column;
     }
 }
 

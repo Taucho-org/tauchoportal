@@ -19,7 +19,8 @@ Object.assign(window._i18nCatalog, {{i18nJSONByPrefix .I18n "catalog.common" "ca
     </div>
   </div>
 
-  <div class="catalog-bridge-banner hue-bridge-banner" role="note"><img class="catalog-bridge-banner-icon" src="/image/catalog/taucho-bridge.svg" alt="" aria-hidden="true"><div class="catalog-bridge-banner-body"><strong>{{.I18n.T "catalog.bridgeBannerTitle"}}</strong><p>{{replace (.I18n.T "catalog.bridgeBannerText") "{brand}" "Philips Hue"}}</p></div><button type="button" class="catalog-bridge-banner-link" onclick="showTauchoBridgeCard()">{{.I18n.T "catalog.bridgeBannerLink"}}</button></div>
+  {{/* Hue lights run through the Hue Bridge: a Hue account connection reaches it through Hue's cloud, or a Taucho Bridge on the home network. */}}
+  <div class="catalog-bridge-banner hue-bridge-banner" role="note"><span class="catalog-bridge-banner-icon ti ti-radio-tower" aria-hidden="true"></span><div class="catalog-bridge-banner-body"><strong>{{.I18n.T "catalog.hue.hueBridgeBannerTitle"}}</strong><p>{{.I18n.T "catalog.hue.hueBridgeBannerText"}}</p></div><div class="catalog-bridge-banner-actions"><button type="button" class="catalog-bridge-banner-link" onclick="connectHueAccountFromCatalog(this)">{{.I18n.T "catalog.hue.connectAccount"}}</button><button type="button" class="catalog-bridge-banner-link" onclick="showTauchoBridgeCard()">{{.I18n.T "catalog.bridgeBannerLink"}}</button></div></div>
   <div class="catalog-tabs">
     <button class="tab-btn active" data-tab="all" onclick="switchHueTab(event, '')">{{.I18n.T "catalog.allProducts"}}</button>
     <button class="tab-btn" data-tab="bulbs" onclick="switchHueTab(event, 'Bulbs')">{{.I18n.T "catalog.bulbs"}}</button>
@@ -53,6 +54,18 @@ function tHue(key, replacements = {}) {
     value = value.replace(`{${k}}`, replacements[k]);
   });
   return value;
+}
+
+// Banner button: starts the Hue account sign-in (public/js/hue-account.js).
+async function connectHueAccountFromCatalog(button) {
+  if (typeof window.startHueAccountConnect !== 'function') return;
+  if (button) button.disabled = true;
+  try {
+    await window.startHueAccountConnect();
+  } catch (error) {
+    alert(tHue(error && error.code === 'not_configured' ? 'catalog.hue.connectUnavailable' : 'catalog.hue.connectFailed'));
+    if (button) button.disabled = false;
+  }
 }
 
 const hueCatalogState = { currentPage: 0, limit: 20, search: '', category: '', currentData: null, isLoading: false };
@@ -91,7 +104,7 @@ function renderHueProducts(products) {
     return;
   }
   document.getElementById('hueEmpty').style.display = 'none';
-  grid.innerHTML = products.map(product => `<div class="catalog-card-v2" data-product-id="${product.id}" data-category="${product.category}">${hueImageHtml(product)}<div class="product-details"><div>${hueNameHtml(product)}<p>${tHue('catalog.productCategory', { category: product.category })}</p>${product.requires_bridge ? `<p class="catalog-bridge-tag" title="${tHue('catalog.needsBridgeHint')}">${tHue('catalog.needsBridge')}</p>` : ''}${hueStoreHtml(product)}<div class="product-actions">${(product.supported_actions || []).map(action => { const actionLabel = { 'set_color': tHue('catalog.actionColor'), 'set_brightness': tHue('catalog.actionBrightness'), 'turn_on': tHue('catalog.actionPower'), 'turn_off': tHue('catalog.actionPower') }[action] || action; return `<span class="action-tag-pill">${actionLabel}</span>`; }).join('')}</div></div><div style="display: flex; gap: 6px;"><button type="button" class="btn-quick-add" onclick="addHueProduct('${product.id}', '${product.name.replace(/'/g, "\\'")}', 'hue')">${tHue('catalog.addDevice')}</button>${product.purchase_url ? `<a href="${product.purchase_url}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="flex: 1; text-align: center; text-decoration: none;">${tHue('catalog.buyNow')}</a>` : ''}</div></div></div>`).join('');
+  grid.innerHTML = products.map(product => `<div class="catalog-card-v2" data-product-id="${product.id}" data-category="${product.category}">${hueImageHtml(product)}<div class="product-details"><div>${hueNameHtml(product)}<p>${tHue('catalog.productCategory', { category: product.category })}</p>${product.requires_bridge ? `<p class="catalog-bridge-tag" title="${tHue('catalog.hue.needsHueBridgeHint')}">${tHue('catalog.hue.needsHueBridge')}</p>` : ''}${hueStoreHtml(product)}<div class="product-actions">${(product.supported_actions || []).map(action => { const actionLabel = { 'set_color': tHue('catalog.actionColor'), 'set_brightness': tHue('catalog.actionBrightness'), 'turn_on': tHue('catalog.actionPower'), 'turn_off': tHue('catalog.actionPower') }[action] || action; return `<span class="action-tag-pill">${actionLabel}</span>`; }).join('')}</div></div><div style="display: flex; gap: 6px;"><button type="button" class="btn-quick-add" onclick="addHueProduct('${product.id}', '${product.name.replace(/'/g, "\\'")}', 'hue')">${tHue('catalog.addDevice')}</button>${product.purchase_url ? `<a href="${product.purchase_url}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="flex: 1; text-align: center; text-decoration: none;">${tHue('catalog.buyNow')}</a>` : ''}</div></div></div>`).join('');
 }
 
 function updateHuePagination(pagination) {

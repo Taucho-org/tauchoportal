@@ -29,6 +29,9 @@ type Device struct {
 	// BridgeId is the Taucho Bridge this LAN device runs through (empty: none).
 	BridgeId   string `json:"bridge_id"`
 	BridgeName string `json:"bridge_name"`
+	// CloudRoute is "hue_cloud" when a Hue device runs through the user's
+	// Hue account (no Taucho Bridge needed).
+	CloudRoute string `json:"cloud_route"`
 	CreatedAt  string `json:"created_at"`
 	UpdatedAt  string `json:"updated_at"`
 }
