@@ -1044,6 +1044,7 @@
   "devices.quickConnectSearch": "Buscar dispositivos...",
   "devices.quickConnectLoading": "Cargando dispositivos...",
   "devices.quickConnectEmpty": "No hay dispositivos en esta cuenta de marca pendientes de registrar en Taucho.",
+  "devices.quickConnectFailed": "No se pudieron obtener tus dispositivos de {brand}. Revisa la conexión en Configuración de marcas de dispositivos y vuelve a intentarlo.",
   "devices.quickConnectNoMatches": "Ningún dispositivo coincide con tu búsqueda.",
   "devices.customDeviceTitle": "Dispositivo personalizado",
   "devices.customDeviceSubtitle": "define el tuyo",

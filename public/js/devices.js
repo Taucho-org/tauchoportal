@@ -829,8 +829,22 @@ async function loadQuickConnectDevices(brandId, requestId) {
     } catch (error) {
         if (requestId !== quickConnectRequestId) return;
         console.error(`Failed to discover Quick Connect devices for brand ${brandId}:`, error);
-        closeQuickConnectModal();
+        // Keep the dialog open and say the brand could not be reached, so a
+        // failed call is never mistaken for "nothing to add".
+        showQuickConnectMessage(
+            (devicesI18n['quickConnectFailed'] || 'Could not get your devices from {brand}. Check the connection in Brand Settings and try again.')
+                .replace('{brand}', brandDisplayName(brandId))
+        );
     }
+}
+
+function showQuickConnectMessage(message) {
+    quickConnectDevices = [];
+    showQuickConnectLoading(false);
+    document.getElementById('qcDeviceList').replaceChildren();
+    const emptyMessage = document.getElementById('qcEmpty');
+    emptyMessage.querySelector('p').textContent = message;
+    emptyMessage.style.display = 'block';
 }
 
 function renderQuickConnectDevices(searchTerm = '') {

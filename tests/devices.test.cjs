@@ -726,3 +726,98 @@ test('a failed page-load check is retried when Quick Connect opens', async () =>
     assert.equal(attempts, 2);
     assert.match(page.elements.qcDeviceList.innerHTML, /New strip/);
 });
+
+// ---------------------------------------------------------------------------
+// Quick Connect stays open: an empty list or a failed call is shown in the
+// dialog instead of closing it.
+// ---------------------------------------------------------------------------
+
+function quickConnectPage(brandId, brandName, devices) {
+    const page = statusPage({ devices, brands: [{ id: brandId, name: brandName }], connected: [brandId] });
+    const emptyText = { textContent: '' };
+    const el = id => page.context.document.getElementById(id);
+    Object.assign(el('qcEmpty'), {
+        style: {},
+        querySelector: selector => selector === 'p' ? emptyText : null
+    });
+    page.emptyText = emptyText;
+    el('qcDeviceList').replaceChildren = () => { el('qcDeviceList').innerHTML = ''; };
+    page.open = async () => {
+        page.context.openQuickConnectModal(brandId);
+        for (let i = 0; i < 4; i++) await page.settle();
+    };
+    return page;
+}
+
+for (const [brandId, brandName, onlineStatus] of [
+    ['unicorn', 'Unicorn E.', 'included'],
+    ['govee', 'Govee', 'lazy'],
+    ['switchbot', 'SwitchBot', 'lazy'],
+    ['lifx', 'LIFX', 'included'],
+    ['hue', 'Philips Hue', 'unavailable']
+]) {
+    test(`Quick Connect for ${brandName} stays open with the empty message when every device is already registered`, async () => {
+        const registered = device('only', { brand: brandId, device_identifier: { brand_device_id: 'D1' } });
+        const page = quickConnectPage(brandId, brandName, [registered]);
+        page.replies[`/devices/discover?brand=${brandId}`] = {
+            brand: brandId,
+            online_status: onlineStatus,
+            already_registered_count: 1,
+            can_be_imported_count: 0,
+            discovered_devices: [
+                { brand_device_id: 'D1', brand_device_name: 'Only device', already_registered: true, local_device_id: 'only', online: true }
+            ]
+        };
+        page.replies[`/devices/discover/status?brand=${brandId}`] = body => ({
+            brand: brandId, statuses: body.devices.map(d => ({ brand_device_id: d.brand_device_id, online: true }))
+        });
+        await page.open();
+
+        assert.equal(page.elements.quickConnectModal.style.display, 'block', 'the dialog must stay open');
+        assert.equal(page.elements.qcEmpty.style.display, 'block', 'the empty state must be shown');
+        assert.equal(page.emptyText.textContent, page.context.devicesI18n.quickConnectEmpty);
+        assert.doesNotMatch(page.elements.qcDeviceList.innerHTML, /Only device/);
+    });
+
+    test(`Quick Connect for ${brandName} stays open with the empty message when the brand account has no devices`, async () => {
+        const page = quickConnectPage(brandId, brandName, []);
+        page.replies[`/devices/discover?brand=${brandId}`] = {
+            brand: brandId, online_status: onlineStatus, discovered_devices: []
+        };
+        await page.open();
+
+        assert.equal(page.elements.quickConnectModal.style.display, 'block', 'the dialog must stay open');
+        assert.equal(page.elements.qcEmpty.style.display, 'block', 'the empty state must be shown');
+        assert.equal(page.emptyText.textContent, page.context.devicesI18n.quickConnectEmpty);
+    });
+
+    test(`Quick Connect for ${brandName} stays open and says the brand could not be reached when discovery fails`, async () => {
+        const page = quickConnectPage(brandId, brandName, []);
+        page.replies[`/devices/discover?brand=${brandId}`] = () => {
+            throw Object.assign(new Error(`Failed to fetch devices from ${brandId}: Unicorn API error: 401`), { status: 502 });
+        };
+        const errors = page.context.console;
+        page.context.console = { ...console, error() {}, warn() {} };
+        await page.open();
+        page.context.console = errors;
+
+        assert.equal(page.elements.quickConnectModal.style.display, 'block', 'the dialog must stay open');
+        assert.equal(page.elements.qcEmpty.style.display, 'block', 'the message area must be shown');
+        assert.equal(
+            page.emptyText.textContent,
+            page.context.devicesI18n.quickConnectFailed.replace('{brand}', brandName),
+            'the dialog must say the brand could not be reached, not that there are no devices'
+        );
+        assert.equal(page.elements.qcLoading.style.display, 'none', 'loading must stop');
+    });
+}
+
+test('every locale has the Quick Connect failure message with a {brand} placeholder', () => {
+    const dir = path.join(__dirname, '..', 'internal', 'i18n', 'locales');
+    for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.json'))) {
+        const messages = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+        const value = messages['devices.quickConnectFailed'];
+        assert.equal(typeof value, 'string', `${file} is missing devices.quickConnectFailed`);
+        assert.match(value, /\{brand\}/, `${file} devices.quickConnectFailed must name the brand`);
+    }
+});

@@ -1044,6 +1044,7 @@
   "devices.quickConnectSearch": "デバイスを検索...",
   "devices.quickConnectLoading": "デバイスを読み込み中...",
   "devices.quickConnectEmpty": "このブランドアカウントにTaucho未登録のデバイスはありません。",
+  "devices.quickConnectFailed": "{brand}からデバイスを取得できませんでした。デバイスブランド設定で接続を確認して、もう一度お試しください。",
   "devices.quickConnectNoMatches": "検索条件に一致するデバイスはありません。",
   "devices.customDeviceTitle": "カスタムデバイス",
   "devices.customDeviceSubtitle": "独自のデバイスを定義",

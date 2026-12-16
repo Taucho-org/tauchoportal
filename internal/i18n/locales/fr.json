@@ -1044,6 +1044,7 @@
   "devices.quickConnectSearch": "Rechercher des appareils...",
   "devices.quickConnectLoading": "Chargement des appareils...",
   "devices.quickConnectEmpty": "Aucun appareil de ce compte de marque n'est disponible pour un ajout à Taucho.",
+  "devices.quickConnectFailed": "Impossible de récupérer vos appareils depuis {brand}. Vérifiez la connexion dans les paramètres des marques d'appareils, puis réessayez.",
   "devices.quickConnectNoMatches": "Aucun appareil ne correspond à votre recherche.",
   "devices.customDeviceTitle": "Appareil personnalisé",
   "devices.customDeviceSubtitle": "définir le vôtre",
