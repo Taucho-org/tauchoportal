@@ -451,6 +451,11 @@
     // bridges the user has registered.
     const isBridgeStep = step.step_type === 'bridge';
     if (isBridgeStep && credentialsSection) {
+      // Hue: a Hue account connection reaches the Hue Bridge through Hue's
+      // cloud, so it comes first as the option without extra hardware.
+      if (normalizeBrandId(brandId) === 'hue') {
+        renderHueAccountPanel(credentialsSection);
+      }
       renderBridgeStep(credentialsSection);
     }
 
@@ -458,6 +463,66 @@
   }
 
   const BRIDGES_PAGE = '/devices/bridges';
+
+  function hueAccountMsg(key, fallback) {
+    return window._i18nMsg?.[`brandSettings.hueAccount.${key}`] || fallback;
+  }
+
+  const HUE_ACCOUNT_FALLBACKS = {
+    connected: 'Hue account connected. Your Hue lights appear under Discover Devices in the Philips Hue catalog.',
+    notConfigured: 'Connecting a Hue account is not available yet.',
+    denied: 'The Hue sign-in was cancelled.',
+    expired: 'The Hue sign-in took too long. Try again.',
+    bridge: 'Taucho could not register on your Hue Bridge. Check in the Hue app that the Hue Bridge is online, then try again.',
+    failed: 'Could not connect your Hue account. Try again.'
+  };
+
+  // Message for a Hue sign-in result or start error code.
+  function hueAccountResultMessage(code) {
+    const key = code === 'not_configured' ? 'notConfigured' : code;
+    return hueAccountMsg(key, HUE_ACCOUNT_FALLBACKS[key] || HUE_ACCOUNT_FALLBACKS.failed);
+  }
+
+  function renderHueAccountPanel(container) {
+    const panel = document.createElement('div');
+    panel.className = 'wizard-bridge-panel wizard-hue-account-panel';
+
+    const heading = document.createElement('h3');
+    heading.className = 'wizard-bridge-heading';
+    heading.textContent = hueAccountMsg('heading', 'Hue account (no extra hardware)');
+    panel.appendChild(heading);
+
+    const text = document.createElement('p');
+    text.className = 'wizard-bridge-status';
+    text.textContent = hueAccountMsg('text', 'Sign in with your Hue account and allow Taucho. Your Hue Bridge must be online.');
+    panel.appendChild(text);
+
+    const actions = document.createElement('div');
+    actions.className = 'wizard-bridge-actions';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn-primary';
+    button.textContent = hueAccountMsg('connect', 'Connect Hue account');
+    button.addEventListener('click', () => connectHueAccount(button));
+    actions.appendChild(button);
+    panel.appendChild(actions);
+
+    container.appendChild(panel);
+  }
+
+  async function connectHueAccount(button) {
+    if (typeof window.startHueAccountConnect !== 'function') {
+      showToast(hueAccountResultMessage('failed'));
+      return;
+    }
+    if (button) button.disabled = true;
+    try {
+      await window.startHueAccountConnect();
+    } catch (error) {
+      showToast(hueAccountResultMessage(error?.code));
+      if (button) button.disabled = false;
+    }
+  }
 
   function bridgeMsg(key, fallback) {
     return window._i18nMsg?.[`brandSettings.bridge.${key}`] || fallback;
@@ -1580,8 +1645,18 @@
       showToast(`${getBrandName(connected)} connected. Please refresh to see updated status.`);
       history.replaceState({}, '', '/brand-settings');
     }
+
+    // Back from the Hue sign-in (GET /auth/callback/hue on the API).
+    const hueResult = typeof window.hueAccountResult === 'function'
+      ? window.hueAccountResult(window.location.search)
+      : null;
+    if (hueResult) {
+      showToast(hueAccountResultMessage(hueResult.connected ? 'connected' : hueResult.error));
+      history.replaceState({}, '', '/brand-settings');
+    }
   });
 
   window.handleBrandAction = handleBrandAction;
+  window.connectHueAccount = connectHueAccount;
   window.promptDisconnect = promptDisconnect;
 })();

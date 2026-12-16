@@ -249,6 +249,9 @@
             {{else if $device.RequiresBridge}}
             <span class="status-badge bridge" title="{{.I18n.T "bridges.runsThrough"}}">{{replace (.I18n.T "bridges.viaBridge") "{0}" $device.BridgeName}}</span>
             {{else}}
+            {{if eq $device.CloudRoute "hue_cloud"}}
+            <span class="status-badge bridge" title="{{.I18n.T "devices.viaHueAccountHint"}}">{{.I18n.T "devices.viaHueAccount"}}</span>
+            {{end}}
             {{/* Filled in by devices.js after the page loads; stays hidden when the brand cannot report status. */}}
             <span class="status-badge device-online-status" hidden></span>
             {{end}}
@@ -610,6 +613,7 @@ for (const mybrandindex in myBrands) {
 </script>
 {{/* devices.js initializes group membership and capability maps from these globals. */}}
 <script src="/js/template-params.js"></script>
+<script src="/js/hue-account.js"></script>
 <script src="/js/devices.js"></script>
 <script src="/js/bridge-picker.js"></script>
 {{end}}

@@ -413,6 +413,9 @@ type DeviceForTemplate struct {
 	// BridgeID / BridgeName: the Taucho Bridge a LAN device runs through.
 	BridgeID   string `json:"bridge_id"`
 	BridgeName string `json:"bridge_name"`
+	// CloudRoute: "hue_cloud" when a Hue device runs through the user's Hue
+	// account instead of a Taucho Bridge.
+	CloudRoute string `json:"cloud_route"`
 	// Groupable is true when at least one other device shares this device's GroupKey
 	Groupable bool `json:"groupable"`
 }
@@ -659,6 +662,7 @@ func PrepareDevicesPageData(api *API, brandList []CatalogBrand, connectedBrands 
 			RequiresBridge:   dev.RequiresBridge,
 			BridgeID:         dev.BridgeId,
 			BridgeName:       dev.BridgeName,
+			CloudRoute:       dev.CloudRoute,
 		})
 	}
 
