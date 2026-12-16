@@ -1044,6 +1044,7 @@
   "devices.quickConnectSearch": "Geräte durchsuchen...",
   "devices.quickConnectLoading": "Geräte werden geladen...",
   "devices.quickConnectEmpty": "In diesem Markenkonto gibt es keine Geräte, die noch nicht bei Taucho registriert sind.",
+  "devices.quickConnectFailed": "Deine Geräte konnten nicht von {brand} abgerufen werden. Prüfe die Verbindung in den Gerätemarkeneinstellungen und versuche es erneut.",
   "devices.quickConnectNoMatches": "Keine Geräte entsprechen deiner Suche.",
   "devices.customDeviceTitle": "Benutzerdefiniertes Gerät",
   "devices.customDeviceSubtitle": "definiere dein eigenes",

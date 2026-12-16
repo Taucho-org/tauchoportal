@@ -1044,6 +1044,7 @@
   "devices.quickConnectSearch": "搜尋裝置...",
   "devices.quickConnectLoading": "正在載入裝置...",
   "devices.quickConnectEmpty": "此品牌帳戶中沒有尚未註冊至 Taucho 的裝置。",
+  "devices.quickConnectFailed": "無法從 {brand} 取得您的裝置。請在設備品牌設定中確認連線後再試一次。",
   "devices.quickConnectNoMatches": "沒有符合搜尋條件的裝置。",
   "devices.customDeviceTitle": "自訂裝置",
   "devices.customDeviceSubtitle": "定義您自己的裝置",

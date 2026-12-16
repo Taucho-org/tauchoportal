@@ -1044,6 +1044,7 @@
   "devices.quickConnectSearch": "기기 검색...",
   "devices.quickConnectLoading": "기기 로딩 중...",
   "devices.quickConnectEmpty": "이 브랜드 계정에 Taucho에 등록되지 않은 기기가 없습니다.",
+  "devices.quickConnectFailed": "{brand}에서 기기를 가져오지 못했습니다. 디바이스 브랜드 설정에서 연결을 확인한 뒤 다시 시도하세요.",
   "devices.quickConnectNoMatches": "검색과 일치하는 기기가 없습니다.",
   "devices.customDeviceTitle": "사용자 정의 장치",
   "devices.customDeviceSubtitle": "자신의 장치 정의",
