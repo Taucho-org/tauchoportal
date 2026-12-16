@@ -75,10 +75,8 @@
 
         <section class="policy-section">
           <h2>{{.I18n.T "dataDeletion.whatDeleted"}}</h2>
-          <ul>
-            <li>{{.I18n.T "dataDeletion.deletedItems"}}</li>
-          </ul>
-          <p>{{.I18n.T "dataDeletion.deletionTime"}}<strong>30 days</strong> {{.I18n.T "dataDeletion.daysEnd"}}</p>
+          {{.I18n.TH "dataDeletion.deletedItems"}}
+          <p>{{.I18n.T "dataDeletion.deletionTime"}}<strong>{{.I18n.T "dataDeletion.days"}}</strong> {{.I18n.T "dataDeletion.daysEnd"}}</p>
         </section>
 
         <section class="policy-section">
