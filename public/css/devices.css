@@ -519,6 +519,15 @@ body {
     color: #4b5563;
 }
 
+.status-badge.checking {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
+.status-badge[hidden] {
+    display: none;
+}
+
 .status-badge.warn {
     background: #fef3c7;
     color: #92400e;

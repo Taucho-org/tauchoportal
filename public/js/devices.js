@@ -607,50 +607,163 @@ let quickConnectBrandId = null;
 let quickConnectRequestId = 0;
 let quickConnectDevices = [];
 
+// =============================================
+// Shared per-brand discovery + online status
+// =============================================
+// One discovery call and one status call per brand per page load. The device
+// cards (checked after the page loads), Quick Connect and the Add Device
+// modal's "found in your account" list all read the same cache, so whichever
+// asks first starts the call and the others reuse it, even while in flight.
+// A failed call is dropped from the cache so the next caller can retry.
+const brandDiscoveryCache = new Map();
+const DISCOVER_STATUS_BATCH = 100; // API limit per /devices/discover/status call
+
+function brandDiscoveryEntry(brandId) {
+    let entry = brandDiscoveryCache.get(brandId);
+    if (!entry) {
+        entry = { discovery: null, statuses: null };
+        brandDiscoveryCache.set(brandId, entry);
+    }
+    return entry;
+}
+
+// Resolves to { online_status, devices } with every device the brand reports,
+// registered or not. Devices of "lazy" brands start with status_pending.
+function discoverBrandDevices(brandId) {
+    const entry = brandDiscoveryEntry(brandId);
+    if (!entry.discovery) {
+        entry.discovery = apiRequest('POST', `/devices/discover?brand=${encodeURIComponent(brandId)}`, {})
+            .then(response => {
+                if (!Array.isArray(response?.discovered_devices)) {
+                    throw new Error('Invalid device discovery response');
+                }
+                const devices = response.discovered_devices;
+                // "lazy" brands (Govee, SwitchBot) need a separate, slower status call.
+                if (response.online_status === 'lazy') {
+                    devices.forEach(device => { if (device.brand_device_id) device.status_pending = true; });
+                }
+                return { online_status: response.online_status, devices };
+            })
+            .catch(error => {
+                if (brandDiscoveryCache.get(brandId) === entry) brandDiscoveryCache.delete(brandId);
+                throw error;
+            });
+    }
+    return entry.discovery;
+}
+
+// Resolves once every discovered device of the brand has its final online
+// value (true, false, or none when unknown). Never rejects.
+function loadBrandDeviceStatuses(brandId) {
+    const entry = brandDiscoveryEntry(brandId);
+    if (!entry.statuses) {
+        entry.statuses = discoverBrandDevices(brandId).then(async ({ devices }) => {
+            const pending = devices.filter(device => device.status_pending);
+            for (let start = 0; start < pending.length; start += DISCOVER_STATUS_BATCH) {
+                const batch = pending.slice(start, start + DISCOVER_STATUS_BATCH);
+                try {
+                    const response = await apiRequest('POST', `/devices/discover/status?brand=${encodeURIComponent(brandId)}`, {
+                        devices: batch.map(device => ({
+                            brand_device_id: device.brand_device_id,
+                            brand_device_model: device.brand_device_model || ''
+                        }))
+                    });
+                    const statusById = new Map((response?.statuses || []).map(item => [String(item.brand_device_id), item.online]));
+                    batch.forEach(device => {
+                        const online = statusById.get(String(device.brand_device_id));
+                        if (typeof online === 'boolean') device.online = online;
+                        else delete device.online;
+                    });
+                } catch (error) {
+                    console.warn(`Failed to load online status for brand ${brandId}:`, error);
+                    batch.forEach(device => { delete device.online; });
+                }
+                batch.forEach(device => { delete device.status_pending; });
+            }
+            return devices;
+        }).catch(error => {
+            if (brandDiscoveryCache.get(brandId) === entry) brandDiscoveryCache.delete(brandId);
+            console.warn(`Failed to discover devices for brand ${brandId}:`, error);
+            return [];
+        });
+    }
+    return entry.statuses;
+}
+
 async function fetchUnregisteredBrandDevices(brandId) {
-    const response = await withBusyOverlay(
-        () => apiRequest('POST', `/devices/discover?brand=${encodeURIComponent(brandId)}`, {}),
+    const { devices } = await withBusyOverlay(
+        () => discoverBrandDevices(brandId),
         { key: 'loading.discover', brand: brandDisplayName(brandId) }
     );
-    if (!Array.isArray(response?.discovered_devices)) {
-        throw new Error('Invalid device discovery response');
-    }
-
-    const devices = response.discovered_devices.filter(device => !isDeviceAlreadyRegistered(brandId, device));
-    // "lazy" brands (Govee, SwitchBot) need a separate, slower status call.
-    if (response.online_status === 'lazy') {
-        devices.forEach(device => { device.status_pending = true; });
-    }
-    return devices;
+    return devices.filter(device => !isDeviceAlreadyRegistered(brandId, device));
 }
 
-// Loads online status for devices marked status_pending and updates them in
-// place. Devices whose status cannot be determined end up with no online value,
-// which hides the indicator and keeps them importable.
+// Waits for the shared status load and reports whether any of these devices
+// were still waiting for it (so the caller knows to re-render). Devices whose
+// status cannot be determined end up with no online value, which hides the
+// indicator and keeps them importable.
 async function loadDiscoveredDeviceStatuses(brandId, devices) {
-    const pending = devices.filter(device => device.status_pending && device.brand_device_id);
-    if (pending.length === 0) return false;
-
-    try {
-        const response = await apiRequest('POST', `/devices/discover/status?brand=${encodeURIComponent(brandId)}`, {
-            devices: pending.map(device => ({
-                brand_device_id: device.brand_device_id,
-                brand_device_model: device.brand_device_model || ''
-            }))
-        });
-        const statusById = new Map((response?.statuses || []).map(item => [String(item.brand_device_id), item.online]));
-        pending.forEach(device => {
-            const online = statusById.get(String(device.brand_device_id));
-            if (typeof online === 'boolean') device.online = online;
-            else delete device.online;
-        });
-    } catch (error) {
-        console.warn(`Failed to load online status for brand ${brandId}:`, error);
-        pending.forEach(device => { delete device.online; });
-    }
-    pending.forEach(device => { delete device.status_pending; });
+    if (!devices.some(device => device.status_pending)) return false;
+    await loadBrandDeviceStatuses(brandId);
     return true;
 }
+
+// The discovered entry for a registered device: the API's local_device_id
+// link first, then the same identifier match Quick Connect uses.
+function findDiscoveredDevice(registeredDevice, discoveredDevices) {
+    const localId = String(registeredDevice.id);
+    return discoveredDevices.find(item => String(item.local_device_id || '') === localId) ||
+        discoveredDevices.find(item => registeredDeviceMatches(registeredDevice, item)) ||
+        null;
+}
+
+// Online status badges on the registered device cards. The server renders an
+// empty placeholder; nothing is called until the page has loaded. Brands that
+// are not connected, or cannot report status, keep no badge.
+function deviceCardStatusBadge(card) {
+    return card.querySelector('.device-online-status');
+}
+
+function setDeviceCardStatus(card, status) {
+    const badge = deviceCardStatusBadge(card);
+    if (!badge) return;
+    badge.classList.remove('online', 'offline', 'checking');
+    if (status === 'unknown') {
+        badge.hidden = true;
+        badge.textContent = '';
+        return;
+    }
+    const labels = {
+        online: devicesI18n['statOnline'] || 'Online',
+        offline: devicesI18n['statOffline'] || 'Offline',
+        checking: devicesI18n['discoverDeviceChecking'] || 'Checking…'
+    };
+    badge.classList.add(status);
+    badge.textContent = labels[status];
+    badge.hidden = false;
+}
+
+async function loadRegisteredDeviceStatuses() {
+    const cardsByBrand = new Map();
+    document.querySelectorAll('.device-card').forEach(card => {
+        const brandId = card.dataset.brand;
+        if (!brandId || !deviceCardStatusBadge(card) || !window.MY_BRANDS?.[brandId]?.is_connected) return;
+        if (!cardsByBrand.has(brandId)) cardsByBrand.set(brandId, []);
+        cardsByBrand.get(brandId).push(card);
+    });
+
+    await Promise.all(Array.from(cardsByBrand, async ([brandId, cards]) => {
+        cards.forEach(card => setDeviceCardStatus(card, 'checking'));
+        const discovered = await loadBrandDeviceStatuses(brandId);
+        cards.forEach(card => {
+            const registered = (window.MY_DEVICES || []).find(device => String(device.id) === card.dataset.id);
+            const match = registered ? findDiscoveredDevice(registered, discovered) : null;
+            setDeviceCardStatus(card, match ? discoveredDeviceStatus(match) : 'unknown');
+        });
+    }));
+}
+
+document.addEventListener('DOMContentLoaded', () => { loadRegisteredDeviceStatuses(); });
 
 // online | offline | checking | unknown. Only a confirmed "offline" blocks
 // importing; "unknown" hides the badge entirely.
@@ -818,33 +931,34 @@ async function loadDiscoveredDevicesForBrand(brandId) {
     }
 }
 
-function isDeviceAlreadyRegistered(brandId, discoveredDevice) {
-    if (discoveredDevice.already_registered) return true;
+const DEVICE_IDENTIFIER_KEYS = new Set([
+    'branddeviceid',
+    'device',
+    'deviceid',
+    'id',
+    'ipaddress',
+    'macaddress',
+    'providerdeviceid',
+    'serial',
+    'serialnumber',
+    'uuid'
+]);
 
+// Whether a registered device's identifiers name this discovered device.
+function registeredDeviceMatches(registeredDevice, discoveredDevice) {
     const discoveredId = String(discoveredDevice.brand_device_id || '').trim();
     if (!discoveredId) return false;
+    return Object.entries(registeredDevice.device_identifier || {}).some(([key, value]) =>
+        DEVICE_IDENTIFIER_KEYS.has(normalizeTestParameterName(key)) &&
+        String(value).trim() === discoveredId
+    );
+}
 
-    const deviceIdentifierKeys = new Set([
-        'branddeviceid',
-        'device',
-        'deviceid',
-        'id',
-        'ipaddress',
-        'macaddress',
-        'providerdeviceid',
-        'serial',
-        'serialnumber',
-        'uuid'
-    ]);
-
-    return (window.MY_DEVICES || []).some(device => {
-        if (device.brand !== brandId) return false;
-
-        return Object.entries(device.device_identifier || {}).some(([key, value]) =>
-            deviceIdentifierKeys.has(normalizeTestParameterName(key)) &&
-            String(value).trim() === discoveredId
-        );
-    });
+function isDeviceAlreadyRegistered(brandId, discoveredDevice) {
+    if (discoveredDevice.already_registered) return true;
+    return (window.MY_DEVICES || []).some(device =>
+        device.brand === brandId && registeredDeviceMatches(device, discoveredDevice)
+    );
 }
 
 function renderDiscoveredDevices(brandId, devices) {

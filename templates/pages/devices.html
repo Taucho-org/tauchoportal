@@ -248,10 +248,9 @@
             <span class="status-badge warn" title="{{.I18n.T "devices.needsBridgeHint"}}">{{.I18n.T "devices.needsBridge"}}</span>
             {{else if $device.RequiresBridge}}
             <span class="status-badge bridge" title="{{.I18n.T "bridges.runsThrough"}}">{{replace (.I18n.T "bridges.viaBridge") "{0}" $device.BridgeName}}</span>
-            {{else if eq $device.Status "online"}}
-            <span class="status-badge online">{{.I18n.T "devices.statOnline"}}</span>
             {{else}}
-            <span class="status-badge offline">{{.I18n.T "devices.statOffline"}}</span>
+            {{/* Filled in by devices.js after the page loads; stays hidden when the brand cannot report status. */}}
+            <span class="status-badge device-online-status" hidden></span>
             {{end}}
             {{if $device.Room}}
             <span class="device-room"><span class="ti ti-house" aria-hidden="true"></span> {{$device.Room}}</span>
